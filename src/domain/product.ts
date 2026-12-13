@@ -1,0 +1,48 @@
+import type { NutrientKey } from './nutrients'
+
+/** `complete: false` betekent: het echte bedrag is minstens `amount`. */
+export interface NutrientValue {
+  amount: number
+  complete: boolean
+}
+
+/** Ontbreekt een voedingsstof, dan is de waarde onbekend (niet 0). */
+export type Nutrients = Partial<Record<NutrientKey, NutrientValue>>
+
+export type Source = 'nevo' | 'off' | 'own'
+export type BaseUnit = 'g' | 'ml'
+export type PrepState = 'raw' | 'prepared' | 'na'
+
+export const SOURCE_LABELS: Record<Source, string> = {
+  nevo: 'NEVO',
+  off: 'Open Food Facts',
+  own: 'Eigen invoer',
+}
+
+export const STATE_LABELS: Record<PrepState, string> = {
+  raw: 'Rauw',
+  prepared: 'Bereid',
+  na: 'N.v.t.',
+}
+
+export interface Portion {
+  name: string
+  /** Hoeveelheid in de basiseenheid van het product (g of ml). */
+  amount: number
+}
+
+export interface Product {
+  id: string
+  name: string
+  brand: string
+  barcode: string
+  source: Source
+  /** De voedingswaarden gelden per 100 van deze eenheid. */
+  basis: BaseUnit
+  /** Gram per ml, alleen als die bekend is. */
+  density?: number
+  state: PrepState
+  nutrients: Nutrients
+  portions: Portion[]
+  updatedAt: string
+}

@@ -43,3 +43,114 @@ h2 {
   color: var(--muted);
   font-size: 0.9rem;
 }
+h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+}
+input,
+select,
+button {
+  /* minimaal 16px, anders zoomt iOS in bij het typen */
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+  border-radius: 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+  background: var(--card);
+  padding: 0.6rem 0.75rem;
+  min-width: 0;
+}
+input,
+select {
+  box-sizing: border-box;
+  background: var(--bg);
+}
+input[type='search'] {
+  width: 100%;
+  margin: 0.75rem 0;
+  background: var(--card);
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--card);
+  font-weight: 600;
+}
+button.danger {
+  display: block;
+  width: 100%;
+  margin-top: 2rem;
+  color: #c0392b;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+label:last-child {
+  margin-bottom: 0;
+}
+label.row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+label.row input {
+  width: 7rem;
+  text-align: right;
+}
+summary {
+  padding: 0.75rem 0;
+  color: var(--accent);
+}
+.portion {
+  display: grid;
+  grid-template-columns: 1fr 6rem auto;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0 1rem;
+}
+.list li + li {
+  border-top: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+}
+.list button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0.75rem 0;
+  text-align: left;
+}
+small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.errors,
+.warnings {
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  list-style: none;
+  background: color-mix(in srgb, #d9822b 18%, var(--card));
+}
+/* Annuleer en Bewaar blijven bereikbaar tijdens het scrollen */
+header {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  padding: calc(env(safe-area-inset-top) + 0.5rem) 0 0.5rem;
+  margin-bottom: 0.75rem;
+}
