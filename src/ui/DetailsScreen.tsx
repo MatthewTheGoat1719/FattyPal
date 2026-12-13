@@ -3,7 +3,7 @@ import type { Goal } from '../domain/goals'
 import { dayTotals, type LogEntry } from '../domain/log'
 import { NEVO_REFERENCE } from '../domain/nevo'
 import { NUTRIENT_KEYS } from '../domain/nutrients'
-import { NutrientSummary } from './NutrientSummary'
+import { NutrientRow } from './NutrientRow'
 
 interface Props {
   date: string
@@ -20,23 +20,11 @@ export function DetailsScreen({ date, entries, goals, onBack }: Props) {
         <button onClick={onBack}>‹ Terug</button>
       </header>
       <h2>Alle voedingsstoffen · {dateLabel(date)}</h2>
-      <div className="card">
-        {NUTRIENT_KEYS.map((key) => {
-          const unknown = entries.filter((e) => !e.per100[key]?.complete).map((e) => e.name)
-          return (
-            <div key={key}>
-              <NutrientSummary nutrient={key} total={totals[key]} goal={goals.find((g) => g.key === key)} />
-              {unknown.length > 0 && (
-                <details>
-                  <summary>
-                    <small>Bij welke producten onbekend?</small>
-                  </summary>
-                  <small>{[...new Set(unknown)].join(', ')}</small>
-                </details>
-              )}
-            </div>
-          )
-        })}
+      <p className="muted">Tik op een regel om te zien waar het vandaan komt.</p>
+      <div className="card rows">
+        {NUTRIENT_KEYS.map((key) => (
+          <NutrientRow key={key} nutrient={key} total={totals[key]} goal={goals.find((g) => g.key === key)} entries={entries} />
+        ))}
       </div>
       <p className="muted">{NEVO_REFERENCE}</p>
     </>

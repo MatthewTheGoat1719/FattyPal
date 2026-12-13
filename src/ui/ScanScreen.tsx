@@ -26,6 +26,8 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
   const [state, setState] = useState<State>({ name: 'scanning' })
   const [manual, setManual] = useState('')
   const [cameraError, setCameraError] = useState('')
+  // Pas tonen als het beeld er staat, anders verspringt het op de iPhone.
+  const [live, setLive] = useState(false)
   const video = useRef<HTMLVideoElement>(null)
   // Na "Annuleer" mag een nog lopende zoekopdracht niets meer doen.
   const active = useRef(true)
@@ -104,6 +106,7 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
     void start()
     return () => {
       stopped = true
+      setLive(false)
       clearTimeout(timer)
       stream?.getTracks().forEach((t) => t.stop())
     }
@@ -120,7 +123,9 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
 
       {scanning && !cameraError && (
         <>
-          <video ref={video} className="camera" playsInline muted />
+          <div className={live ? 'viewfinder live' : 'viewfinder'}>
+            <video ref={video} playsInline muted onPlaying={() => setTimeout(() => setLive(true), 250)} />
+          </div>
           <p className="muted">Houd de streepjescode recht voor de camera, op ongeveer 15 cm.</p>
         </>
       )}

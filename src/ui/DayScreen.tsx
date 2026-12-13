@@ -10,7 +10,7 @@ import { DailyPost } from './DailyPost'
 import type { Session } from '../cloud/useSession'
 import { Icon } from './Icons'
 import { Logo } from './Logo'
-import { totalText } from './NutrientSummary'
+import { totalText } from './NutrientRow'
 import { Overview } from './Overview'
 
 /** Draait de app vanaf het beginscherm? */
@@ -133,18 +133,16 @@ export function DayScreen(props: Props) {
 
       {totals && entries && (
         <div key={date} className={direction > 0 ? 'slide' : direction < 0 ? 'slide previous' : undefined}>
-          <div className="card">
-            <Overview totals={totals} goals={goals} />
-            <div className="line">
-              <button className="link" onClick={props.onDetails}>
-                Alle voedingsstoffen
+          <Overview entries={entries} totals={totals} goals={goals} />
+          <div className="line">
+            <button className="link" onClick={props.onDetails}>
+              Alle voedingsstoffen
+            </button>
+            {goals.length === 0 && (
+              <button className="link" onClick={props.onGoals}>
+                Stel je doelen in
               </button>
-              {goals.length === 0 && (
-                <button className="link" onClick={props.onGoals}>
-                  Stel je doelen in
-                </button>
-              )}
-            </div>
+            )}
           </div>
 
           {(Object.keys(MEALS) as Meal[]).map((meal) => {

@@ -45,8 +45,9 @@ Gratis: geen betaalde diensten, geen Mac.
 7. Snel herhalen: favorieten, recent gegeten, maaltijd van gisteren kopiëren.
 
 ## Nauwkeurigheid (belangrijkste eis)
-- Onbekende voedingswaarde is "onbekend", nooit 0. Dagtotalen tonen als ze
-  daardoor onvolledig zijn.
+- Onbekende voedingswaarde is "onbekend", nooit 0: bij het product en in de
+  uitklap per maaltijd. In de dagtotalen telt hij niet mee en wordt hij niet
+  gemarkeerd (keuze van de gebruiker, versie 1.4).
 - Elk product toont zijn bron: NEVO, Open Food Facts of eigen invoer.
 - Onderscheid tussen rauw en bereid gewicht.
 - Elke logregel bewaart de waarden van dat moment; latere productwijzigingen

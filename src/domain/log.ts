@@ -70,4 +70,12 @@ export function baseAmountFor(
 
 export const entryNutrients = (entry: LogEntry) => nutrientsFor(entry.per100, entry.amount)
 
-export const dayTotals = (entries: LogEntry[]) => sumNutrients(entries.map(entryNutrients))
+/**
+ * Totalen van het dagoverzicht: onbekende waarden tellen niet mee en worden daar
+ * niet gemarkeerd (keuze van de gebruiker). Bij het product blijft "onbekend" staan.
+ */
+export function dayTotals(entries: LogEntry[]) {
+  const totals = sumNutrients(entries.map(entryNutrients))
+  for (const total of Object.values(totals)) total.incomplete = 0
+  return totals
+}

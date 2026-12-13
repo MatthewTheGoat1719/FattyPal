@@ -54,7 +54,8 @@ describe('geschiedenis', () => {
   it('telt regels van een dag op', () => {
     const totals = dayTotals([entry(100), entry(50)])
     expect(totals.energy).toEqual({ amount: 360, incomplete: 0 })
-    expect(totals.protein).toEqual({ amount: undefined, incomplete: 2 })
+    // Onbekend telt niet mee en wordt in het dagoverzicht niet gemarkeerd.
+    expect(totals.protein).toEqual({ amount: undefined, incomplete: 0 })
   })
 })
 

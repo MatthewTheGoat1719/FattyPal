@@ -8,7 +8,8 @@ import type { LogEntry, Meal } from './domain/log'
 import type { Product } from './domain/product'
 import { backupDue, LAST_BACKUP_KEY } from './domain/reminder'
 import { recentEntries, relog } from './domain/repeat'
-import { AddSheet } from './ui/AddSheet'
+import { AddFood } from './ui/AddFood'
+import { mealForHour } from './domain/meals'
 import { AmountScreen } from './ui/AmountScreen'
 import { DayScreen } from './ui/DayScreen'
 import { DetailsScreen } from './ui/DetailsScreen'
@@ -60,7 +61,6 @@ export function App() {
   const [nevo, setNevo] = useState<Product[]>()
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
-  const [adding, setAdding] = useState(false)
   const [logged, setLogged] = useState<string[]>([])
   const reload = useCallback(() => setVersion((v) => v + 1), [])
   const session = useSession()
@@ -224,26 +224,20 @@ export function App() {
         return <SettingsScreen onRestored={reload} onGoals={() => go({ name: 'goals' })} />
       case 'pick': {
         const { target } = screen
+        const known = (ids: string[]) => ids.map(findProduct).filter((p): p is Product => Boolean(p))
         return (
-          <ProductList
-            title="Kies een product"
+          <AddFood
+            date={target.date}
+            meal={target.meal}
+            onMeal={(meal) => setScreen({ name: 'pick', target: { ...target, meal } })}
             products={products}
             nevo={nevo}
-            onBack={() => go({ name: 'day' })}
-            onAdd={() => go({ name: 'productForm', target })}
+            favorites={known(favorites)}
+            // Is een product verwijderd, dan staat het hier niet meer.
+            recent={known(recent.map((e) => e.productId))}
             onOpen={(product) => go({ name: 'amount', target, product, previous: previousOf(product.id) })}
-            shortcuts={[
-              {
-                title: 'Favorieten',
-                items: favorites.map(findProduct).filter((p): p is Product => Boolean(p)),
-              },
-              {
-                title: 'Recent gegeten',
-                // Is het product verwijderd, dan staat het hier niet meer.
-                items: recent.map((e) => findProduct(e.productId)).filter((p): p is Product => Boolean(p)),
-              },
-            ]}
             onScan={() => go({ name: 'scan', target })}
+            onNew={() => go({ name: 'productForm', target })}
           />
         )
       }
@@ -302,7 +296,17 @@ export function App() {
           else go(next)
         }
         return (
-          <Suspense fallback={<p>Camera starten…</p>}>
+          <Suspense
+            fallback={
+              <>
+                <header>
+                  <button onClick={() => go(target ? { name: 'pick', target } : { name: 'products' })}>‹ Terug</button>
+                </header>
+                <h2>Scan de barcode</h2>
+                <div className="viewfinder" />
+              </>
+            }
+          >
             <ScanScreen
               products={products ?? []}
               onFound={found}
@@ -343,7 +347,7 @@ export function App() {
       {/* Onder een venster is het dagscherm niet te bedienen. */}
       <div inert={popup}>{popup ? dayScreen() : content()}</div>
       {popup && (
-        <Popup step={screen.name} onClose={() => go({ name: 'day' })}>
+        <Popup step={screen.name} handleOnly={screen.name === 'productForm'} onClose={() => go({ name: 'day' })}>
           {content()}
         </Popup>
       )}
@@ -352,7 +356,7 @@ export function App() {
           {(Object.keys(TABS) as Tab[]).map((tab, index) => (
             <Fragment key={tab}>
               {index === 2 && (
-                <button className="add" aria-label="Eten toevoegen" onClick={() => setAdding(true)}>
+                <button className="add" aria-label="Eten toevoegen" onClick={() => go({ name: 'pick', target: { date, meal: mealForHour(new Date().getHours()) } })}>
                   <Icon name="plus" />
                 </button>
               )}
@@ -363,20 +367,6 @@ export function App() {
             </Fragment>
           ))}
         </nav>
-      )}
-      {adding && (
-        <AddSheet
-          date={date}
-          onClose={() => setAdding(false)}
-          onPick={(meal) => {
-            setAdding(false)
-            go({ name: 'pick', target: { date, meal } })
-          }}
-          onScan={(meal) => {
-            setAdding(false)
-            go({ name: 'scan', target: { date, meal } })
-          }}
-        />
       )}
     </main>
   )
