@@ -73,8 +73,21 @@ export function Sharing({ session, status }: { session: Session; status: string 
     run(async () => {
       await update({ share_diary: on })
       // Aan: alles opnieuw sturen. Uit: ook echt van de server halen.
-      if (on) forgetUploaded(userId!)
-      else await removeOnline(userId!)
+      if (on) forgetUploaded('entries', userId!)
+      else await removeOnline('entries', userId!)
+    })
+
+  const shareGoals = (on: boolean) =>
+    run(async () => {
+      await update({ share_goals: on })
+      if (!on) await removeOnline('shared_goals', userId!)
+    })
+
+  const shareFoods = (on: boolean) =>
+    run(async () => {
+      await update({ share_foods: on })
+      if (on) forgetUploaded('foods', userId!)
+      else await removeOnline('foods', userId!)
     })
 
   const choose = (friend: string, on: boolean) =>
@@ -93,15 +106,18 @@ export function Sharing({ session, status }: { session: Session; status: string 
       <input type={type} checked={checked} disabled={busy} onChange={(e) => onChange(e.target.checked)} />
     </label>
   )
+  const personal = profile.share_diary === true || profile.share_goals === true
 
   return (
     <div className="card">
       {toggle('Mijn dagboek delen', profile.share_diary === true, (on) => void shareDiary(on))}
+      {toggle('Mijn doelen delen', profile.share_goals === true, (on) => void shareGoals(on))}
 
-      {profile.share_diary && profile.share_all !== undefined && (
+      {personal && profile.share_all !== undefined && (
         <>
-          {toggle('Met alle vrienden', profile.share_all, () => void run(() => update({ share_all: true })), 'radio')}
-          {toggle('Alleen met wie ik kies', !profile.share_all, () => void run(() => update({ share_all: false })), 'radio')}
+          <p className="muted">Wie mag dat zien?</p>
+          {toggle('Alle vrienden', profile.share_all, () => void run(() => update({ share_all: true })), 'radio')}
+          {toggle('Alleen wie ik kies', !profile.share_all, () => void run(() => update({ share_all: false })), 'radio')}
           {!profile.share_all && (
             <div className="chosen">
               {friends.length === 0 && <p className="muted">Je hebt nog geen vrienden.</p>}
@@ -114,14 +130,19 @@ export function Sharing({ session, status }: { session: Session; status: string 
           )}
         </>
       )}
-      {profile.share_diary && toggle('Ook mijn doelen', profile.share_goals === true, (on) => void run(() => update({ share_goals: on })))}
-
       <p className="muted">
-        {!profile.share_diary
-          ? 'Uit: er staat niets van je dagboek online.'
+        {!personal
+          ? 'Uit: er staat niets van je dagboek of doelen online.'
           : profile.share_all === false && viewers.length === 0
-            ? 'Nog niemand gekozen: niemand ziet je dagboek.'
-            : 'Wie mag kijken, ziet per dag wat en hoeveel je at. Je gewicht wordt niet gedeeld.'}
+            ? 'Nog niemand gekozen: niemand ziet het.'
+            : 'Je gewicht wordt nooit gedeeld.'}
+      </p>
+
+      {toggle('Mijn producten en recepten delen', profile.share_foods === true, (on) => void shareFoods(on))}
+      <p className="muted">
+        {profile.share_foods
+          ? 'Alles wat je zelf toevoegt, kan iedereen met een FattyPal-account gebruiken, met je naam erbij.'
+          : 'Je eigen producten en recepten blijven alleen op dit toestel.'}
       </p>
       {status && <p className="muted">{status}</p>}
       {error && (

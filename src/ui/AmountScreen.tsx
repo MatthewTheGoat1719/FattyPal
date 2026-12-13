@@ -78,7 +78,7 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
         {[
           food.brand,
           product && product.state !== 'na' && STATE_LABELS[product.state],
-          `Bron: ${SOURCE_LABELS[food.source]}`,
+          product?.sharedBy ? `Toegevoegd door ${product.sharedBy}` : `Bron: ${SOURCE_LABELS[food.source]}`,
           dateLabel(target.date),
         ]
           .filter(Boolean)
@@ -161,7 +161,7 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
         <p className="muted">Vrijwilligers vullen Open Food Facts in: vergelijk met het etiket. {OFF_REFERENCE}</p>
       )}
       {product?.note && <p className="warnings">{product.note}</p>}
-      {product && product.source !== 'own' && (
+      {product && (product.source !== 'own' || (product.sharedBy && !product.recipe)) && (
         <button type="button" onClick={() => onCorrect(product)}>
           Klopt iets niet? Aanpassen
         </button>

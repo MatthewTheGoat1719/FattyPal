@@ -38,7 +38,7 @@ export function ProductView({ product, onBack, onCopy, onDelete, favorite, onFav
         {[
           product.brand,
           product.state !== 'na' && STATE_LABELS[product.state],
-          `Bron: ${SOURCE_LABELS[product.source]}`,
+          product.sharedBy ? `Toegevoegd door ${product.sharedBy}` : `Bron: ${SOURCE_LABELS[product.source]}`,
           product.source === 'off' && product.sourceVersion,
           product.barcode,
         ]
@@ -56,9 +56,9 @@ export function ProductView({ product, onBack, onCopy, onDelete, favorite, onFav
         <div className="card">{OTHER_KEYS.map(row)}</div>
       </details>
       <button className="primary" onClick={onCopy}>
-        Maak eigen kopie om aan te passen
+        {product.sharedBy ? 'Kopieer naar mijn producten' : 'Maak eigen kopie om aan te passen'}
       </button>
-      {product.source === 'nevo' ? (
+      {product.sharedBy ? null : product.source === 'nevo' ? (
         <p className="muted">Zout is berekend uit natrium (× 2,5). {NEVO_REFERENCE}</p>
       ) : (
         <>

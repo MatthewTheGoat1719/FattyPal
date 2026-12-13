@@ -1,5 +1,3 @@
-import type { LogEntry } from '../domain/log'
-
 /** Wat dit toestel al online heeft gezet: regel-id naar een vingerafdruk. */
 export type Uploaded = Record<string, string>
 
@@ -14,7 +12,7 @@ export function fingerprint(text: string): string {
  * Alleen wat nieuw of veranderd is gaat omhoog, en alleen wat dit toestel zelf
  * had geplaatst kan het weer weghalen: een tweede, leeg toestel wist dus niets.
  */
-export function planSync(entries: LogEntry[], uploaded: Uploaded) {
+export function planSync<T extends { id: string }>(entries: T[], uploaded: Uploaded) {
   const next: Uploaded = {}
   const upsert = entries.filter((entry) => {
     next[entry.id] = fingerprint(JSON.stringify(entry))

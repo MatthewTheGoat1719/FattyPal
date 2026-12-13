@@ -113,8 +113,12 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
           {message && <p className="card">{message}</p>}
           <button className="card linkcard" onClick={onSharing}>
             <span>
-              <strong>Wie ziet mijn dagboek</strong>
-              <small>{session.profile?.share_diary ? 'Delen staat aan' : 'Delen staat uit'}</small>
+              <strong>Wat ik deel</strong>
+              <small>
+                {[session.profile?.share_diary && 'dagboek', session.profile?.share_goals && 'doelen', session.profile?.share_foods && 'producten']
+                  .filter(Boolean)
+                  .join(', ') || 'niets'}
+              </small>
             </span>
             <span aria-hidden="true">›</span>
           </button>

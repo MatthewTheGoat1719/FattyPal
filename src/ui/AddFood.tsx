@@ -13,6 +13,8 @@ interface Props {
   onMeal: (meal: Meal) => void
   products: Product[] | undefined
   nevo: Product[] | undefined
+  /** Toegevoegd door anderen. */
+  shared: Product[]
   /** Producten die eerder zijn gegeten. */
   used: ReadonlySet<string>
   favorites: Product[]
@@ -22,11 +24,12 @@ interface Props {
   onNew: () => void
 }
 
-const TABS = { recent: 'Recent', favorites: 'Favorieten', own: 'Mijn producten' } as const
+const TABS = { recent: 'Recent', favorites: 'Favorieten', own: 'Eigen', friends: 'Vrienden' } as const
 const EMPTY = {
   recent: 'Nog niets gegeten. Zoek hierboven of scan een barcode.',
   favorites: 'Nog geen favorieten. Tik bij een product op de ster.',
   own: 'Nog geen eigen producten.',
+  friends: 'Nog niets van vrienden. Hun eigen producten en recepten verschijnen hier.',
 }
 
 /** Het venster om eten toe te voegen. */
@@ -37,7 +40,8 @@ export function AddFood(props: Props) {
   const wanted = useDeferredValue(query)
   const searching = wanted.trim() !== ''
   const found = searching ? searchProducts([...(props.products ?? []), ...(props.nevo ?? [])], wanted, props.used) : []
-  const lists = { recent: props.recent, favorites: props.favorites, own: props.products ?? [] }
+  const theirs = searching ? searchProducts(props.shared, wanted, props.used) : []
+  const lists = { recent: props.recent, favorites: props.favorites, own: props.products ?? [], friends: props.shared }
 
   const list = (items: Product[]) => (
     <ul className="foods">
@@ -47,7 +51,7 @@ export function AddFood(props: Props) {
             <span>
               <FoodName name={p.name} used={props.used.has(p.id)} />
               <small>
-                {[p.brand, p.recipe ? 'Recept' : p.state !== 'na' && STATE_LABELS[p.state], SOURCE_LABELS[p.source]]
+                {[p.brand, p.recipe ? 'Recept' : p.state !== 'na' && STATE_LABELS[p.state], p.sharedBy ? `van ${p.sharedBy}` : SOURCE_LABELS[p.source]]
                   .filter(Boolean)
                   .join(' · ')}
               </small>
@@ -96,13 +100,20 @@ export function AddFood(props: Props) {
 
       {searching ? (
         <>
+          {theirs.length > 0 && (
+            <>
+              <h3>Toegevoegd door vrienden</h3>
+              {list(theirs.slice(0, 5))}
+              {found.length > 0 && <h3>Overig</h3>}
+            </>
+          )}
           {found.length > 0 && list(found.slice(0, 60))}
           {found.length > 60 && <p className="muted">{found.length - 60} meer. Typ een extra woord.</p>}
-          {found.length === 0 && <p className="muted">{props.nevo ? 'Niets gevonden.' : 'NEVO is nog niet geladen.'}</p>}
+          {found.length === 0 && theirs.length === 0 && <p className="muted">{props.nevo ? 'Niets gevonden.' : 'NEVO is nog niet geladen.'}</p>}
         </>
       ) : (
         <>
-          <div className="segments">
+          <div className="segments four">
             {(Object.keys(TABS) as (keyof typeof TABS)[]).map((key) => (
               <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>
                 {TABS[key]}

@@ -193,9 +193,11 @@ describe('gedeeld dagboek', () => {
     expect(await goalsSeen(GUUS, EVA)).toBe(0)
   })
 
-  it('is direct onzichtbaar na uitzetten', async () => {
+  it('is direct onzichtbaar na uitzetten, doelen los daarvan', async () => {
     await share(EVA, 'share_diary', false)
     expect(await seen(FEM, EVA)).toEqual([])
+    expect(await goalsSeen(FEM, EVA)).toBe(1)
+    await share(EVA, 'share_goals', false)
     expect(await goalsSeen(FEM, EVA)).toBe(0)
   })
 })
@@ -241,5 +243,46 @@ describe('kiezen wie kijkt, en naam wijzigen', () => {
     expect(row.email).toBe('hubert@fattypal.mwpporkoros.workers.dev')
     expect((await db.query('select identity_data from auth.identities')).rows[0].identity_data.email).toBe(row.email)
     expect((await db.query(`select username from public.profiles where id = '${HUB}'`)).rows[0].username).toBe('Hubert')
+  })
+})
+
+describe('doelen los delen en gedeelde producten', () => {
+  const [KIM, LEX, MAX] = [id('5'), id('6'), id('7')]
+  const goalsSeen = async (uid) => (await user(uid, `select data from public.shared_goals where user_id = '${KIM}'`)).length
+  const foods = async (uid) => (await user(uid, 'select * from public.shared_foods()')).map((r) => [r.id, r.username])
+
+  beforeAll(async () => {
+    await db.exec('update public.invites set uses_left = 3')
+    await register(KIM, 'kim', 'testcode-123456')
+    await register(LEX, 'lex', 'testcode-123456')
+    await register(MAX, 'max', 'testcode-123456')
+    await user(KIM, "select public.request_friend('lex')")
+    await user(LEX, "select public.request_friend('kim')")
+    await user(KIM, "insert into public.shared_goals (data) values ('[]')")
+  })
+
+  it('deelt doelen ook zonder het dagboek, alleen met vrienden', async () => {
+    expect(await goalsSeen(LEX)).toBe(0)
+    await user(KIM, `update public.profiles set share_goals = true where id = '${KIM}'`)
+    expect([await goalsSeen(LEX), await goalsSeen(MAX)]).toEqual([1, 0])
+    expect((await user(LEX, `select public.can_view('${KIM}') as v`))[0].v).toBe(false)
+    await user(KIM, `update public.profiles set share_all = false where id = '${KIM}'`)
+    expect(await goalsSeen(LEX)).toBe(0)
+  })
+
+  it('toont producten met naam aan alle anderen, ook zonder vriendschap', async () => {
+    await user(KIM, `insert into public.foods (id, data) values ('p1', '{}')`)
+    expect(await foods(MAX)).toEqual([['p1', 'kim']])
+    expect(await foods(KIM)).toEqual([])
+    expect(await user(MAX, 'select * from public.foods')).toEqual([])
+    await expect(user(MAX, `insert into public.foods (owner, id, data) values ('${KIM}', 'p2', '{}')`)).rejects.toThrow(
+      /row-level security/,
+    )
+  })
+
+  it('verbergt de producten zodra delen uit staat', async () => {
+    await user(KIM, `update public.profiles set share_foods = false where id = '${KIM}'`)
+    expect(await foods(MAX)).toEqual([])
+    await expect(user(KIM, `insert into public.foods (id, data) values ('p3', '{}')`)).rejects.toThrow(/row-level security/)
   })
 })

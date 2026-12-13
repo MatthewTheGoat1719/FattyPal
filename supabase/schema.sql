@@ -332,3 +332,82 @@ end $$;
 
 revoke execute on function public.rename_account(text) from public, anon, authenticated;
 grant execute on function public.rename_account(text) to authenticated;
+
+-- ---------- Doelen los delen, en gedeelde producten (versie 1.8) ----------
+
+-- Geaccepteerde vriend die volgens "wie ziet het" mag kijken.
+create or replace function public.can_view_goals(owner uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.friendships f
+    join public.profiles p on p.id = can_view_goals.owner
+    where p.share_goals and f.status = 'accepted'
+      and ((f.requester = can_view_goals.owner and f.addressee = (select auth.uid()))
+        or (f.addressee = can_view_goals.owner and f.requester = (select auth.uid())))
+      and (p.share_all or exists (
+        select 1 from public.diary_viewers v
+        where v.owner = can_view_goals.owner and v.viewer = (select auth.uid())
+      ))
+  );
+$$;
+revoke execute on function public.can_view_goals(uuid) from public, anon, authenticated;
+grant execute on function public.can_view_goals(uuid) to authenticated;
+
+drop policy if exists "doelen lezen" on public.shared_goals;
+create policy "doelen lezen" on public.shared_goals for select to authenticated
+  using (user_id = (select auth.uid()) or public.can_view_goals(user_id));
+
+-- Vroeger hoorde "doelen delen" bij het dagboek. Wie dat uit had staan, begint
+-- niet ongemerkt alsnog doelen te delen. Eén keer, bij de eerste uitvoer.
+do $$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'profiles' and column_name = 'share_foods'
+  ) then
+    update public.profiles set share_goals = false where not share_diary;
+  end if;
+end $$;
+
+-- Eigen producten en recepten zijn er voor iedereen met een account.
+alter table public.profiles add column if not exists share_foods boolean not null default true;
+grant update (share_foods) on public.profiles to authenticated;
+
+create table if not exists public.foods (
+  owner uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  id text not null check (char_length(id) <= 64),
+  data jsonb not null check (pg_column_size(data) <= 30000),
+  primary key (owner, id)
+);
+alter table public.foods enable row level security;
+revoke all on public.foods from anon, authenticated;
+grant select, insert, update, delete on public.foods to authenticated;
+
+drop policy if exists "eigen gedeelde producten lezen" on public.foods;
+create policy "eigen gedeelde producten lezen" on public.foods for select to authenticated
+  using (owner = (select auth.uid()));
+drop policy if exists "gedeeld product plaatsen" on public.foods;
+create policy "gedeeld product plaatsen" on public.foods for insert to authenticated with check (
+  owner = (select auth.uid())
+  and exists (select 1 from public.profiles where id = (select auth.uid()) and share_foods)
+);
+drop policy if exists "gedeeld product wijzigen" on public.foods;
+create policy "gedeeld product wijzigen" on public.foods for update to authenticated
+  using (owner = (select auth.uid())) with check (owner = (select auth.uid()));
+drop policy if exists "gedeeld product wissen" on public.foods;
+create policy "gedeeld product wissen" on public.foods for delete to authenticated using (owner = (select auth.uid()));
+
+-- Van anderen lezen gaat via deze functie: die geeft de naam erbij, zonder dat
+-- je de profielen van niet-vrienden kunt opvragen.
+create or replace function public.shared_foods() returns table (id text, username text, data jsonb)
+language sql stable security definer set search_path = '' as $$
+  select f.id, p.username, f.data
+  from public.foods f
+  join public.profiles p on p.id = f.owner
+  where p.share_foods and f.owner <> (select auth.uid())
+    and exists (select 1 from public.profiles me where me.id = (select auth.uid()))
+  order by f.id
+  limit 5000;
+$$;
+revoke execute on function public.shared_foods() from public, anon, authenticated;
+grant execute on function public.shared_foods() to authenticated;

@@ -2,12 +2,10 @@ import { CLOUD } from '../cloud/config'
 import type { Session } from '../cloud/useSession'
 import type { Body, Weight } from '../domain/body'
 import type { Goal } from '../domain/goals'
-import { MAIN_KEYS, NUTRIENTS, OTHER_KEYS } from '../domain/nutrients'
-import { formatAmount } from '../lib/amount'
 import { formatNumber } from '../lib/number'
 import Account from './Account'
 import { BodyCard } from './BodyCard'
-import { KIND } from './NutrientRow'
+import { GoalChips } from './GoalChips'
 import { SettingsScreen } from './SettingsScreen'
 import { Sharing } from './Sharing'
 import { momentText } from './WeightScreen'
@@ -27,7 +25,6 @@ interface Props {
 export function AccountScreen(props: Props) {
   const { session, goals, weights } = props
   const latest = weights.at(-1)
-  const ordered = [...MAIN_KEYS, ...OTHER_KEYS].flatMap((key) => goals.filter((g) => g.key === key))
 
   return (
     <>
@@ -35,19 +32,10 @@ export function AccountScreen(props: Props) {
 
       <h3>Mijn doelen</h3>
       <div className="card">
-        {ordered.length === 0 && <p className="muted">Nog geen doelen ingesteld.</p>}
-        <dl className="goalchips">
-          {ordered.map((goal) => (
-            <div key={goal.key}>
-              <dt>{NUTRIENTS[goal.key].label}</dt>
-              <dd>
-                {formatAmount(goal.key, goal.value)} <small>{KIND[goal.kind]}</small>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {goals.length === 0 && <p className="muted">Nog geen doelen ingesteld.</p>}
+        <GoalChips goals={goals} />
         <button className="primary big" onClick={props.onGoals}>
-          {ordered.length ? 'Doelen aanpassen' : 'Doelen instellen'}
+          {goals.length ? 'Doelen aanpassen' : 'Doelen instellen'}
         </button>
       </div>
 
@@ -69,7 +57,7 @@ export function AccountScreen(props: Props) {
           <Account session={session} />
           {session.userId && (
             <>
-              <h3>Wie ziet mijn dagboek</h3>
+              <h3>Delen</h3>
               {session.outdated ? (
                 <p className="warnings">Voer eerst de nieuwste schema.sql uit in Supabase.</p>
               ) : (

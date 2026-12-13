@@ -46,6 +46,12 @@ Gratis: geen betaalde diensten, geen Mac.
   keuzes). Eerder gegeten producten staan bij zoeken hoger en krijgen een klokje.
   De voedingsdatabase niet vervangen zonder uitdrukkelijke bevestiging.
 
+- Versie 1.8: doelen delen staat los van dagboek delen. Eigen producten en
+  recepten gaan naar de gezamenlijke lijst (standaard aan, uit te zetten), te
+  gebruiken door iedereen met een account, met de naam van de maker. Kaarten zijn
+  wit op een zwarte achtergrond. Vervangt de regel van 1.5 dat producten en
+  recepten niet omhoog gaan.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

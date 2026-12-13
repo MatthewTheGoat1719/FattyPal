@@ -73,8 +73,9 @@ export function App() {
   const [body, setBody] = useState<Body>({})
   const reload = useCallback(() => setVersion((v) => v + 1), [])
   const session = useSession()
+  const [shared, setShared] = useState<Product[]>([])
   // version verandert na elke wijziging in het dagboek.
-  const syncStatus = useSync(session, version)
+  const syncStatus = useSync(session, version, reload)
 
   useEffect(() => {
     let current = true
@@ -89,8 +90,9 @@ export function App() {
       listWeights(),
       getBody(),
       usedProductIds(),
+      db.shared.toArray(),
     ])
-      .then(([p, entries, before, g, latest, f, days, w, b, u]) => {
+      .then(([p, entries, before, g, latest, f, days, w, b, u, others]) => {
         if (!current) return
         setProducts(p)
         setDay({ date, entries, before })
@@ -101,6 +103,7 @@ export function App() {
         setWeights(w)
         setBody(b)
         setUsed(u)
+        setShared(others.sort((a, b) => a.name.localeCompare(b.name, 'nl')))
       })
       .catch(() => setError('De opslag op dit toestel kan niet worden gelezen.'))
     return () => {
@@ -160,12 +163,12 @@ export function App() {
   const entries = day?.date === date ? day.entries : undefined
 
   const view = (product: Product) =>
-    go({ name: product.recipe ? 'recipe' : product.source === 'own' ? 'productForm' : 'view', product })
+    go({ name: product.sharedBy ? 'view' : product.recipe ? 'recipe' : product.source === 'own' ? 'productForm' : 'view', product })
 
   // Nieuw id: het product van de bron zelf blijft ongewijzigd.
-  const copyOf = (product: Product): Product => ({ ...product, id: crypto.randomUUID() })
+  const copyOf = ({ sharedBy: _, ...product }: Product): Product => ({ ...product, id: crypto.randomUUID() })
 
-  const findProduct = (id: string) => products?.find((p) => p.id === id) ?? nevo?.find((p) => p.id === id)
+  const findProduct = (id: string) => products?.find((p) => p.id === id) ?? shared.find((p) => p.id === id) ?? nevo?.find((p) => p.id === id)
   const recent = recentEntries(history)
   const previousOf = (id: string) => recent.find((e) => e.productId === id)
 
@@ -239,6 +242,7 @@ export function App() {
         return (
           <ProductList
             used={used}
+            shared={shared}
             products={products}
             nevo={nevo}
             onAdd={() => go({ name: 'productForm' })}
@@ -280,6 +284,7 @@ export function App() {
         return (
           <AddFood
             used={used}
+            shared={shared}
             date={target.date}
             meal={target.meal}
             onMeal={(meal) => setScreen({ name: 'pick', target: { ...target, meal } })}
@@ -335,7 +340,7 @@ export function App() {
             favorite={favorites.includes(screen.product.id)}
             onFavorite={toggleFavorite}
             onBack={() => go({ name: 'products' })}
-            onCopy={() => go({ name: 'productForm', product: copyOf(screen.product) })}
+            onCopy={() => go({ name: screen.product.recipe ? 'recipe' : 'productForm', product: copyOf(screen.product) })}
             onDelete={(id) => store(() => db.products.delete(id), { name: 'products' })}
           />
         )
@@ -344,7 +349,7 @@ export function App() {
         const found = (product: Product) => {
           const next: Screen = target
             ? { name: 'amount', target, product }
-            : { name: product.recipe ? 'recipe' : product.source === 'own' ? 'productForm' : 'view', product }
+            : { name: product.sharedBy ? 'view' : product.recipe ? 'recipe' : product.source === 'own' ? 'productForm' : 'view', product }
           // Gegevens van Open Food Facts bewaren, zodat ze ook zonder internet werken.
           if (product.source === 'off') void store(() => db.products.put(product), next)
           else go(next)

@@ -7,6 +7,8 @@ import { formatNumber } from '../lib/number'
 interface Props {
   products: Product[] | undefined
   nevo: Product[] | undefined
+  /** Toegevoegd door anderen. */
+  shared?: Product[]
   /** Producten die eerder zijn gegeten. */
   used: ReadonlySet<string>
   onAdd: () => void
@@ -19,9 +21,10 @@ interface Props {
   shortcuts?: { title: string; items: Product[] }[]
 }
 
-export function ProductList({ used, products, nevo, onAdd, onOpen, title = 'Producten', onBack, onScan, onAddRecipe, shortcuts = [] }: Props) {
+export function ProductList({ shared = [], used, products, nevo, onAdd, onOpen, title = 'Producten', onBack, onScan, onAddRecipe, shortcuts = [] }: Props) {
   const [query, setQuery] = useState('')
   const searching = query.trim() !== ''
+  const theirs = searching ? searchProducts(shared, query, used) : shared
   const found = searching
     ? searchProducts([...(products ?? []), ...(nevo ?? [])], query, used)
     : searchProducts(products ?? [], '')
@@ -34,7 +37,7 @@ export function ProductList({ used, products, nevo, onAdd, onOpen, title = 'Prod
             <span>
               <FoodName name={p.name} used={used.has(p.id)} />
               <small>
-                {[p.brand, p.recipe ? 'Recept' : p.state !== 'na' && STATE_LABELS[p.state], SOURCE_LABELS[p.source]].filter(Boolean).join(' · ')}
+                {[p.brand, p.recipe ? 'Recept' : p.state !== 'na' && STATE_LABELS[p.state], p.sharedBy ? `van ${p.sharedBy}` : SOURCE_LABELS[p.source]].filter(Boolean).join(' · ')}
               </small>
             </span>
             <small className="per">
@@ -89,10 +92,16 @@ export function ProductList({ used, products, nevo, onAdd, onOpen, title = 'Prod
           {searching && found.length > 60 && <p className="muted">{found.length - 60} meer. Typ een extra woord.</p>}
         </>
       )}
+      {theirs.length > 0 && (
+        <>
+          <h3>Toegevoegd door vrienden</h3>
+          {list(theirs.slice(0, 100))}
+        </>
+      )}
       {!searching && products && found.length === 0 && shortcuts.every((g) => g.items.length === 0) && (
         <p className="muted">Typ om in NEVO te zoeken, of voeg zelf een product toe.</p>
       )}
-      {searching && found.length === 0 && <p className="muted">{nevo ? 'Niets gevonden.' : 'NEVO is nog niet geladen.'}</p>}
+      {searching && found.length === 0 && theirs.length === 0 && <p className="muted">{nevo ? 'Niets gevonden.' : 'NEVO is nog niet geladen.'}</p>}
       {!onBack && <p className="muted">Versie {__APP_VERSION__}</p>}
     </>
   )

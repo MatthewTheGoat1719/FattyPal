@@ -1564,3 +1564,102 @@ h1 ~ input[type='search'] {
 h1 ~ input[type='search']::placeholder {
   color: var(--ink-soft);
 }
+
+/* ---- versie 1.8: witte kaarten op zwart ---- */
+/* Binnen een kaart gelden de lichte kleuren; alles erin neemt ze vanzelf over. */
+:root {
+  --line: rgb(255 255 255 / 8%);
+}
+.card,
+.foods button {
+  --card: #ececf1;
+  --bg: #ffffff;
+  --text: var(--ink);
+  --muted: var(--ink-soft);
+  --line: rgb(0 0 0 / 10%);
+  color-scheme: light;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 40%);
+}
+.foods .per b {
+  color: var(--ink);
+}
+.card h3 {
+  color: var(--ink);
+}
+.card button:not(.primary, .round, .danger) {
+  color: var(--ink);
+}
+.card button.link {
+  color: var(--accent);
+}
+.card button.danger {
+  color: #c4161b;
+}
+.card .invalid,
+.card .errors {
+  color: #c4161b;
+}
+.card .warnings,
+.card .errors {
+  background: #fdecd8;
+}
+.row + .row,
+.meal .list,
+.list li + li {
+  border-color: var(--line);
+}
+.card .breakdown {
+  background: #ececf1;
+}
+.card .breakdown ul {
+  border-color: rgb(0 0 0 / 15%);
+}
+.card .breakdown li {
+  color: #3a3a42;
+}
+.card .chosen {
+  border-color: rgb(0 0 0 / 15%);
+}
+.card .chart .grid {
+  stroke: rgb(0 0 0 / 10%);
+}
+.card .chart .cross {
+  stroke: rgb(0 0 0 / 25%);
+}
+.card .chart .dot {
+  stroke: var(--paper);
+}
+/* Deze blokjes zitten in een witte kaart: iets donkerder dan de kaart. */
+.card .goalchips div {
+  background: #ececf1;
+  box-shadow: none;
+}
+.card .segments {
+  background: #e6e6ec;
+}
+.card .segments button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+/* De ronde plusknop staat nu op wit. */
+.card .round {
+  background: var(--accent);
+  color: #fff;
+}
+.card .mealhead.breakfast > .icon {
+  color: #b86e00;
+}
+.card .mealhead.lunch > .icon {
+  color: #178a3a;
+}
+.card .mealhead.dinner > .icon {
+  color: #3a55d0;
+}
+.card .mealhead.snack > .icon {
+  color: #c92c52;
+}
+.segments.four button {
+  font-size: 0.8rem;
+}

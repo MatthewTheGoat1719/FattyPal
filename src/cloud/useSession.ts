@@ -9,6 +9,7 @@ export interface Profile {
   share_diary?: boolean
   share_goals?: boolean
   share_all?: boolean
+  share_foods?: boolean
 }
 
 export interface Session {
@@ -50,6 +51,7 @@ export function useSession(): Session {
     const load = (columns: string) => supabase().from('profiles').select(columns).eq('id', userId).maybeSingle()
     // Van nieuw naar oud: ontbreekt een kolom (42703), dan werkt de rest gewoon door.
     const sets = [
+      'id, username, is_admin, share_diary, share_goals, share_all, share_foods',
       'id, username, is_admin, share_diary, share_goals, share_all',
       'id, username, is_admin, share_diary, share_goals',
       'id, username, is_admin',

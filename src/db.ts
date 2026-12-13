@@ -12,6 +12,8 @@ export interface DayNote {
 
 export class FattyPalDb extends Dexie {
   products!: Table<Product, string>
+  /** Kopie van de producten van anderen; komt van de server. */
+  shared!: Table<Product, string>
   entries!: Table<LogEntry, string>
   goals!: Table<Goal, string>
   favorites!: Table<{ id: string }, string>
@@ -27,6 +29,7 @@ export class FattyPalDb extends Dexie {
     this.version(3).stores({ entries: 'id, date, createdAt', favorites: 'id' })
     this.version(4).stores({ notes: 'date' })
     this.version(5).stores({ weights: 'id, at', body: 'key' })
+    this.version(6).stores({ shared: 'id' })
   }
 }
 

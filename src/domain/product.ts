@@ -61,5 +61,7 @@ export interface Product {
   note?: string
   /** Alleen bij eigen recepten. */
   recipe?: Recipe
+  /** Alleen bij producten van een ander: wie hem toevoegde. */
+  sharedBy?: string
   updatedAt: string
 }

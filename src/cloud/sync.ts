@@ -1,62 +1,105 @@
+import { isProduct } from '../backup'
 import { db } from '../db'
+import type { Product } from '../domain/product'
 import { supabase } from './client'
 import { planSync, type Uploaded } from './plan'
 
-const key = (userId: string) => `fattypal-online-${userId}`
-const read = (userId: string): Uploaded => JSON.parse(localStorage.getItem(key(userId)) ?? '{}')
+type Table = 'entries' | 'foods'
+
+const key = (table: Table, userId: string) => `fattypal-${table === 'entries' ? 'online' : 'foods'}-${userId}`
 
 export interface Sharing {
   userId: string
+  diary: boolean
   goals: boolean
+  foods: boolean
 }
 
-let running: Promise<void> = Promise.resolve()
+let running: Promise<unknown> = Promise.resolve()
 
-/** Zet het dagboek van dit toestel online. Na elkaar, nooit tegelijk. */
-export function syncDiary(sharing: Sharing): Promise<void> {
-  running = running.catch(() => {}).then(() => upload(sharing))
-  return running
+/** Na elkaar, nooit tegelijk. */
+function queue<T>(action: () => Promise<T>): Promise<T> {
+  const next = running.catch(() => {}).then(action)
+  running = next
+  return next
 }
 
-async function upload({ userId, goals }: Sharing) {
-  const uploaded = read(userId)
-  const { upsert, remove, next } = planSync(await db.entries.toArray(), uploaded)
-  const save = () => localStorage.setItem(key(userId), JSON.stringify(uploaded))
+/**
+ * Zet online wat gedeeld wordt en haalt de producten van anderen op.
+ * Geeft true als die laatste lijst is veranderd.
+ */
+export function syncAll(sharing: Sharing): Promise<boolean> {
+  return queue(async () => {
+    const { userId } = sharing
+    if (sharing.diary) {
+      await upload('entries', userId, await db.entries.toArray(), (e) => ({ user_id: userId, id: e.id, date: e.date, data: e }))
+    }
+    if (sharing.goals) {
+      const { error } = await supabase().from('shared_goals').upsert({ user_id: userId, data: await db.goals.toArray() })
+      if (error) throw error
+    }
+    if (sharing.foods) {
+      // Alleen eigen invoer en recepten; NEVO en Open Food Facts heeft iedereen al.
+      const own = (await db.products.toArray()).filter((p) => p.source === 'own')
+      await upload('foods', userId, own, (p) => ({ owner: userId, id: p.id, data: p }))
+    }
+    return download()
+  })
+}
+
+/** Alleen wat nieuw of veranderd is, en weg wat dit toestel zelf had geplaatst. */
+async function upload<T extends { id: string }>(table: Table, userId: string, items: T[], row: (item: T) => object) {
+  const uploaded: Uploaded = JSON.parse(localStorage.getItem(key(table, userId)) ?? '{}')
+  const { upsert, remove, next } = planSync(items, uploaded)
+  const save = () => localStorage.setItem(key(table, userId), JSON.stringify(uploaded))
 
   // In porties, en na elke portie onthouden wat gelukt is.
   for (let i = 0; i < upsert.length; i += 100) {
     const part = upsert.slice(i, i + 100)
-    const { error } = await supabase()
-      .from('entries')
-      .upsert(part.map((e) => ({ user_id: userId, id: e.id, date: e.date, data: e })))
+    const { error } = await supabase().from(table).upsert(part.map(row))
     if (error) throw error
-    for (const e of part) uploaded[e.id] = next[e.id]
+    for (const item of part) uploaded[item.id] = next[item.id]
     save()
   }
+  const owner = table === 'entries' ? 'user_id' : 'owner'
   for (let i = 0; i < remove.length; i += 100) {
     const part = remove.slice(i, i + 100)
-    const { error } = await supabase().from('entries').delete().eq('user_id', userId).in('id', part)
+    const { error } = await supabase().from(table).delete().eq(owner, userId).in('id', part)
     if (error) throw error
     for (const id of part) delete uploaded[id]
     save()
   }
+}
 
-  const table = supabase().from('shared_goals')
-  const { error } = goals
-    ? await table.upsert({ user_id: userId, data: await db.goals.toArray() })
-    : await table.delete().eq('user_id', userId)
+/** Bewaart de producten van anderen op dit toestel, zodat ze ook zonder internet werken. */
+async function download(): Promise<boolean> {
+  const { data, error } = await supabase().rpc('shared_foods')
   if (error) throw error
+  const list = ((data ?? []) as { username: string; data: unknown }[])
+    // Gegevens van een ander: alleen overnemen wat de juiste vorm heeft.
+    .filter((row) => isProduct(row.data))
+    .map((row) => ({ ...(row.data as Product), sharedBy: row.username }))
+  const next = [...new Map(list.map((p) => [p.id, p])).values()].sort((a, b) => a.id.localeCompare(b.id))
+  const before = await db.shared.orderBy('id').toArray()
+  if (JSON.stringify(before) === JSON.stringify(next)) return false
+  await db.transaction('rw', db.shared, async () => {
+    await db.shared.clear()
+    await db.shared.bulkPut(next)
+  })
+  return true
 }
 
 /** Vergeet wat er online staat, zodat alles opnieuw wordt gestuurd. */
-export const forgetUploaded = (userId: string) => localStorage.removeItem(key(userId))
+export const forgetUploaded = (table: Table, userId: string) => localStorage.removeItem(key(table, userId))
 
-/** Haalt alles van deze gebruiker van de server. */
-export async function removeOnline(userId: string): Promise<void> {
-  await running.catch(() => {})
-  for (const table of ['entries', 'shared_goals']) {
-    const { error } = await supabase().from(table).delete().eq('user_id', userId)
+/** Haalt dit onderdeel van deze gebruiker van de server. */
+export function removeOnline(table: Table | 'shared_goals', userId: string): Promise<void> {
+  return queue(async () => {
+    const { error } = await supabase()
+      .from(table)
+      .delete()
+      .eq(table === 'foods' ? 'owner' : 'user_id', userId)
     if (error) throw error
-  }
-  forgetUploaded(userId)
+    if (table !== 'shared_goals') forgetUploaded(table, userId)
+  })
 }

@@ -7,6 +7,7 @@ import type { Goal } from '../domain/goals'
 import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
 import { valueText } from '../lib/amount'
 import { quantityText } from '../lib/quantity'
+import { GoalChips } from './GoalChips'
 import { Icon } from './Icons'
 import { totalText } from './NutrientRow'
 import { Overview } from './Overview'
@@ -15,6 +16,7 @@ import { Swipe } from './Swipe'
 interface Data {
   date: string
   shares: boolean
+  sharesGoals: boolean
   entries: LogEntry[]
   goals: Goal[]
 }
@@ -30,15 +32,17 @@ export function FriendDay({ id, username, onBack }: { id: string; username: stri
     setError('')
     void Promise.all([
       supabase().rpc('can_view', { owner: id }),
+      supabase().rpc('can_view_goals', { owner: id }),
       supabase().from('entries').select('data').eq('user_id', id).eq('date', date),
       supabase().from('shared_goals').select('data').eq('user_id', id).maybeSingle(),
-    ]).then(([access, entries, goals]) => {
+    ]).then(([access, goalAccess, entries, goals]) => {
       if (!current) return
-      const failed = access.error ?? entries.error ?? goals.error
+      const failed = access.error ?? goalAccess.error ?? entries.error ?? goals.error
       if (failed) return setError(authMessage(failed.message))
       setData({
         date,
         shares: access.data === true,
+        sharesGoals: goalAccess.data === true,
         // Gegevens van een ander: alleen overnemen wat de juiste vorm heeft.
         entries: (entries.data ?? [])
           .map((row) => row.data as LogEntry)
@@ -78,6 +82,15 @@ export function FriendDay({ id, username, onBack }: { id: string; username: stri
       )}
       {!error && !day && <p className="muted">Laden…</p>}
       {day && !day.shares && <p className="card">{username} deelt het dagboek niet met jou.</p>}
+      {day && !day.shares && day.sharesGoals && (
+        <>
+          <h3>Doelen per dag</h3>
+          <div className="card">
+            {day.goals.length === 0 && <p className="muted">Nog geen doelen ingesteld.</p>}
+            <GoalChips goals={day.goals} />
+          </div>
+        </>
+      )}
       {day?.shares && (
         <div key={date} className="slide">
           <Overview entries={day.entries} totals={dayTotals(day.entries)} goals={day.goals} />

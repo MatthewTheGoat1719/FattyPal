@@ -78,6 +78,7 @@ const goalShape = { key: oneOf(NUTRIENTS), kind: oneOf(GOAL_KINDS), value: isAmo
 
 /** Ook voor gegevens die van een vriend komen. */
 export const isEntry = (value: unknown) => matches(value, entryShape)
+export const isProduct = (value: unknown) => matches(value, productShape)
 export const isGoal = (value: unknown) => matches(value, goalShape)
 
 /** Keurt het hele bestand af als er iets niet klopt: liever niets dan half. */
