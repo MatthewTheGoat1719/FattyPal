@@ -140,3 +140,61 @@ describe('dagberichten', () => {
     expect(await user(ANNA, 'select * from public.friendships')).toEqual([])
   })
 })
+
+describe('gedeeld dagboek', () => {
+  const add = (uid, entry) =>
+    user(uid, `insert into public.entries (id, date, data) values ('${entry}', '2026-12-13', '{}')`)
+  const seen = async (uid, owner) =>
+    (await user(uid, `select id from public.entries where user_id = '${owner}'`)).map((r) => r.id)
+  const goalsSeen = async (uid, owner) =>
+    (await user(uid, `select * from public.shared_goals where user_id = '${owner}'`)).length
+  const share = (uid, column, on) => user(uid, `update public.profiles set ${column} = ${on} where id = '${uid}'`)
+  const [EVA, FEM, GUUS] = [id('e'), id('f'), id('1')]
+
+  beforeAll(async () => {
+    await db.exec("update public.invites set uses_left = 3")
+    await register(EVA, 'eva', 'testcode-123456')
+    await register(FEM, 'fem', 'testcode-123456')
+    await register(GUUS, 'guus', 'testcode-123456')
+    await user(EVA, "select public.request_friend('fem')")
+    await user(FEM, "select public.request_friend('eva')")
+    // Guus vraagt alleen; Eva heeft niet geaccepteerd.
+    await user(GUUS, "select public.request_friend('eva')")
+  })
+
+  it('staat standaard uit en dan gaat er niets online', async () => {
+    await expect(add(EVA, 'een')).rejects.toThrow(/row-level security/)
+  })
+
+  it('is alleen voor geaccepteerde vrienden te lezen', async () => {
+    await share(EVA, 'share_diary', true)
+    await add(EVA, 'een')
+    expect(await seen(FEM, EVA)).toEqual(['een'])
+    expect(await seen(GUUS, EVA)).toEqual([])
+    await expect(as('anon', '', 'select * from public.entries')).rejects.toThrow(/permission denied/)
+  })
+
+  it('kan niet door een ander worden aangepast of nagemaakt', async () => {
+    await user(FEM, 'delete from public.entries')
+    await share(FEM, 'share_diary', true)
+    await expect(
+      user(FEM, `insert into public.entries (user_id, id, date, data) values ('${EVA}', 'nep', '2026-12-13', '{}')`),
+    ).rejects.toThrow(/row-level security/)
+    await user(FEM, `update public.profiles set share_diary = false where id = '${EVA}'`)
+    expect(await seen(FEM, EVA)).toEqual(['een'])
+  })
+
+  it('toont doelen alleen als die ook gedeeld worden', async () => {
+    await user(EVA, "insert into public.shared_goals (data) values ('[]')")
+    expect(await goalsSeen(FEM, EVA)).toBe(0)
+    await share(EVA, 'share_goals', true)
+    expect(await goalsSeen(FEM, EVA)).toBe(1)
+    expect(await goalsSeen(GUUS, EVA)).toBe(0)
+  })
+
+  it('is direct onzichtbaar na uitzetten', async () => {
+    await share(EVA, 'share_diary', false)
+    expect(await seen(FEM, EVA)).toEqual([])
+    expect(await goalsSeen(FEM, EVA)).toBe(0)
+  })
+})

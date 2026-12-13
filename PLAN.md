@@ -77,7 +77,9 @@ controlelijst voor je iPhone.
 
 ## Versie 2: accounts en vrienden (akkoord 2026-12-13)
 
-Stand (versie 1.2): inloggen op gebruikersnaam, vrienden toevoegen en het\ndagbericht van de maker zijn gebouwd; wacht op de publishable key in\nsrc/cloud/config.ts. Nog te doen: fase B (synchroniseren) en D (dag van een\nvriend bekijken). Waar hieronder e-mail staat, geldt nu: alleen gebruikersnaam.
+Stand (versie 1.5): inloggen op gebruikersnaam, vrienden, het dagbericht van de
+maker, delen van het dagboek (alleen omhoog) en de dag van een vriend bekijken
+zijn gebouwd. Waar hieronder e-mail staat, geldt nu: alleen gebruikersnaam.
 
 ### Wat verandert
 Tot nu toe staat alles alleen op het toestel. Met vrienden komt je dagboek ook

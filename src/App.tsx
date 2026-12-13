@@ -21,6 +21,8 @@ import { Popup } from './ui/Popup'
 import { ProductView } from './ui/ProductView'
 import { FriendsScreen } from './ui/FriendsScreen'
 import { useSession } from './cloud/useSession'
+import { useSync } from './cloud/useSync'
+import { FriendDay } from './ui/FriendDay'
 import { RecipeScreen } from './ui/RecipeScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
 
@@ -39,6 +41,7 @@ interface Target {
 type Screen =
   | { name: Tab }
   | { name: 'goals' }
+  | { name: 'friend'; id: string; username: string }
   | { name: 'details' }
   | { name: 'productForm'; product?: Product; target?: Target; barcode?: string }
   | { name: 'scan'; target?: Target }
@@ -64,6 +67,8 @@ export function App() {
   const [logged, setLogged] = useState<string[]>([])
   const reload = useCallback(() => setVersion((v) => v + 1), [])
   const session = useSession()
+  // version verandert na elke wijziging in het dagboek.
+  const syncStatus = useSync(session, version)
 
   useEffect(() => {
     let current = true
@@ -202,7 +207,15 @@ export function App() {
       case 'day':
         return dayScreen()
       case 'friends':
-        return <FriendsScreen session={session} />
+        return (
+          <FriendsScreen
+            session={session}
+            status={syncStatus}
+            onOpen={(id, username) => go({ name: 'friend', id, username })}
+          />
+        )
+      case 'friend':
+        return <FriendDay id={screen.id} username={screen.username} onBack={() => go({ name: 'friends' })} />
       case 'details':
         return (
           <DetailsScreen date={date} entries={entries ?? []} goals={goals ?? []} onBack={() => go({ name: 'day' })} />
@@ -334,8 +347,8 @@ export function App() {
     }
   }
 
-  const tabs = popup || screen.name in TABS || screen.name === 'goals'
-  const current = popup ? 'day' : screen.name === 'goals' ? 'settings' : screen.name
+  const tabs = popup || screen.name in TABS || screen.name === 'goals' || screen.name === 'friend'
+  const current = popup ? 'day' : screen.name === 'goals' ? 'settings' : screen.name === 'friend' ? 'friends' : screen.name
 
   return (
     <main className={tabs ? 'with-tabs' : undefined}>

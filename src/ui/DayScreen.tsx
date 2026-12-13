@@ -1,11 +1,11 @@
-import { useRef, useState, type ReactNode, type TouchEvent } from 'react'
+import { useState } from 'react'
 import { addDays, dateLabel, today, weekOf } from '../domain/dates'
-import { swipeDirection } from '../domain/gestures'
 import type { Goal } from '../domain/goals'
 import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
 import { NEVO_REFERENCE } from '../domain/nevo'
 import { valueText } from '../lib/amount'
-import { formatNumber } from '../lib/number'
+import { quantityText } from '../lib/quantity'
+import { Swipe } from './Swipe'
 import { DailyPost } from './DailyPost'
 import type { Session } from '../cloud/useSession'
 import { Icon } from './Icons'
@@ -17,43 +17,6 @@ import { Overview } from './Overview'
 const installed = () =>
   window.matchMedia('(display-mode: standalone)').matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true
-
-/** Roept onStep aan bij een horizontale veeg. */
-function Swipe({
-  onStep,
-  className,
-  children,
-}: {
-  onStep: (step: -1 | 1) => void
-  className?: string
-  children: ReactNode
-}) {
-  const start = useRef<{ x: number; y: number }>(undefined)
-
-  return (
-    <div
-      className={className}
-      onTouchStart={(e: TouchEvent) => {
-        e.stopPropagation()
-        const { clientX: x, clientY: y } = e.touches[0]
-        const typing = (e.target as Element).closest('input, textarea, select')
-        // De randen zijn van iOS (terugvegen).
-        const edge = x < 24 || x > window.innerWidth - 24
-        start.current = e.touches.length > 1 || typing || edge ? undefined : { x, y }
-      }}
-      onTouchEnd={(e: TouchEvent) => {
-        e.stopPropagation()
-        if (!start.current) return
-        const { clientX, clientY } = e.changedTouches[0]
-        const step = swipeDirection(clientX - start.current.x, clientY - start.current.y)
-        start.current = undefined
-        if (step) onStep(step)
-      }}
-    >
-      {children}
-    </div>
-  )
-}
 
 interface Props {
   date: string
@@ -164,17 +127,12 @@ export function DayScreen(props: Props) {
                   <ul className="list">
                     {items.map((entry) => {
                       const energy = entryNutrients(entry).energy
-                      const isUnit = entry.unit === 'g' || entry.unit === 'ml'
                       return (
                         <li key={entry.id}>
                           <button onClick={() => props.onOpen(entry)}>
                             <span>
                               {entry.name}
-                              <small>
-                                {isUnit
-                                  ? `${formatNumber(entry.quantity)} ${entry.unit}`
-                                  : `${formatNumber(entry.quantity, 2)} × ${entry.unit} (${formatNumber(entry.amount)} ${entry.basis})`}
-                              </small>
+                              <small>{quantityText(entry)}</small>
                             </span>
                             <small className="kcal">{energy ? valueText('energy', energy) : 'kcal onbekend'}</small>
                           </button>

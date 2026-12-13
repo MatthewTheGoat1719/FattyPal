@@ -2,6 +2,11 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../cloud/client'
 import { CLOUD } from '../cloud/config'
 import { authMessage } from '../cloud/signup'
+import { isEntry } from '../backup'
+import { today } from '../domain/dates'
+import { dayTotals, type LogEntry } from '../domain/log'
+import { totalText } from './NutrientRow'
+import { Sharing } from './Sharing'
 import type { Session } from '../cloud/useSession'
 import Account from './Account'
 
@@ -21,8 +26,17 @@ const ANSWERS: Record<string, string> = {
   not_found: 'Niemand met deze gebruikersnaam.',
 }
 
-export function FriendsScreen({ session }: { session: Session }) {
-  const { userId } = session
+interface Props {
+  session: Session
+  /** Melding over het uploaden. */
+  status: string
+  onOpen: (id: string, username: string) => void
+}
+
+export function FriendsScreen({ session, status, onOpen }: Props) {
+  const { userId, outdated } = session
+  /** Wat elke vriend vandaag logde, voor zover die deelt. */
+  const [todays, setTodays] = useState<Record<string, LogEntry[]>>({})
   const [rows, setRows] = useState<Friendship[]>()
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
@@ -37,6 +51,12 @@ export function FriendsScreen({ session }: { session: Session }) {
       )
     if (error) setError(authMessage(error.message))
     else setRows(data as unknown as Friendship[])
+    const shared = await supabase().from('entries').select('user_id, data').eq('date', today()).neq('user_id', userId)
+    const byUser: Record<string, LogEntry[]> = {}
+    for (const row of shared.data ?? []) {
+      if (isEntry(row.data)) (byUser[row.user_id] ??= []).push(row.data as LogEntry)
+    }
+    setTodays(byUser)
   }, [userId])
 
   useEffect(() => {
@@ -78,6 +98,7 @@ export function FriendsScreen({ session }: { session: Session }) {
   const outgoing = rows?.filter((r) => r.status === 'pending' && r.requester === userId) ?? []
   const friends = rows?.filter((r) => r.status === 'accepted') ?? []
   const other = (r: Friendship) => (r.requester === userId ? r.to : r.from).username
+  const otherId = (r: Friendship) => (r.requester === userId ? r.addressee : r.requester)
 
   return (
     <>
@@ -92,6 +113,11 @@ export function FriendsScreen({ session }: { session: Session }) {
             </p>
           )}
           {message && <p className="card">{message}</p>}
+          {outdated ? (
+            <p className="warnings">Voer eerst de nieuwste schema.sql uit in Supabase.</p>
+          ) : (
+            <Sharing session={session} status={status} />
+          )}
           <form className="card" onSubmit={add}>
             <label>
               Vriend toevoegen
@@ -131,7 +157,14 @@ export function FriendsScreen({ session }: { session: Session }) {
           <ul className="card people list">
             {friends.map((r) => (
               <li key={r.requester + r.addressee}>
-                <span>{other(r)}</span>
+                <button className="friend" onClick={() => onOpen(otherId(r), other(r))}>
+                  <span>{other(r)} ›</span>
+                  <small>
+                    {todays[otherId(r)]
+                      ? `vandaag ${totalText('energy', dayTotals(todays[otherId(r)]).energy)}`
+                      : 'bekijk de dag'}
+                  </small>
+                </button>
                 <button onClick={() => remove(r, `${other(r)} als vriend verwijderen?`)}>Verwijder</button>
               </li>
             ))}
@@ -143,7 +176,6 @@ export function FriendsScreen({ session }: { session: Session }) {
               </li>
             ))}
           </ul>
-          <p className="muted">De dag van een vriend bekijken komt in de volgende stap.</p>
         </>
       )}
     </>

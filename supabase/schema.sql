@@ -194,3 +194,79 @@ revoke execute on function public.is_admin(), public.handle_new_user(), public.c
 grant execute on function public.check_signup(text, text) to anon, authenticated;
 grant execute on function public.is_admin(), public.request_friend(text),
   public.create_post(date, text, text, uuid[]), public.delete_account() to authenticated;
+
+-- ---------- Dagboek delen met vrienden (versie 1.5) ----------
+
+-- Standaard uit: niets gaat online zonder dat je het zelf aanzet.
+alter table public.profiles add column if not exists share_diary boolean not null default false;
+alter table public.profiles add column if not exists share_goals boolean not null default false;
+
+create table if not exists public.entries (
+  user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  id text not null check (char_length(id) <= 64),
+  date date not null,
+  data jsonb not null check (pg_column_size(data) <= 30000),
+  primary key (user_id, id)
+);
+create index if not exists entries_day on public.entries (user_id, date);
+
+create table if not exists public.shared_goals (
+  user_id uuid primary key default auth.uid() references public.profiles (id) on delete cascade,
+  data jsonb not null check (pg_column_size(data) <= 10000)
+);
+
+alter table public.entries enable row level security;
+alter table public.shared_goals enable row level security;
+revoke all on public.entries, public.shared_goals from anon, authenticated;
+grant select, insert, update, delete on public.entries, public.shared_goals to authenticated;
+grant update (share_diary, share_goals) on public.profiles to authenticated;
+
+drop policy if exists "eigen delen instellen" on public.profiles;
+create policy "eigen delen instellen" on public.profiles for update to authenticated
+  using (id = (select auth.uid())) with check (id = (select auth.uid()));
+
+-- Ben ik een geaccepteerde vriend van deze persoon, en deelt die het dagboek?
+create or replace function public.can_view(owner uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.friendships f
+    join public.profiles p on p.id = owner
+    where p.share_diary and f.status = 'accepted'
+      and ((f.requester = owner and f.addressee = (select auth.uid()))
+        or (f.addressee = owner and f.requester = (select auth.uid())))
+  );
+$$;
+
+drop policy if exists "dagboek lezen" on public.entries;
+create policy "dagboek lezen" on public.entries for select to authenticated
+  using (user_id = (select auth.uid()) or public.can_view(user_id));
+drop policy if exists "dagboek schrijven" on public.entries;
+create policy "dagboek schrijven" on public.entries for insert to authenticated with check (
+  user_id = (select auth.uid())
+  and exists (select 1 from public.profiles where id = (select auth.uid()) and share_diary)
+);
+drop policy if exists "dagboek wijzigen" on public.entries;
+create policy "dagboek wijzigen" on public.entries for update to authenticated
+  using (user_id = (select auth.uid())) with check (
+    user_id = (select auth.uid())
+    and exists (select 1 from public.profiles where id = (select auth.uid()) and share_diary)
+  );
+drop policy if exists "dagboek wissen" on public.entries;
+create policy "dagboek wissen" on public.entries for delete to authenticated using (user_id = (select auth.uid()));
+
+drop policy if exists "doelen lezen" on public.shared_goals;
+create policy "doelen lezen" on public.shared_goals for select to authenticated using (
+  user_id = (select auth.uid())
+  or (public.can_view(user_id) and exists (select 1 from public.profiles p where p.id = user_id and p.share_goals))
+);
+drop policy if exists "doelen schrijven" on public.shared_goals;
+create policy "doelen schrijven" on public.shared_goals for insert to authenticated
+  with check (user_id = (select auth.uid()));
+drop policy if exists "doelen wijzigen" on public.shared_goals;
+create policy "doelen wijzigen" on public.shared_goals for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists "doelen wissen" on public.shared_goals;
+create policy "doelen wissen" on public.shared_goals for delete to authenticated using (user_id = (select auth.uid()));
+
+revoke execute on function public.can_view(uuid) from public, anon, authenticated;
+grant execute on function public.can_view(uuid) to authenticated;
