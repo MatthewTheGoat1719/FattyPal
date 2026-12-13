@@ -1,6 +1,6 @@
 # FattyPal: plan
 
-Status: akkoord op 2026-12-13. Fase 0-5 klaar, fase 6 (recepten) gebouwd (wacht op controle).
+Status: akkoord op 2026-12-13. Fase 0-6 klaar, fase 7 (snel herhalen) gebouwd (wacht op controle).
 
 ## Techniek
 | Onderdeel | Keuze |

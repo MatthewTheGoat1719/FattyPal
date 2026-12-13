@@ -1,4 +1,4 @@
-import { addDays, dateLabel } from '../domain/dates'
+import { addDays, dateLabel, today } from '../domain/dates'
 import type { Goal } from '../domain/goals'
 import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
 import { NEVO_REFERENCE } from '../domain/nevo'
@@ -15,9 +15,12 @@ interface Props {
   onAdd: (meal: Meal) => void
   onOpen: (entry: LogEntry) => void
   onDetails: () => void
+  /** Regels van de dag ervoor, om een maaltijd te kopiëren. */
+  previousDay: LogEntry[]
+  onCopy: (items: LogEntry[], meal: Meal) => void
 }
 
-export function DayScreen({ date, entries, goals, onDate, onAdd, onOpen, onDetails }: Props) {
+export function DayScreen({ date, entries, goals, onDate, onAdd, onOpen, onDetails, previousDay, onCopy }: Props) {
   const totals = entries && dayTotals(entries)
 
   return (
@@ -46,6 +49,7 @@ export function DayScreen({ date, entries, goals, onDate, onAdd, onOpen, onDetai
       {entries &&
         (Object.keys(MEALS) as Meal[]).map((meal) => {
           const items = entries.filter((e) => e.meal === meal)
+          const before = previousDay.filter((e) => e.meal === meal)
           return (
             <section key={meal}>
               <h3 className="line">
@@ -77,6 +81,16 @@ export function DayScreen({ date, entries, goals, onDate, onAdd, onOpen, onDetai
                     + Toevoegen
                   </button>
                 </li>
+                {items.length === 0 && before.length > 0 && (
+                  <li>
+                    <button className="link" onClick={() => onCopy(before, meal)}>
+                      <span>
+                        Kopieer van {date === today() ? 'gisteren' : 'de dag ervoor'}
+                        <small>{before.map((e) => e.name).join(', ')}</small>
+                      </span>
+                    </button>
+                  </li>
+                )}
               </ul>
             </section>
           )

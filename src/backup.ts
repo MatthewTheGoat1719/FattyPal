@@ -12,16 +12,19 @@ export interface Backup {
   products: Product[]
   entries: LogEntry[]
   goals: Goal[]
+  /** Ontbreekt in back-ups van vóór versie 0.8. */
+  favorites?: { id: string }[]
 }
 
 export async function createBackup(now = new Date()): Promise<Backup> {
-  return db.transaction('r', db.products, db.entries, db.goals, async () => ({
+  return db.transaction('r', db.products, db.entries, db.goals, db.favorites, async () => ({
     app: 'fattypal' as const,
     format: 1 as const,
     createdAt: now.toISOString(),
     products: await db.products.toArray(),
     entries: await db.entries.toArray(),
     goals: await db.goals.toArray(),
+    favorites: await db.favorites.toArray(),
   }))
 }
 
@@ -79,16 +82,20 @@ export function parseBackup(text: string): Backup {
   if (!valid(data.products, productShape) || !valid(data.entries, entryShape) || !valid(data.goals, goalShape)) {
     throw new Error('Dit back-upbestand is beschadigd. Er is niets veranderd.')
   }
+  if (data.favorites !== undefined && !valid(data.favorites, { id: isText })) {
+    throw new Error('Dit back-upbestand is beschadigd. Er is niets veranderd.')
+  }
   return data as unknown as Backup
 }
 
 /** Vervangt alles in één transactie: mislukt er iets, dan blijft het oude staan. */
 export async function restoreBackup(backup: Backup): Promise<void> {
-  await db.transaction('rw', db.products, db.entries, db.goals, async () => {
-    await Promise.all([db.products.clear(), db.entries.clear(), db.goals.clear()])
+  await db.transaction('rw', db.products, db.entries, db.goals, db.favorites, async () => {
+    await Promise.all([db.products.clear(), db.entries.clear(), db.goals.clear(), db.favorites.clear()])
     await db.products.bulkAdd(backup.products)
     await db.entries.bulkAdd(backup.entries)
     await db.goals.bulkAdd(backup.goals)
+    await db.favorites.bulkAdd(backup.favorites ?? [])
   })
 }
 

@@ -8,11 +8,13 @@ interface Props {
   product: Product
   onBack: () => void
   onCopy: () => void
+  favorite: boolean
+  onFavorite: (id: string, favorite: boolean) => void
   onDelete: (id: string) => void
 }
 
 /** Alleen-lezen: aanpassen gaat via een eigen kopie. */
-export function ProductView({ product, onBack, onCopy, onDelete }: Props) {
+export function ProductView({ product, onBack, onCopy, onDelete, favorite, onFavorite }: Props) {
   const row = (key: NutrientKey) => {
     const value = product.nutrients[key]
     return (
@@ -43,6 +45,9 @@ export function ProductView({ product, onBack, onCopy, onDelete }: Props) {
           .filter(Boolean)
           .join(' · ')}
       </p>
+      <button aria-pressed={favorite} onClick={() => onFavorite(product.id, !favorite)}>
+        {favorite ? '★ Favoriet' : '☆ Maak favoriet'}
+      </button>
       {product.note && <p className="warnings">{product.note}</p>}
       <h3>Per 100 {product.basis}</h3>
       <div className="card">{MAIN_KEYS.map(row)}</div>

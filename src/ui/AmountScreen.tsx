@@ -17,16 +17,21 @@ interface Props {
   onSave: (entry: LogEntry) => void
   onDelete: (id: string) => void
   onCancel: () => void
+  /** De vorige keer, om direct te kunnen herhalen. */
+  previous?: LogEntry
+  favorite: boolean
+  onFavorite: (id: string, favorite: boolean) => void
   /** Waarden kloppen niet: eerst een eigen kopie aanpassen. */
   onCorrect: (product: Product) => void
 }
 
-export function AmountScreen({ target, product, entry, onSave, onDelete, onCancel, onCorrect }: Props) {
+export function AmountScreen({ target, product, entry, onSave, onDelete, onCancel, onCorrect, previous, favorite, onFavorite }: Props) {
   const [food] = useState(() => entry ?? snapshotOf(product!))
   const units = unitsFor(food)
-  const [unit, setUnit] = useState(entry?.unit ?? units[0])
+  const start = entry ?? (previous && units.includes(previous.unit) ? previous : undefined)
+  const [unit, setUnit] = useState(start?.unit ?? units[0])
   const isUnit = unit === 'g' || unit === 'ml'
-  const [text, setText] = useState(() => (entry ? String(entry.quantity).replace('.', ',') : isUnit ? '' : '1'))
+  const [text, setText] = useState(() => (start ? String(start.quantity).replace('.', ',') : isUnit ? '' : '1'))
   const [meal, setMeal] = useState(target.meal)
 
   const quantity = parseNumber(text)
@@ -74,10 +79,14 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
           .join(' · ')}
       </p>
 
+      <button type="button" aria-pressed={favorite} onClick={() => onFavorite(food.productId, !favorite)}>
+        {favorite ? '★ Favoriet' : '☆ Maak favoriet'}
+      </button>
+
       <div className="card">
         <label className="row">
           <span>Hoeveelheid</span>
-          <input autoFocus={!entry} inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} />
+          <input autoFocus={!start} inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} />
         </label>
         <label className="row">
           <span>Eenheid</span>

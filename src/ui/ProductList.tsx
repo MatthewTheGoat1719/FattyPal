@@ -12,9 +12,11 @@ interface Props {
   title?: string
   onBack?: () => void
   onScan: () => void
+  /** Snelkeuzes zolang er niet gezocht wordt. */
+  shortcuts?: { title: string; items: Product[] }[]
 }
 
-export function ProductList({ products, nevo, onAdd, onOpen, title = 'Producten', onBack, onScan, onAddRecipe }: Props) {
+export function ProductList({ products, nevo, onAdd, onOpen, title = 'Producten', onBack, onScan, onAddRecipe, shortcuts = [] }: Props) {
   const [query, setQuery] = useState('')
   const found = products && searchProducts(products, query)
   const foundNevo = query.trim() && nevo ? searchProducts(nevo, query) : []
@@ -63,6 +65,15 @@ export function ProductList({ products, nevo, onAdd, onOpen, title = 'Producten'
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
+      {!query.trim() &&
+        shortcuts
+          .filter((group) => group.items.length > 0)
+          .map((group) => (
+            <section key={group.title}>
+              <h3>{group.title}</h3>
+              {list(group.items)}
+            </section>
+          ))}
       {found && found.length > 0 && (
         <>
           <h3>Mijn producten</h3>
@@ -76,7 +87,7 @@ export function ProductList({ products, nevo, onAdd, onOpen, title = 'Producten'
           {foundNevo.length > 50 && <p className="muted">{foundNevo.length - 50} meer. Typ een extra woord.</p>}
         </>
       )}
-      {!query.trim() && found && found.length === 0 && (
+      {!query.trim() && found && found.length === 0 && shortcuts.every((g) => g.items.length === 0) && (
         <p className="muted">Typ om in NEVO te zoeken, of voeg zelf een product toe.</p>
       )}
       {query.trim() && found && found.length === 0 && foundNevo.length === 0 && (

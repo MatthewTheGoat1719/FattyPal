@@ -7,11 +7,14 @@ export class FattyPalDb extends Dexie {
   products!: Table<Product, string>
   entries!: Table<LogEntry, string>
   goals!: Table<Goal, string>
+  favorites!: Table<{ id: string }, string>
 
   constructor() {
     super('fattypal')
     this.version(1).stores({ products: 'id, name, barcode' })
     this.version(2).stores({ entries: 'id, date', goals: 'key' })
+    // Favorieten staan apart, zodat ook NEVO-producten er een kunnen zijn.
+    this.version(3).stores({ entries: 'id, date, createdAt', favorites: 'id' })
   }
 }
 
@@ -33,4 +36,10 @@ export async function saveGoals(goals: Goal[]): Promise<void> {
     await db.goals.clear()
     await db.goals.bulkPut(goals)
   })
+}
+
+export const latestEntries = () => db.entries.orderBy('createdAt').reverse().limit(300).toArray()
+
+export async function listFavorites(): Promise<string[]> {
+  return (await db.favorites.toArray()).map((f) => f.id)
 }

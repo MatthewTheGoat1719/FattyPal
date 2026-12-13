@@ -1,10 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { db, listEntries, listProducts, saveGoals } from './db'
-import { today } from './domain/dates'
+import { db, latestEntries, listEntries, listFavorites, listProducts, saveGoals } from './db'
+import { addDays, today } from './domain/dates'
 import { nevoToProduct, type NevoFood } from './domain/nevo'
 import type { Goal } from './domain/goals'
 import type { LogEntry, Meal } from './domain/log'
 import type { Product } from './domain/product'
+import { recentEntries, relog } from './domain/repeat'
 import { AmountScreen } from './ui/AmountScreen'
 import { DayScreen } from './ui/DayScreen'
 import { DetailsScreen } from './ui/DetailsScreen'
@@ -34,7 +35,7 @@ type Screen =
   | { name: 'view'; product: Product }
   | { name: 'recipe'; product?: Product }
   | { name: 'pick'; target: Target }
-  | { name: 'amount'; target: Target; product?: Product; entry?: LogEntry }
+  | { name: 'amount'; target: Target; product?: Product; entry?: LogEntry; previous?: LogEntry }
 
 export function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'day' })
@@ -43,7 +44,9 @@ export function App() {
   const [now, setNow] = useState(today)
   const date = pickedDate ?? now
   const [products, setProducts] = useState<Product[]>()
-  const [day, setDay] = useState<{ date: string; entries: LogEntry[] }>()
+  const [day, setDay] = useState<{ date: string; entries: LogEntry[]; before: LogEntry[] }>()
+  const [history, setHistory] = useState<LogEntry[]>([])
+  const [favorites, setFavorites] = useState<string[]>([])
   const [goals, setGoals] = useState<Goal[]>()
   const [nevo, setNevo] = useState<Product[]>()
   const [version, setVersion] = useState(0)
@@ -52,12 +55,21 @@ export function App() {
 
   useEffect(() => {
     let current = true
-    Promise.all([listProducts(), listEntries(date), db.goals.toArray()])
-      .then(([p, entries, g]) => {
+    Promise.all([
+      listProducts(),
+      listEntries(date),
+      listEntries(addDays(date, -1)),
+      db.goals.toArray(),
+      latestEntries(),
+      listFavorites(),
+    ])
+      .then(([p, entries, before, g, latest, f]) => {
         if (!current) return
         setProducts(p)
-        setDay({ date, entries })
+        setDay({ date, entries, before })
         setGoals(g)
+        setHistory(latest)
+        setFavorites(f)
       })
       .catch(() => setError('De opslag op dit toestel kan niet worden gelezen.'))
     return () => {
@@ -111,6 +123,33 @@ export function App() {
   // Nieuw id: het product van de bron zelf blijft ongewijzigd.
   const copyOf = (product: Product): Product => ({ ...product, id: crypto.randomUUID() })
 
+  const findProduct = (id: string) => products?.find((p) => p.id === id) ?? nevo?.find((p) => p.id === id)
+  const recent = recentEntries(history)
+  const previousOf = (id: string) => recent.find((e) => e.productId === id)
+
+  async function toggleFavorite(id: string, favorite: boolean) {
+    try {
+      await (favorite ? db.favorites.put({ id }) : db.favorites.delete(id))
+      reload()
+    } catch {
+      setError('Opslaan is niet gelukt. Er is niets veranderd.')
+    }
+  }
+
+  function copyMeal(items: LogEntry[], meal: Meal) {
+    const start = Date.now()
+    // Elke regel een milliseconde later, zodat de volgorde gelijk blijft.
+    const copies = items.map((item, i) =>
+      relog(item, findProduct(item.productId), {
+        id: crypto.randomUUID(),
+        date,
+        meal,
+        createdAt: new Date(start + i).toISOString(),
+      }),
+    )
+    void store(() => db.entries.bulkAdd(copies), { name: 'day' })
+  }
+
   function content() {
     switch (screen.name) {
       case 'day':
@@ -123,6 +162,8 @@ export function App() {
             onAdd={(meal) => go({ name: 'pick', target: { date, meal } })}
             onOpen={(entry) => go({ name: 'amount', target: entry, entry })}
             onDetails={() => go({ name: 'details' })}
+            previousDay={day?.date === date ? day.before : []}
+            onCopy={copyMeal}
           />
         )
       case 'details':
@@ -153,15 +194,30 @@ export function App() {
             nevo={nevo}
             onBack={() => go({ name: 'day' })}
             onAdd={() => go({ name: 'productForm', target })}
-            onOpen={(product) => go({ name: 'amount', target, product })}
+            onOpen={(product) => go({ name: 'amount', target, product, previous: previousOf(product.id) })}
+            shortcuts={[
+              {
+                title: 'Favorieten',
+                items: favorites.map(findProduct).filter((p): p is Product => Boolean(p)),
+              },
+              {
+                title: 'Recent gegeten',
+                // Is het product verwijderd, dan staat het hier niet meer.
+                items: recent.map((e) => findProduct(e.productId)).filter((p): p is Product => Boolean(p)),
+              },
+            ]}
             onScan={() => go({ name: 'scan', target })}
           />
         )
       }
       case 'amount': {
-        const { entry, product, target } = screen
+        const { entry, product, target, previous } = screen
+        const id = entry?.productId ?? product!.id
         return (
           <AmountScreen
+            previous={previous ?? previousOf(id)}
+            favorite={favorites.includes(id)}
+            onFavorite={toggleFavorite}
             target={target}
             product={product}
             entry={entry}
@@ -191,6 +247,8 @@ export function App() {
         return (
           <ProductView
             product={screen.product}
+            favorite={favorites.includes(screen.product.id)}
+            onFavorite={toggleFavorite}
             onBack={() => go({ name: 'products' })}
             onCopy={() => go({ name: 'productForm', product: copyOf(screen.product) })}
             onDelete={(id) => store(() => db.products.delete(id), { name: 'products' })}
