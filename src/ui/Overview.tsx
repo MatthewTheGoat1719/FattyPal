@@ -15,9 +15,9 @@ interface Props {
 
 /** Alleen de hoofdwaarden; wat eronder valt staat bij "Alle voedingsstoffen". */
 const MACROS = [
-  ['fat', 'Vet'],
   ['carbs', 'Koolhydraten'],
   ['protein', 'Eiwit'],
+  ['fat', 'Vet'],
 ] as const
 
 function Ring({ eaten, goal }: { eaten: number; goal?: Goal }) {
