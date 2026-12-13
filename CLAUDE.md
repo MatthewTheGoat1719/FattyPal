@@ -91,6 +91,10 @@ Gratis: geen betaalde diensten, geen Mac.
   vezels staan alleen in het totaaloverzicht ("Alle voedingsstoffen"). Geen lijst
   in plaats van vakjes. Elders blijft de volgorde vet, koolhydraten, eiwit.
 
+- Versie 3.2: de beheerder (is_admin) ziet bij Vrienden "Andere gebruikers": de
+  namen van alle accounts die nog geen vriend zijn (functie other_users). Alleen
+  namen; foto, tekst en dagboek blijven voor vrienden.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

@@ -442,3 +442,22 @@ create policy "eigen profielkaart wijzigen" on public.cards for update to authen
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 drop policy if exists "eigen profielkaart wissen" on public.cards;
 create policy "eigen profielkaart wissen" on public.cards for delete to authenticated using (user_id = (select auth.uid()));
+
+-- ---------- Beheerder ziet wie er nog meer een account heeft (versie 3.2) ----------
+
+-- Alleen de maker krijgt iets terug, en alleen namen: geen foto, tekst of dagboek.
+create or replace function public.other_users() returns table (username text)
+language sql stable security definer set search_path = '' as $$
+  select p.username
+  from public.profiles p
+  where public.is_admin()
+    and p.id <> (select auth.uid())
+    and not exists (
+      select 1 from public.friendships f
+      where (f.requester = (select auth.uid()) and f.addressee = p.id)
+         or (f.addressee = (select auth.uid()) and f.requester = p.id)
+    )
+  order by lower(p.username);
+$$;
+revoke execute on function public.other_users() from public, anon, authenticated;
+grant execute on function public.other_users() to authenticated;

@@ -39,6 +39,10 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
   const [todays, setTodays] = useState<Record<string, LogEntry[]>>({})
   const [rows, setRows] = useState<Friendship[]>()
   const [cards, setCards] = useState<Record<string, Card>>({})
+  /** Alleen voor de beheerder: accounts die nog geen vriend zijn. */
+  const [others, setOthers] = useState<string[]>()
+  const [othersMissing, setOthersMissing] = useState(false)
+  const admin = session.profile?.is_admin === true
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -62,7 +66,13 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
       if (isEntry(row.data)) (byUser[row.user_id] ??= []).push(row.data as LogEntry)
     }
     setTodays(byUser)
-  }, [userId])
+    if (admin) {
+      const all = await supabase().rpc('other_users')
+      // De functie bestaat pas na het opnieuw uitvoeren van schema.sql.
+      setOthersMissing(all.error?.code === 'PGRST202' || all.error?.code === '42883')
+      setOthers(all.error ? undefined : ((all.data ?? []) as { username: string }[]).map((r) => r.username))
+    }
+  }, [userId, admin])
 
   useEffect(() => {
     void load()
@@ -191,6 +201,25 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
               </li>
             ))}
           </ul>
+
+          {admin && (others || othersMissing) && (
+            <>
+              <h3>Andere gebruikers{others ? ` (${others.length})` : ''}</h3>
+              <ul className="card people list">
+                {others?.map((username) => (
+                  <li key={username}>
+                    <Avatar name={username} />
+                    <span>{username}</span>
+                    <button onClick={() => void run(() => supabase().rpc('request_friend', { wanted: username }))}>
+                      Verstuur verzoek
+                    </button>
+                  </li>
+                ))}
+                {others?.length === 0 && <li className="muted">Iedereen met een account staat hierboven al.</li>}
+                {othersMissing && <li className="muted">Voer eerst de nieuwste schema.sql uit in Supabase.</li>}
+              </ul>
+            </>
+          )}
         </>
       )}
     </>

@@ -327,3 +327,33 @@ describe('profielfoto en tekstje', () => {
     await expect(user(EVA, `update public.cards set photo = 'data:image/jpeg;base64,' || repeat('A', 160000)`)).rejects.toThrow()
   })
 })
+
+describe('beheerder ziet de andere accounts', () => {
+  const [BAAS, KLANT, MAAT] = ['1', '2', '3'].map((n) => `00000000-0000-0000-0001-00000000000${n}`)
+  const names = async (uid) => (await user(uid, 'select username from public.other_users()')).map((r) => r.username)
+
+  beforeAll(async () => {
+    await db.exec("insert into public.invites values ('beheercode-123456', 3)")
+    await register(BAAS, 'baas', 'beheercode-123456')
+    await register(KLANT, 'klant', 'beheercode-123456')
+    await register(MAAT, 'maat', 'beheercode-123456')
+    await db.exec(`update public.profiles set is_admin = true where id = '${BAAS}'`)
+  })
+
+  it('geeft een gewone gebruiker niets', async () => {
+    expect(await names(KLANT)).toEqual([])
+  })
+
+  it('geeft de beheerder iedereen die nog geen vriend is, zonder zichzelf', async () => {
+    const all = await names(BAAS)
+    expect(all).toContain('klant')
+    expect(all).toContain('maat')
+    expect(all).not.toContain('baas')
+    await user(BAAS, "select public.request_friend('maat')")
+    expect(await names(BAAS)).not.toContain('maat')
+  })
+
+  it('is niet zelf aan te zetten', async () => {
+    await expect(user(KLANT, `update public.profiles set is_admin = true where id = '${KLANT}'`)).rejects.toThrow()
+  })
+})
