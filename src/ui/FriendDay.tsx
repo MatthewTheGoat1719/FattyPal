@@ -3,7 +3,7 @@ import { isEntry, isGoal } from '../backup'
 import { loadCards, type Card } from '../cloud/cards'
 import { supabase } from '../cloud/client'
 import { authMessage } from '../cloud/signup'
-import { addDays, dateLabel, today } from '../domain/dates'
+import { addDays, today } from '../domain/dates'
 import type { Goal } from '../domain/goals'
 import type { Product } from '../domain/product'
 import { weekSummary } from '../domain/week'
@@ -11,11 +11,14 @@ import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../d
 import { formatAmount, valueText } from '../lib/amount'
 import { quantityText } from '../lib/quantity'
 import { Avatar } from './Avatar'
+import { DateNav } from './DateNav'
+import { DetailsScreen } from './DetailsScreen'
 import { GoalChips } from './GoalChips'
 import { Icon } from './Icons'
 import { totalText } from './NutrientRow'
 import { Overview } from './Overview'
 import { Swipe } from './Swipe'
+import { Thumb } from './photos'
 
 interface Data {
   date: string
@@ -41,6 +44,7 @@ export function FriendDay({ id, username, shared, onProduct, onBack }: Props) {
   const [error, setError] = useState('')
   const [card, setCard] = useState<Card>()
   const [recent, setRecent] = useState<LogEntry[]>()
+  const [details, setDetails] = useState(false)
   const theirs = shared.filter((p) => p.sharedBy === username)
 
   useEffect(() => {
@@ -90,6 +94,10 @@ export function FriendDay({ id, username, shared, onProduct, onBack }: Props) {
 
   const move = (days: number) => setDate(addDays(date, days))
   const day = data?.date === date ? data : undefined
+
+  if (details && day) {
+    return <DetailsScreen date={date} entries={day.entries} goals={day.goals} onBack={() => setDetails(false)} />
+  }
 
   return (
     <Swipe className="day" onStep={move}>
@@ -148,15 +156,7 @@ export function FriendDay({ id, username, shared, onProduct, onBack }: Props) {
         </details>
       )}
 
-      <div className="datebar">
-        <button aria-label="Vorige dag" onClick={() => move(-1)}>
-          ‹
-        </button>
-        <h2>{dateLabel(date)}</h2>
-        <button aria-label="Volgende dag" onClick={() => move(1)}>
-          ›
-        </button>
-      </div>
+      <DateNav date={date} logged={(recent ?? []).map((e) => e.date)} onDate={setDate} onStep={move} />
 
       {error && (
         <p className="errors" role="alert">
@@ -168,6 +168,10 @@ export function FriendDay({ id, username, shared, onProduct, onBack }: Props) {
       {day?.shares && (
         <div key={date} className="slide">
           <Overview entries={day.entries} totals={dayTotals(day.entries)} goals={day.goals} />
+          <button className="card allnutrients" onClick={() => setDetails(true)}>
+            Alle voedingsstoffen
+            <span aria-hidden="true">›</span>
+          </button>
           {(Object.keys(MEALS) as Meal[]).map((meal) => {
             const items = day.entries.filter((e) => e.meal === meal)
             return (
@@ -186,6 +190,7 @@ export function FriendDay({ id, username, shared, onProduct, onBack }: Props) {
                       return (
                         <li key={entry.id}>
                           <div className="readonly">
+                            <Thumb id={entry.productId} fallback={theirs.find((p) => p.id === entry.productId)?.photo} />
                             <span>
                               {entry.name}
                               <small>{quantityText(entry)}</small>

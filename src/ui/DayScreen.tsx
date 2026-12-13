@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { addDays, dateLabel, today, weekOf } from '../domain/dates'
+import { addDays, today } from '../domain/dates'
 import type { Goal } from '../domain/goals'
 import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
 import { valueText } from '../lib/amount'
 import { quantityText } from '../lib/quantity'
 import { Swipe } from './Swipe'
 import { DailyPost } from './DailyPost'
+import { DateNav } from './DateNav'
 import type { Session } from '../cloud/useSession'
 import { Icon } from './Icons'
 import { Logo } from './Logo'
@@ -36,8 +37,6 @@ interface Props {
   onCopy: (items: LogEntry[], meal: Meal) => void
 }
 
-const weekday = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' })
-
 export function DayScreen(props: Props) {
   const { date, entries, goals, previousDay } = props
   /** Schuifrichting, alleen voor de dag waar je zelf naartoe ging. */
@@ -56,29 +55,7 @@ export function DayScreen(props: Props) {
       <Logo />
       <DailyPost key={`bericht-${date}`} date={date} session={props.session} />
 
-      <div className="datebar">
-        <button aria-label="Vorige dag" onClick={() => move(-1)}>
-          ‹
-        </button>
-        <h2>{dateLabel(date)}</h2>
-        <button aria-label="Volgende dag" onClick={() => move(1)}>
-          ›
-        </button>
-      </div>
-      <Swipe className="week" onStep={(step) => move(step * 7)}>
-        {weekOf(date).map((day) => (
-          <button
-            key={day}
-            aria-label={dateLabel(day)}
-            aria-current={day === date ? 'date' : undefined}
-            className={[day === today() && 'now', props.logged.includes(day) && 'logged'].filter(Boolean).join(' ')}
-            onClick={() => show(day)}
-          >
-            <span>{weekday.format(new Date(`${day}T12:00:00`))}</span>
-            <b>{Number(day.slice(8))}</b>
-          </button>
-        ))}
-      </Swipe>
+      <DateNav date={date} logged={props.logged} onDate={show} onStep={move} />
 
       {!installed() && (
         <div className="warnings">
