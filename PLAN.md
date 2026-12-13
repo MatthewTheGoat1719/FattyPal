@@ -75,7 +75,9 @@ controlelijst voor je iPhone.
 - Huidige regels van de Open Food Facts API (fase 4).
 - Barcodescannen op jouw iPhone vanaf het beginscherm (fase 4).
 
-## Versie 2: accounts en vrienden (voorstel, wacht op akkoord)
+## Versie 2: accounts en vrienden (akkoord 2026-12-13)
+
+Fase A: gebouwd; wacht op het Supabase-project (src/cloud/config.ts is nog leeg).
 
 ### Wat verandert
 Tot nu toe staat alles alleen op het toestel. Met vrienden komt je dagboek ook

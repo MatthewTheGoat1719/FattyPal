@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { SUPABASE_KEY, SUPABASE_URL } from '../cloud/config'
 import { createBackup, describeBackup, parseBackup, restoreBackup, type Backup } from '../backup'
 import { toDateString, today } from '../domain/dates'
 import { NEVO_REFERENCE } from '../domain/nevo'
 import { OFF_REFERENCE } from '../domain/off'
 import { LAST_BACKUP_KEY } from '../domain/reminder'
+
+// Pas laden als het nodig is: de bibliotheek is groot.
+const Account = lazy(() => import('./Account'))
 
 interface Props {
   onRestored: () => void
@@ -99,6 +103,15 @@ export function SettingsScreen({ onRestored }: Props) {
         </p>
       )}
       {message && <p className="card">{message}</p>}
+
+      {SUPABASE_URL && SUPABASE_KEY && (
+        <>
+          <h3>Account</h3>
+          <Suspense fallback={<p className="muted">Even laden…</p>}>
+            <Account />
+          </Suspense>
+        </>
+      )}
 
       <h3>Back-up</h3>
       <div className="card">

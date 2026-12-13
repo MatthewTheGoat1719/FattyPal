@@ -21,6 +21,11 @@ Gratis: geen betaalde diensten, geen Mac.
 - Git, met een openbare repository op GitHub (keuze van de gebruiker, ook met
   de NEVO-gegevens). Online via Cloudflare Workers; een push zet de app live.
 
+- Versie 2: accounts en vrienden met Supabase (gratis, regio EU), akkoord op
+  2026-12-13; zie PLAN.md. De app blijft zonder account en zonder internet werken.
+  Alle toegang via row level security (supabase/schema.sql, getest met PGlite).
+  In de openbare repository nooit geheime sleutels of uitnodigingscodes.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).
