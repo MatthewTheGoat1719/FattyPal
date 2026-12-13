@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { loadCards, type Card } from '../cloud/cards'
 import { supabase } from '../cloud/client'
 import { CLOUD } from '../cloud/config'
 import { authMessage } from '../cloud/signup'
@@ -8,6 +9,7 @@ import { dayTotals, type LogEntry } from '../domain/log'
 import { totalText } from './NutrientRow'
 import type { Session } from '../cloud/useSession'
 import Account from './Account'
+import { Avatar } from './Avatar'
 
 interface Friendship {
   requester: string
@@ -36,6 +38,7 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
   /** Wat elke vriend vandaag logde, voor zover die deelt. */
   const [todays, setTodays] = useState<Record<string, LogEntry[]>>({})
   const [rows, setRows] = useState<Friendship[]>()
+  const [cards, setCards] = useState<Record<string, Card>>({})
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -48,7 +51,11 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
         'requester, addressee, status, from:profiles!friendships_requester_fkey(username), to:profiles!friendships_addressee_fkey(username)',
       )
     if (error) setError(authMessage(error.message))
-    else setRows(data as unknown as Friendship[])
+    else {
+      setRows(data as unknown as Friendship[])
+      const ids = (data as { requester: string; addressee: string }[]).map((r) => (r.requester === userId ? r.addressee : r.requester))
+      void loadCards(ids).then(({ byId }) => setCards(byId))
+    }
     const shared = await supabase().from('entries').select('user_id, data').eq('date', today()).neq('user_id', userId)
     const byUser: Record<string, LogEntry[]> = {}
     for (const row of shared.data ?? []) {
@@ -144,6 +151,7 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
               <ul className="card people list">
                 {incoming.map((r) => (
                   <li key={r.requester}>
+                    <Avatar photo={cards[otherId(r)]?.photo} name={other(r)} />
                     <span>{other(r)}</span>
                     <span className="buttons">
                       <button className="primary" onClick={() => accept(r)}>
@@ -162,12 +170,15 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
             {friends.map((r) => (
               <li key={r.requester + r.addressee}>
                 <button className="friend" onClick={() => onOpen(otherId(r), other(r))}>
-                  <span>{other(r)} ›</span>
-                  <small>
-                    {todays[otherId(r)]
-                      ? `vandaag ${totalText('energy', dayTotals(todays[otherId(r)]).energy)}`
-                      : 'bekijk de dag'}
-                  </small>
+                  <Avatar photo={cards[otherId(r)]?.photo} name={other(r)} />
+                  <span className="who">
+                    <span>{other(r)} ›</span>
+                    <small>
+                      {todays[otherId(r)]
+                        ? `vandaag ${totalText('energy', dayTotals(todays[otherId(r)]).energy)}`
+                        : cards[otherId(r)]?.bio || 'bekijk het profiel'}
+                    </small>
+                  </span>
                 </button>
                 <button onClick={() => remove(r, `${other(r)} als vriend verwijderen?`)}>Verwijder</button>
               </li>

@@ -286,3 +286,44 @@ describe('doelen los delen en gedeelde producten', () => {
     await expect(user(KIM, `insert into public.foods (id, data) values ('p3', '{}')`)).rejects.toThrow(/row-level security/)
   })
 })
+
+describe('profielfoto en tekstje', () => {
+  const EVA = id('8')
+  const FLIP = id('9')
+  const photo = 'data:image/jpeg;base64,AAAA'
+  const seen = async (uid) => (await user(uid, `select * from public.cards where user_id = '${EVA}'`)).length
+
+  beforeAll(async () => {
+    await db.exec("insert into public.invites values ('kaartcode-123456', 2)")
+    await register(EVA, 'profiel_g', 'kaartcode-123456')
+    await register(FLIP, 'profiel_h', 'kaartcode-123456')
+    await user(EVA, `insert into public.cards (photo, bio) values ('${photo}', 'hoi')`)
+  })
+
+  it('is voor vreemden onzichtbaar, ook voor wie zelf een verzoek stuurt', async () => {
+    expect(await seen(EVA)).toBe(1)
+    expect(await seen(FLIP)).toBe(0)
+    await user(FLIP, "select public.request_friend('profiel_g')")
+    expect(await seen(FLIP)).toBe(0)
+    await expect(as('anon', '', 'select * from public.cards')).rejects.toThrow(/permission denied/)
+  })
+
+  it('is voor de ontvanger van een verzoek en voor vrienden zichtbaar', async () => {
+    await user(FLIP, `insert into public.cards (bio) values ('flip')`)
+    expect(await user(EVA, `select bio from public.cards where user_id = '${FLIP}'`)).toEqual([{ bio: 'flip' }])
+    await user(EVA, `update public.friendships set status = 'accepted' where requester = '${FLIP}'`)
+    expect(await seen(FLIP)).toBe(1)
+  })
+
+  it('kan niet door een ander worden gewijzigd, nagemaakt of gewist', async () => {
+    await user(FLIP, `update public.cards set bio = 'gekaapt' where user_id = '${EVA}'`)
+    await user(FLIP, `delete from public.cards where user_id = '${EVA}'`)
+    expect(await user(EVA, `select bio from public.cards where user_id = '${EVA}'`)).toEqual([{ bio: 'hoi' }])
+    await expect(user(FLIP, `insert into public.cards (user_id, bio) values ('${BRAM}', 'nep')`)).rejects.toThrow(/row-level security/)
+  })
+
+  it('weigert iets anders dan een kleine JPEG', async () => {
+    await expect(user(EVA, `update public.cards set photo = 'https://example.com/a.jpg'`)).rejects.toThrow()
+    await expect(user(EVA, `update public.cards set photo = 'data:image/jpeg;base64,' || repeat('A', 160000)`)).rejects.toThrow()
+  })
+})

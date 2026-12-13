@@ -6,6 +6,7 @@ import { formatNumber } from '../lib/number'
 import Account from './Account'
 import { BodyCard } from './BodyCard'
 import { GoalChips } from './GoalChips'
+import { ProfileCard } from './ProfileCard'
 import { SettingsScreen } from './SettingsScreen'
 import { Sharing } from './Sharing'
 import { momentText } from './WeightScreen'
@@ -29,6 +30,8 @@ export function AccountScreen(props: Props) {
   return (
     <>
       <h1>{session.profile?.username ?? 'Account'}</h1>
+
+      {CLOUD && session.userId && session.profile && <ProfileCard userId={session.userId} username={session.profile.username} />}
 
       <h3>Mijn doelen</h3>
       <div className="card">

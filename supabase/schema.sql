@@ -411,3 +411,34 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.shared_foods() from public, anon, authenticated;
 grant execute on function public.shared_foods() to authenticated;
+
+-- ---------- Profielfoto en tekstje (versie 2.1) ----------
+
+create table if not exists public.cards (
+  user_id uuid primary key default auth.uid() references public.profiles (id) on delete cascade,
+  photo text check (photo like 'data:image/jpeg;base64,%' and char_length(photo) <= 150000),
+  bio text not null default '' check (char_length(bio) <= 160)
+);
+alter table public.cards enable row level security;
+revoke all on public.cards from anon, authenticated;
+grant select, insert, update, delete on public.cards to authenticated;
+
+-- Alleen jijzelf en je vrienden. Wie jou een verzoek stuurt, mag je zien wie het
+-- is; andersom zie je iemand pas nadat die heeft geaccepteerd.
+drop policy if exists "profielkaart lezen" on public.cards;
+create policy "profielkaart lezen" on public.cards for select to authenticated using (
+  user_id = (select auth.uid())
+  or exists (
+    select 1 from public.friendships f
+    where (f.requester = cards.user_id and f.addressee = (select auth.uid()))
+       or (f.addressee = cards.user_id and f.requester = (select auth.uid()) and f.status = 'accepted')
+  )
+);
+drop policy if exists "eigen profielkaart plaatsen" on public.cards;
+create policy "eigen profielkaart plaatsen" on public.cards for insert to authenticated
+  with check (user_id = (select auth.uid()));
+drop policy if exists "eigen profielkaart wijzigen" on public.cards;
+create policy "eigen profielkaart wijzigen" on public.cards for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists "eigen profielkaart wissen" on public.cards;
+create policy "eigen profielkaart wissen" on public.cards for delete to authenticated using (user_id = (select auth.uid()));

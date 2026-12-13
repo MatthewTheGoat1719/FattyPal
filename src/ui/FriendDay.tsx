@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react'
 import { isEntry, isGoal } from '../backup'
+import { loadCards, type Card } from '../cloud/cards'
 import { supabase } from '../cloud/client'
 import { authMessage } from '../cloud/signup'
 import { addDays, dateLabel, today } from '../domain/dates'
 import type { Goal } from '../domain/goals'
+import type { Product } from '../domain/product'
+import { weekSummary } from '../domain/week'
 import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
-import { valueText } from '../lib/amount'
+import { formatAmount, valueText } from '../lib/amount'
 import { quantityText } from '../lib/quantity'
+import { Avatar } from './Avatar'
 import { GoalChips } from './GoalChips'
 import { Icon } from './Icons'
 import { totalText } from './NutrientRow'
@@ -21,11 +25,39 @@ interface Data {
   goals: Goal[]
 }
 
-/** De dag van een vriend: alleen kijken. */
-export function FriendDay({ id, username, onBack }: { id: string; username: string; onBack: () => void }) {
+interface Props {
+  id: string
+  username: string
+  /** Gedeelde producten en recepten van iedereen; hier gefilterd op deze vriend. */
+  shared: Product[]
+  onProduct: (product: Product) => void
+  onBack: () => void
+}
+
+/** Het profiel van een vriend: alleen kijken. */
+export function FriendDay({ id, username, shared, onProduct, onBack }: Props) {
   const [date, setDate] = useState(today)
   const [data, setData] = useState<Data>()
   const [error, setError] = useState('')
+  const [card, setCard] = useState<Card>()
+  const [recent, setRecent] = useState<LogEntry[]>()
+  const theirs = shared.filter((p) => p.sharedBy === username)
+
+  useEffect(() => {
+    let current = true
+    void loadCards([id]).then(({ byId }) => current && setCard(byId[id]))
+    // Zonder toegang komt er niets terug; dan blijft het weekoverzicht weg.
+    void supabase()
+      .from('entries')
+      .select('data')
+      .eq('user_id', id)
+      .gte('date', addDays(today(), -6))
+      .then(({ data }) => current && setRecent((data ?? []).map((row) => row.data as LogEntry).filter(isEntry)))
+    return () => {
+      current = false
+    }
+  }, [id])
+  const week = recent?.length ? weekSummary(recent, today()) : undefined
 
   useEffect(() => {
     let current = true
@@ -64,7 +96,57 @@ export function FriendDay({ id, username, onBack }: { id: string; username: stri
       <header>
         <button onClick={onBack}>‹ Vrienden</button>
       </header>
-      <h1 className="friendname">{username}</h1>
+      <div className="profilehead">
+        <Avatar photo={card?.photo} name={username} big />
+        <h1 className="friendname">{username}</h1>
+        {card?.bio && <p className="muted">{card.bio}</p>}
+      </div>
+
+      {week && week.logged > 0 && (
+        <>
+          <h3>Laatste 7 dagen</h3>
+          <div className="card weekstats">
+            <span>
+              <b>{week.logged} / 7</b>
+              <small>dagen gelogd</small>
+            </span>
+            <span>
+              <b>{week.energy === undefined ? '–' : formatAmount('energy', week.energy)}</b>
+              <small>gemiddeld per dag</small>
+            </span>
+            <span>
+              <b>{week.protein === undefined ? '–' : formatAmount('protein', week.protein)}</b>
+              <small>eiwit per dag</small>
+            </span>
+          </div>
+        </>
+      )}
+      {day?.sharesGoals && day.goals.length > 0 && (
+        <>
+          <h3>Doelen per dag</h3>
+          <div className="card">
+            <GoalChips goals={day.goals} />
+          </div>
+        </>
+      )}
+      {theirs.length > 0 && (
+        <details className="theirs">
+          <summary>Producten en recepten ({theirs.length})</summary>
+          <ul className="card list">
+            {theirs.map((p) => (
+              <li key={p.id}>
+                <button onClick={() => onProduct(p)}>
+                  <span>
+                    {p.name}
+                    <small>{p.recipe ? 'Recept' : p.brand || 'Product'}</small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
       <div className="datebar">
         <button aria-label="Vorige dag" onClick={() => move(-1)}>
           ‹
@@ -82,15 +164,6 @@ export function FriendDay({ id, username, onBack }: { id: string; username: stri
       )}
       {!error && !day && <p className="muted">Laden…</p>}
       {day && !day.shares && <p className="card">{username} deelt het dagboek niet met jou.</p>}
-      {day && !day.shares && day.sharesGoals && (
-        <>
-          <h3>Doelen per dag</h3>
-          <div className="card">
-            {day.goals.length === 0 && <p className="muted">Nog geen doelen ingesteld.</p>}
-            <GoalChips goals={day.goals} />
-          </div>
-        </>
-      )}
       {day?.shares && (
         <div key={date} className="slide">
           <Overview entries={day.entries} totals={dayTotals(day.entries)} goals={day.goals} />

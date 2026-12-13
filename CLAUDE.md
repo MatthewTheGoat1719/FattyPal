@@ -59,6 +59,10 @@ Gratis: geen betaalde diensten, geen Mac.
   2026-12-13). Namen zijn uit het Engels in het Nederlands vertaald; fouten in een
   naam herstel je in scripts/bls-namen.tsv. BLS geldt per 100 g, ook voor dranken.
 
+- Versie 2.1: profielfoto en tekstje "Over mij" (tabel cards), alleen zichtbaar
+  voor vrienden en voor wie jij een verzoek stuurde. Vriendenprofiel toont foto,
+  tekstje, laatste 7 dagen, doelen en gedeelde producten, volgens wat diegene deelt.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

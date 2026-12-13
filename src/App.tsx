@@ -48,7 +48,7 @@ type Screen =
   | { name: 'details' }
   | { name: 'productForm'; product?: Product; target?: Target; barcode?: string }
   | { name: 'scan'; target?: Target }
-  | { name: 'view'; product: Product }
+  | { name: 'view'; product: Product; back?: Screen }
   | { name: 'recipe'; product?: Product }
   | { name: 'pick'; target: Target }
   | { name: 'amount'; target: Target; product?: Product; entry?: LogEntry; previous?: LogEntry }
@@ -233,7 +233,15 @@ export function App() {
           />
         )
       case 'friend':
-        return <FriendDay id={screen.id} username={screen.username} onBack={() => go({ name: 'friends' })} />
+        return (
+          <FriendDay
+            id={screen.id}
+            username={screen.username}
+            shared={shared}
+            onProduct={(product) => go({ name: 'view', product, back: screen })}
+            onBack={() => go({ name: 'friends' })}
+          />
+        )
       case 'details':
         return (
           <DetailsScreen date={date} entries={entries ?? []} goals={goals ?? []} onBack={() => go({ name: 'day' })} />
@@ -339,7 +347,7 @@ export function App() {
             product={screen.product}
             favorite={favorites.includes(screen.product.id)}
             onFavorite={toggleFavorite}
-            onBack={() => go({ name: 'products' })}
+            onBack={() => go(screen.back ?? { name: 'products' })}
             onCopy={() => go({ name: screen.product.recipe ? 'recipe' : 'productForm', product: copyOf(screen.product) })}
             onDelete={(id) => store(() => db.products.delete(id), { name: 'products' })}
           />
