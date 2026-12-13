@@ -1,6 +1,6 @@
 # FattyPal: plan
 
-Status: wacht op akkoord.
+Status: akkoord op 2026-12-13. Fase 0 loopt.
 
 ## Techniek
 | Onderdeel | Keuze |
@@ -8,9 +8,9 @@ Status: wacht op akkoord.
 | Taal en schermen | TypeScript, React, Vite |
 | Opslag op de telefoon | IndexedDB (via Dexie) |
 | Werkt zonder internet | PWA met service worker |
-| Barcode | cameraleesbibliotheek (ZXing); in fase 3 op je iPhone getest |
+| Barcode | cameraleesbibliotheek (ZXing); in fase 4 op je iPhone getest |
 | Tests | Vitest |
-| Online zetten | Cloudflare Pages (gratis), vanuit een privé-repository op GitHub |
+| Online zetten | Cloudflare Workers, alleen statische bestanden (gratis), vanuit een privé-repository op GitHub |
 
 Er zijn geen accounts en er is geen eigen server. Iedereen die de link opent
 heeft een eigen dagboek op de eigen telefoon. Wie de link heeft, kan de app

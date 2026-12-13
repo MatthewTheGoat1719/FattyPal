@@ -1,0 +1,8 @@
+{
+  // Cloudflare zet de map dist online. De naam moet gelijk zijn aan de naam in het dashboard.
+  "name": "fattypal",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
