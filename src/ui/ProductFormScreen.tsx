@@ -5,17 +5,19 @@ import { emptyForm, formFromProduct, productFromForm, type ProductForm } from '.
 
 interface Props {
   product?: Product
+  /** Vooraf ingevuld na een scan zonder resultaat. */
+  barcode?: string
   onSave: (product: Product) => void
   onDelete: (id: string) => void
   onCancel: () => void
 }
 
-export function ProductFormScreen({ product, onSave, onDelete, onCancel }: Props) {
-  const [form, setForm] = useState<ProductForm>(() => (product ? formFromProduct(product) : emptyForm()))
+export function ProductFormScreen({ product, barcode, onSave, onDelete, onCancel }: Props) {
+  const [form, setForm] = useState<ProductForm>(() => (product ? formFromProduct(product) : { ...emptyForm(), barcode: barcode ?? '' }))
   const [errors, setErrors] = useState<string[]>([])
   const [warned, setWarned] = useState<string[]>([])
-  // Een NEVO-product komt hier alleen als nieuwe, eigen kopie.
-  const existing = product && product.source !== 'nevo' ? product : undefined
+  // NEVO en Open Food Facts komen hier alleen als nieuwe, eigen kopie.
+  const existing = product?.source === 'own' ? product : undefined
 
   const change = (changes: Partial<ProductForm>) => {
     setForm((current) => ({ ...current, ...changes }))
@@ -72,7 +74,7 @@ export function ProductFormScreen({ product, onSave, onDelete, onCancel }: Props
       <h2>{existing ? 'Product bewerken' : 'Nieuw product'}</h2>
       {existing && <p className="muted">Bron: {SOURCE_LABELS[existing.source]}</p>}
       {product && !existing && (
-        <p className="muted">Kopie van een NEVO-product. Na bewaren is de bron eigen invoer.</p>
+        <p className="muted">Kopie van {SOURCE_LABELS[product.source]}. Na bewaren is de bron eigen invoer.</p>
       )}
       {errors.length > 0 && (
         <ul className="errors" role="alert">

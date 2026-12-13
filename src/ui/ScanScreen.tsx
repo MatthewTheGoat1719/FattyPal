@@ -1,0 +1,166 @@
+import { useEffect, useRef, useState } from 'react'
+import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
+import { isValidBarcode, sameBarcode } from '../domain/barcode'
+import { today } from '../domain/dates'
+import { fetchOffProduct } from '../domain/off'
+import type { Product } from '../domain/product'
+import { decodeBarcode, setupDecoder } from '../lib/decode'
+
+setupDecoder({
+  overrides: { locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? wasmUrl : prefix + path) },
+})
+
+interface Props {
+  products: Product[]
+  onFound: (product: Product) => void
+  onCreate: (barcode: string) => void
+  onBack: () => void
+}
+
+type State =
+  | { name: 'scanning' }
+  | { name: 'loading'; code: string }
+  | { name: 'missing' | 'error'; code: string }
+
+export default function ScanScreen({ products, onFound, onCreate, onBack }: Props) {
+  const [state, setState] = useState<State>({ name: 'scanning' })
+  const [manual, setManual] = useState('')
+  const [cameraError, setCameraError] = useState('')
+  const video = useRef<HTMLVideoElement>(null)
+  // Na "Annuleer" mag een nog lopende zoekopdracht niets meer doen.
+  const active = useRef(true)
+  useEffect(() => {
+    active.current = true
+    return () => {
+      active.current = false
+    }
+  }, [])
+
+  async function lookUp(code: string) {
+    // Eigen (gecorrigeerde) producten gaan voor.
+    const own = products
+      .filter((p) => p.source === 'own' && sameBarcode(p.barcode, code))
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
+    if (own) return onFound(own)
+
+    setState({ name: 'loading', code })
+    const result = await fetchOffProduct(code, today())
+    if (!active.current) return
+    if (result.status === 'found') return onFound(result.product)
+    const saved = products.find((p) => p.source === 'off' && sameBarcode(p.barcode, code))
+    if (saved) return onFound(saved)
+    setState({ name: result.status, code })
+  }
+
+  const scanning = state.name === 'scanning'
+  const lookUpRef = useRef(lookUp)
+  useEffect(() => {
+    lookUpRef.current = lookUp
+  })
+
+  useEffect(() => {
+    if (!scanning) return
+    let stopped = false
+    let stream: MediaStream | undefined
+    let timer = 0
+    const canvas = document.createElement('canvas')
+
+    async function frame() {
+      const element = video.current
+      if (stopped || !element) return
+      if (element.videoWidth > 0) {
+        canvas.width = element.videoWidth
+        canvas.height = element.videoHeight
+        const context = canvas.getContext('2d', { willReadFrequently: true })!
+        context.drawImage(element, 0, 0)
+        try {
+          const code = await decodeBarcode(context.getImageData(0, 0, canvas.width, canvas.height))
+          if (code && !stopped) return void lookUpRef.current(code)
+        } catch {
+          setCameraError('De barcodelezer kon niet worden geladen. Typ de barcode hieronder.')
+          return
+        }
+      }
+      timer = window.setTimeout(frame, 150)
+    }
+
+    async function start() {
+      try {
+        const media = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false,
+        })
+        if (stopped) return media.getTracks().forEach((t) => t.stop())
+        stream = media
+        video.current!.srcObject = media
+        await video.current!.play()
+        void frame()
+      } catch {
+        if (!stopped) setCameraError('De camera is niet beschikbaar. Geef toestemming of typ de barcode hieronder.')
+      }
+    }
+
+    setCameraError('')
+    void start()
+    return () => {
+      stopped = true
+      clearTimeout(timer)
+      stream?.getTracks().forEach((t) => t.stop())
+    }
+  }, [scanning])
+
+  const manualCode = manual.replace(/\s/g, '')
+
+  return (
+    <>
+      <header>
+        <button onClick={onBack}>‹ Terug</button>
+      </header>
+      <h2>Scan de barcode</h2>
+
+      {scanning && !cameraError && (
+        <>
+          <video ref={video} className="camera" playsInline muted />
+          <p className="muted">Houd de streepjescode recht voor de camera, op ongeveer 15 cm.</p>
+        </>
+      )}
+      {cameraError && <p className="warnings">{cameraError}</p>}
+
+      {state.name === 'loading' && <p>Zoeken naar {state.code}…</p>}
+      {(state.name === 'missing' || state.name === 'error') && (
+        <div className="card">
+          <p>
+            {state.name === 'missing'
+              ? `${state.code} staat niet in Open Food Facts.`
+              : `Ophalen van ${state.code} is niet gelukt. Controleer je internetverbinding.`}
+          </p>
+          <div className="buttons">
+            <button className="primary" onClick={() => onCreate(state.code)}>
+              Etiket overtypen
+            </button>
+            {state.name === 'error' && <button onClick={() => void lookUp(state.code)}>Opnieuw</button>}
+            <button onClick={() => setState({ name: 'scanning' })}>Opnieuw scannen</button>
+          </div>
+        </div>
+      )}
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (isValidBarcode(manualCode)) void lookUp(manualCode)
+        }}
+      >
+        <label>
+          Of typ de cijfers onder de streepjes
+          <input inputMode="numeric" value={manual} onChange={(e) => setManual(e.target.value)} />
+        </label>
+        {manualCode.length >= 8 && !isValidBarcode(manualCode) && (
+          <small className="invalid">Deze barcode klopt niet. Controleer de cijfers.</small>
+        )}
+        <button type="submit" disabled={!isValidBarcode(manualCode) || state.name === 'loading'}>
+          Zoek
+        </button>
+      </form>
+    </>
+  )
+}

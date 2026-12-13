@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { db, listEntries, listProducts, saveGoals } from './db'
 import { today } from './domain/dates'
 import { nevoToProduct, type NevoFood } from './domain/nevo'
@@ -13,6 +13,9 @@ import { ProductFormScreen } from './ui/ProductFormScreen'
 import { ProductList } from './ui/ProductList'
 import { ProductView } from './ui/ProductView'
 
+// Pas laden bij het scannen; de barcodelezer is groot.
+const ScanScreen = lazy(() => import('./ui/ScanScreen'))
+
 const TABS = { day: 'Dag', products: 'Producten', goals: 'Doelen' } as const
 type Tab = keyof typeof TABS
 
@@ -24,7 +27,8 @@ interface Target {
 type Screen =
   | { name: Tab }
   | { name: 'details' }
-  | { name: 'productForm'; product?: Product; target?: Target }
+  | { name: 'productForm'; product?: Product; target?: Target; barcode?: string }
+  | { name: 'scan'; target?: Target }
   | { name: 'view'; product: Product }
   | { name: 'pick'; target: Target }
   | { name: 'amount'; target: Target; product?: Product; entry?: LogEntry }
@@ -98,6 +102,12 @@ export function App() {
 
   const entries = day?.date === date ? day.entries : undefined
 
+  const view = (product: Product) =>
+    go({ name: product.source === 'own' ? 'productForm' : 'view', product })
+
+  // Nieuw id: het product van de bron zelf blijft ongewijzigd.
+  const copyOf = (product: Product): Product => ({ ...product, id: crypto.randomUUID() })
+
   function content() {
     switch (screen.name) {
       case 'day':
@@ -122,7 +132,8 @@ export function App() {
             products={products}
             nevo={nevo}
             onAdd={() => go({ name: 'productForm' })}
-            onOpen={(product) => go({ name: product.source === 'nevo' ? 'view' : 'productForm', product })}
+            onOpen={view}
+            onScan={() => go({ name: 'scan' })}
           />
         )
       case 'goals':
@@ -137,6 +148,7 @@ export function App() {
             onBack={() => go({ name: 'day' })}
             onAdd={() => go({ name: 'productForm', target })}
             onOpen={(product) => go({ name: 'amount', target, product })}
+            onScan={() => go({ name: 'scan', target })}
           />
         )
       }
@@ -150,6 +162,7 @@ export function App() {
             onCancel={() => go(entry ? { name: 'day' } : { name: 'pick', target })}
             onSave={(next) => store(() => db.entries.put(next), { name: 'day' })}
             onDelete={(id) => store(() => db.entries.delete(id), { name: 'day' })}
+            onCorrect={(source) => go({ name: 'productForm', product: copyOf(source), target })}
           />
         )
       }
@@ -158,16 +171,38 @@ export function App() {
           <ProductView
             product={screen.product}
             onBack={() => go({ name: 'products' })}
-            // Nieuw id: het NEVO-product zelf blijft ongewijzigd.
-            onCopy={() => go({ name: 'productForm', product: { ...screen.product, id: crypto.randomUUID() } })}
+            onCopy={() => go({ name: 'productForm', product: copyOf(screen.product) })}
+            onDelete={(id) => store(() => db.products.delete(id), { name: 'products' })}
           />
         )
+      case 'scan': {
+        const { target } = screen
+        const found = (product: Product) => {
+          const next: Screen = target
+            ? { name: 'amount', target, product }
+            : { name: product.source === 'own' ? 'productForm' : 'view', product }
+          // Gegevens van Open Food Facts bewaren, zodat ze ook zonder internet werken.
+          if (product.source === 'off') void store(() => db.products.put(product), next)
+          else go(next)
+        }
+        return (
+          <Suspense fallback={<p>Camera starten…</p>}>
+            <ScanScreen
+              products={products ?? []}
+              onFound={found}
+              onCreate={(barcode) => go({ name: 'productForm', target, barcode })}
+              onBack={() => go(target ? { name: 'pick', target } : { name: 'products' })}
+            />
+          </Suspense>
+        )
+      }
       case 'productForm': {
-        const { target, product } = screen
+        const { target, product, barcode } = screen
         const back: Screen = target ? { name: 'pick', target } : { name: 'products' }
         return (
           <ProductFormScreen
             product={product}
+            barcode={barcode}
             onCancel={() => go(back)}
             onSave={(next) =>
               store(() => db.products.put(next), target ? { name: 'amount', target, product: next } : back)

@@ -1,6 +1,6 @@
 # FattyPal: plan
 
-Status: akkoord op 2026-12-13. Fase 0-2 klaar, fase 3 (NEVO) gebouwd (wacht op controle).
+Status: akkoord op 2026-12-13. Fase 0-3 klaar, fase 4 (barcode) gebouwd (wacht op controle).
 
 ## Techniek
 | Onderdeel | Keuze |

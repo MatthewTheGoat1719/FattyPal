@@ -9,7 +9,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // nevo.json hoort erbij, zodat zoeken ook zonder internet werkt.
-      workbox: { globPatterns: ['**/*.{js,css,html,png,json,webmanifest}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,json,wasm,webmanifest}'] },
       manifest: {
         name: 'FattyPal',
         short_name: 'FattyPal',

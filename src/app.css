@@ -242,3 +242,16 @@ progress.over::-webkit-progress-value {
   white-space: nowrap;
   text-align: right;
 }
+.camera {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 55vh;
+  object-fit: cover;
+  border-radius: 1rem;
+  background: #000;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

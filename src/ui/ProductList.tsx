@@ -10,9 +10,10 @@ interface Props {
   onOpen: (product: Product) => void
   title?: string
   onBack?: () => void
+  onScan: () => void
 }
 
-export function ProductList({ products, nevo, onAdd, onOpen, title = 'Producten', onBack }: Props) {
+export function ProductList({ products, nevo, onAdd, onOpen, title = 'Producten', onBack, onScan }: Props) {
   const [query, setQuery] = useState('')
   const found = products && searchProducts(products, query)
   const foundNevo = query.trim() && nevo ? searchProducts(nevo, query) : []
@@ -47,9 +48,12 @@ export function ProductList({ products, nevo, onAdd, onOpen, title = 'Producten'
         </header>
       )}
       <h1>{title}</h1>
-      <button className="primary" onClick={onAdd}>
-        + Nieuw product
-      </button>
+      <div className="buttons">
+        <button className="primary" onClick={onScan}>
+          Scan barcode
+        </button>
+        <button onClick={onAdd}>+ Nieuw product</button>
+      </div>
       <input
         type="search"
         aria-label="Zoek product"

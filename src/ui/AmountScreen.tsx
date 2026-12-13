@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { nutrientsFor } from '../domain/calc'
 import { dateLabel } from '../domain/dates'
 import { baseAmountFor, MEALS, snapshotOf, unitsFor, type LogEntry, type Meal } from '../domain/log'
+import { OFF_REFERENCE } from '../domain/off'
 import { MAIN_KEYS, NUTRIENTS } from '../domain/nutrients'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { formatAmount } from '../lib/amount'
@@ -16,9 +17,11 @@ interface Props {
   onSave: (entry: LogEntry) => void
   onDelete: (id: string) => void
   onCancel: () => void
+  /** Waarden kloppen niet: eerst een eigen kopie aanpassen. */
+  onCorrect: (product: Product) => void
 }
 
-export function AmountScreen({ target, product, entry, onSave, onDelete, onCancel }: Props) {
+export function AmountScreen({ target, product, entry, onSave, onDelete, onCancel, onCorrect }: Props) {
   const [food] = useState(() => entry ?? snapshotOf(product!))
   const units = unitsFor(food)
   const [unit, setUnit] = useState(entry?.unit ?? units[0])
@@ -123,6 +126,15 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
         ))}
       </div>
 
+      {food.source === 'off' && (
+        <p className="muted">Vrijwilligers vullen Open Food Facts in: vergelijk met het etiket. {OFF_REFERENCE}</p>
+      )}
+      {product?.note && <p className="warnings">{product.note}</p>}
+      {product && product.source !== 'own' && (
+        <button type="button" onClick={() => onCorrect(product)}>
+          Klopt iets niet? Aanpassen
+        </button>
+      )}
       {food.source === 'nevo' && <p className="muted">Zout is berekend uit natrium (× 2,5).</p>}
 
       {entry && (

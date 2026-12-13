@@ -1,4 +1,5 @@
 import { NEVO_REFERENCE } from '../domain/nevo'
+import { OFF_REFERENCE } from '../domain/off'
 import { MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { formatAmount } from '../lib/amount'
@@ -7,10 +8,11 @@ interface Props {
   product: Product
   onBack: () => void
   onCopy: () => void
+  onDelete: (id: string) => void
 }
 
-/** Alleen-lezen: NEVO-gegevens mogen niet worden gewijzigd. */
-export function ProductView({ product, onBack, onCopy }: Props) {
+/** Alleen-lezen: aanpassen gaat via een eigen kopie. */
+export function ProductView({ product, onBack, onCopy, onDelete }: Props) {
   const row = (key: NutrientKey) => {
     const value = product.nutrients[key]
     return (
@@ -31,10 +33,17 @@ export function ProductView({ product, onBack, onCopy }: Props) {
       </header>
       <h2>{product.name}</h2>
       <p className="muted">
-        {[product.state !== 'na' && STATE_LABELS[product.state], `Bron: ${SOURCE_LABELS[product.source]}`]
+        {[
+          product.brand,
+          product.state !== 'na' && STATE_LABELS[product.state],
+          `Bron: ${SOURCE_LABELS[product.source]}`,
+          product.source === 'off' && product.sourceVersion,
+          product.barcode,
+        ]
           .filter(Boolean)
           .join(' · ')}
       </p>
+      {product.note && <p className="warnings">{product.note}</p>}
       <h3>Per 100 {product.basis}</h3>
       <div className="card">{MAIN_KEYS.map(row)}</div>
       <details>
@@ -44,7 +53,16 @@ export function ProductView({ product, onBack, onCopy }: Props) {
       <button className="primary" onClick={onCopy}>
         Maak eigen kopie om aan te passen
       </button>
-      <p className="muted">Zout is berekend uit natrium (× 2,5). {NEVO_REFERENCE}</p>
+      {product.source === 'nevo' ? (
+        <p className="muted">Zout is berekend uit natrium (× 2,5). {NEVO_REFERENCE}</p>
+      ) : (
+        <>
+          <p className="muted">Vrijwilligers vullen Open Food Facts in: vergelijk met het etiket. {OFF_REFERENCE}</p>
+          <button className="danger" onClick={() => onDelete(product.id)}>
+            Verwijder uit mijn producten
+          </button>
+        </>
+      )}
     </>
   )
 }

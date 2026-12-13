@@ -44,10 +44,12 @@ export interface Product {
   state: PrepState
   nutrients: Nutrients
   portions: Portion[]
-  /** Versie van de bron, bij NEVO. */
+  /** Versie (NEVO) of ophaaldatum (Open Food Facts). */
   sourceVersion?: string
   /** Stoffen die er in heel kleine hoeveelheden in zitten. */
   traces?: NutrientKey[]
   synonym?: string
+  /** Opmerking over de gegevens, bijv. wat niet is overgenomen. */
+  note?: string
   updatedAt: string
 }
