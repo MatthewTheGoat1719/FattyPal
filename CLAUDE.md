@@ -1,0 +1,62 @@
+# FattyPal
+
+Voedingsdagboek als webapp (PWA), voor eigen gebruik en een persoonlijke kring.
+Gratis: geen betaalde diensten, geen Mac.
+
+## Gebruiker
+- Een beetje programmeerervaring, geen met Xcode, Swift of git; leg elke handeling die zij
+  zelf moeten doen stap voor stap uit, in het Nederlands.
+- Werkt op Windows 11. Telefoon: iPhone 17 Pro, iOS 27.2.1.
+- Weegt op de halve gram nauwkeurig.
+
+## Besluiten (2026-12-13)
+- Webapp in plaats van native iOS (geen Mac, geen Developer Program). De eis
+  "Swift, SwiftUI, SwiftData" is daarmee vervallen; Apple Gezondheid kan niet.
+- Rauw en bereid zijn aparte producten; geen automatische omrekenfactoren.
+- Dranken blijven per 100 ml; naar gram alleen bij bekende dichtheid.
+- Doelen: elke dag dezelfde.
+- Toon alle voedingsstoffen die de bron levert; voor elk kan een doel worden
+  ingesteld.
+- Stijl: simpel, modern, overzichtelijk.
+- Git, met een repository op GitHub.
+
+## Kernfuncties (versie 1)
+1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
+   Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).
+2. Barcode scannen met de camera; gegevens via de Open Food Facts API.
+3. Zoeken in NEVO (onbewerkte producten).
+4. Zelf producten toevoegen en corrigeren door het etiket over te typen.
+5. Recepten: ingrediënten in gram, gewicht eindresultaat, waarden per 100 g en
+   per portie.
+6. Dagoverzicht: kcal, eiwit, koolhydraten, suikers, vet, verzadigd vet, vezels,
+   zout naast eigen doelen; micronutriënten indien betrouwbaar beschikbaar.
+7. Snel herhalen: favorieten, recent gegeten, maaltijd van gisteren kopiëren.
+
+## Nauwkeurigheid (belangrijkste eis)
+- Onbekende voedingswaarde is "onbekend", nooit 0. Dagtotalen tonen als ze
+  daardoor onvolledig zijn.
+- Elk product toont zijn bron: NEVO, Open Food Facts of eigen invoer.
+- Onderscheid tussen rauw en bereid gewicht.
+- Elke logregel bewaart de waarden van dat moment; latere productwijzigingen
+  veranderen de geschiedenis niet.
+- Unit tests voor alle berekeningen en omrekeningen.
+- Rond alleen af bij het tonen, niet bij opslaan of rekenen.
+- Interface in het Nederlands, komma als decimaalteken (invoer: komma en punt).
+
+## NEVO-voorwaarden (versie 2025/9.0)
+- Gegevens niet wijzigen. Een correctie wordt een nieuw product "eigen invoer".
+- Verplichte vermelding: "Gebaseerd op gegevens van NEVO-online versie 2025/9.0,
+  RIVM, Bilthoven en andere bronnen."
+- Gebruikers niet laten betalen. Bij een nieuwe versie overstappen.
+- De gebruiker downloadt zelf en accepteert zelf de voorwaarden.
+- Bron: https://www.rivm.nl/sites/default/files/2025-11/Conditions-of-use-NEVO-online-2025-dataset.pdf
+
+## Later (niet bouwen, wel rekening mee houden)
+Week- en maandgrafieken, gewicht bijhouden, export naar CSV. Back-up: zie PLAN.md.
+
+## Werkwijze
+- Bij onduidelijkheid eerst vragen.
+- Niet bouwen voordat PLAN.md is goedgekeurd.
+- Kleine stappen. Na elke stap werkt de app: draai build en tests en zeg wat op
+  de telefoon gecontroleerd moet worden.
+- Commit na elke werkende stap.
