@@ -1,0 +1,138 @@
+import { useState } from 'react'
+import { nutrientsFor } from '../domain/calc'
+import { dateLabel } from '../domain/dates'
+import { baseAmountFor, MEALS, snapshotOf, unitsFor, type LogEntry, type Meal } from '../domain/log'
+import { MAIN_KEYS, NUTRIENTS } from '../domain/nutrients'
+import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
+import { formatAmount } from '../lib/amount'
+import { formatNumber, parseNumber } from '../lib/number'
+
+interface Props {
+  target: { date: string; meal: Meal }
+  /** Bij een nieuwe regel. */
+  product?: Product
+  /** Bij het aanpassen van een bestaande regel: de waarden van toen blijven gelden. */
+  entry?: LogEntry
+  onSave: (entry: LogEntry) => void
+  onDelete: (id: string) => void
+  onCancel: () => void
+}
+
+export function AmountScreen({ target, product, entry, onSave, onDelete, onCancel }: Props) {
+  const [food] = useState(() => entry ?? snapshotOf(product!))
+  const units = unitsFor(food)
+  const [unit, setUnit] = useState(entry?.unit ?? units[0])
+  const isUnit = unit === 'g' || unit === 'ml'
+  const [text, setText] = useState(() => (entry ? String(entry.quantity).replace('.', ',') : isUnit ? '' : '1'))
+  const [meal, setMeal] = useState(target.meal)
+
+  const quantity = parseNumber(text)
+  const amount = quantity ? baseAmountFor(food, quantity, unit) : undefined
+  const values = amount === undefined ? undefined : nutrientsFor(food.per100, amount)
+
+  function submit() {
+    if (!quantity || amount === undefined) return
+    onSave({
+      ...food,
+      id: entry?.id ?? crypto.randomUUID(),
+      createdAt: entry?.createdAt ?? new Date().toISOString(),
+      date: target.date,
+      meal,
+      quantity,
+      unit,
+      amount,
+    })
+  }
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        submit()
+      }}
+    >
+      <header>
+        <button type="button" onClick={onCancel}>
+          Annuleer
+        </button>
+        <button type="submit" className="primary" disabled={amount === undefined}>
+          Bewaar
+        </button>
+      </header>
+      <h2>{food.name}</h2>
+      <p className="muted">
+        {[
+          food.brand,
+          product && product.state !== 'na' && STATE_LABELS[product.state],
+          `Bron: ${SOURCE_LABELS[food.source]}`,
+          dateLabel(target.date),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </p>
+
+      <div className="card">
+        <label className="row">
+          <span>Hoeveelheid</span>
+          <input autoFocus={!entry} inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} />
+        </label>
+        <label className="row">
+          <span>Eenheid</span>
+          <select
+            value={unit}
+            onChange={(e) => {
+              setUnit(e.target.value)
+              setText(e.target.value === 'g' || e.target.value === 'ml' ? '' : '1')
+            }}
+          >
+            {units.map((u) => (
+              <option key={u} value={u}>
+                {u}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="row">
+          <span>Maaltijd</span>
+          <select value={meal} onChange={(e) => setMeal(e.target.value as Meal)}>
+            {Object.entries(MEALS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {!isUnit && amount !== undefined && (
+          <small>
+            Dat is {formatNumber(amount, 2)} {food.basis}.
+          </small>
+        )}
+        {text.trim() !== '' && !quantity && <small className="invalid">Vul een getal boven 0 in.</small>}
+      </div>
+
+      <h3>Voedingswaarde</h3>
+      <div className="card">
+        {MAIN_KEYS.map((key) => (
+          <div key={key} className="line">
+            <span>{NUTRIENTS[key].label}</span>
+            <span>
+              {!values ? '–' : values[key] ? formatAmount(key, values[key].amount) : 'onbekend'}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {entry && (
+        <button
+          type="button"
+          className="danger"
+          onClick={() => {
+            if (confirm(`"${entry.name}" uit deze dag verwijderen?`)) onDelete(entry.id)
+          }}
+        >
+          Verwijder uit dagboek
+        </button>
+      )}
+    </form>
+  )
+}

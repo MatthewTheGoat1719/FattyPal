@@ -1,59 +1,178 @@
 import { useCallback, useEffect, useState } from 'react'
-import { db, listProducts } from './db'
+import { db, listEntries, listProducts, saveGoals } from './db'
+import { today } from './domain/dates'
+import type { Goal } from './domain/goals'
+import type { LogEntry, Meal } from './domain/log'
 import type { Product } from './domain/product'
+import { AmountScreen } from './ui/AmountScreen'
+import { DayScreen } from './ui/DayScreen'
+import { DetailsScreen } from './ui/DetailsScreen'
+import { GoalsScreen } from './ui/GoalsScreen'
 import { ProductFormScreen } from './ui/ProductFormScreen'
 import { ProductList } from './ui/ProductList'
 
-type Screen = { name: 'list' } | { name: 'form'; product?: Product }
+const TABS = { day: 'Dag', products: 'Producten', goals: 'Doelen' } as const
+type Tab = keyof typeof TABS
+
+interface Target {
+  date: string
+  meal: Meal
+}
+
+type Screen =
+  | { name: Tab }
+  | { name: 'details' }
+  | { name: 'productForm'; product?: Product; target?: Target }
+  | { name: 'pick'; target: Target }
+  | { name: 'amount'; target: Target; product?: Product; entry?: LogEntry }
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>({ name: 'list' })
+  const [screen, setScreen] = useState<Screen>({ name: 'day' })
+  // null = vandaag, zodat de app na middernacht vanzelf meeschuift.
+  const [pickedDate, setPickedDate] = useState<string | null>(null)
+  const [now, setNow] = useState(today)
+  const date = pickedDate ?? now
   const [products, setProducts] = useState<Product[]>()
+  const [day, setDay] = useState<{ date: string; entries: LogEntry[] }>()
+  const [goals, setGoals] = useState<Goal[]>()
+  const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
-
-  const reload = useCallback(() => {
-    listProducts()
-      .then(setProducts)
-      .catch(() => setError('De opslag op dit toestel kan niet worden gelezen.'))
-  }, [])
+  const reload = useCallback(() => setVersion((v) => v + 1), [])
 
   useEffect(() => {
-    reload()
+    let current = true
+    Promise.all([listProducts(), listEntries(date), db.goals.toArray()])
+      .then(([p, entries, g]) => {
+        if (!current) return
+        setProducts(p)
+        setDay({ date, entries })
+        setGoals(g)
+      })
+      .catch(() => setError('De opslag op dit toestel kan niet worden gelezen.'))
+    return () => {
+      current = false
+    }
+  }, [date, version])
+
+  useEffect(() => {
     // Vraag iOS om de opgeslagen gegevens niet zomaar op te ruimen.
     void navigator.storage?.persist?.()
-  }, [reload])
+    const wake = () => setNow(today())
+    document.addEventListener('visibilitychange', wake)
+    return () => document.removeEventListener('visibilitychange', wake)
+  }, [])
 
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [screen])
 
-  const close = () => {
-    reload()
-    setScreen({ name: 'list' })
+  const go = (next: Screen) => {
+    setError('')
+    setScreen(next)
   }
 
+  /** Voert een wijziging uit; bij een fout blijft het scherm staan. */
+  async function store(action: () => Promise<unknown>, next: Screen) {
+    try {
+      await action()
+    } catch {
+      setError('Opslaan is niet gelukt. Er is niets veranderd.')
+      return
+    }
+    reload()
+    go(next)
+  }
+
+  const entries = day?.date === date ? day.entries : undefined
+
+  function content() {
+    switch (screen.name) {
+      case 'day':
+        return (
+          <DayScreen
+            date={date}
+            entries={entries}
+            goals={goals ?? []}
+            onDate={(next) => setPickedDate(next === today() ? null : next)}
+            onAdd={(meal) => go({ name: 'pick', target: { date, meal } })}
+            onOpen={(entry) => go({ name: 'amount', target: entry, entry })}
+            onDetails={() => go({ name: 'details' })}
+          />
+        )
+      case 'details':
+        return (
+          <DetailsScreen date={date} entries={entries ?? []} goals={goals ?? []} onBack={() => go({ name: 'day' })} />
+        )
+      case 'products':
+        return (
+          <ProductList
+            products={products}
+            onAdd={() => go({ name: 'productForm' })}
+            onOpen={(product) => go({ name: 'productForm', product })}
+          />
+        )
+      case 'goals':
+        return goals ? <GoalsScreen goals={goals} onSave={(next) => store(() => saveGoals(next), { name: 'day' })} /> : null
+      case 'pick': {
+        const { target } = screen
+        return (
+          <ProductList
+            title="Kies een product"
+            products={products}
+            onBack={() => go({ name: 'day' })}
+            onAdd={() => go({ name: 'productForm', target })}
+            onOpen={(product) => go({ name: 'amount', target, product })}
+          />
+        )
+      }
+      case 'amount': {
+        const { entry, product, target } = screen
+        return (
+          <AmountScreen
+            target={target}
+            product={product}
+            entry={entry}
+            onCancel={() => go(entry ? { name: 'day' } : { name: 'pick', target })}
+            onSave={(next) => store(() => db.entries.put(next), { name: 'day' })}
+            onDelete={(id) => store(() => db.entries.delete(id), { name: 'day' })}
+          />
+        )
+      }
+      case 'productForm': {
+        const { target, product } = screen
+        const back: Screen = target ? { name: 'pick', target } : { name: 'products' }
+        return (
+          <ProductFormScreen
+            product={product}
+            onCancel={() => go(back)}
+            onSave={(next) =>
+              store(() => db.products.put(next), target ? { name: 'amount', target, product: next } : back)
+            }
+            onDelete={(id) => store(() => db.products.delete(id), back)}
+          />
+        )
+      }
+    }
+  }
+
+  const tabs = screen.name === 'day' || screen.name === 'products' || screen.name === 'goals'
+
   return (
-    <main>
-      {error && <p className="errors">{error}</p>}
-      {screen.name === 'list' ? (
-        <ProductList
-          products={products}
-          onAdd={() => setScreen({ name: 'form' })}
-          onOpen={(product) => setScreen({ name: 'form', product })}
-        />
-      ) : (
-        <ProductFormScreen
-          product={screen.product}
-          onCancel={close}
-          onSave={async (product) => {
-            await db.products.put(product)
-            close()
-          }}
-          onDelete={async (id) => {
-            await db.products.delete(id)
-            close()
-          }}
-        />
+    <main className={tabs ? 'with-tabs' : undefined}>
+      {error && (
+        <p className="errors" role="alert">
+          {error}
+        </p>
+      )}
+      {content()}
+      {tabs && (
+        <nav>
+          {(Object.keys(TABS) as Tab[]).map((tab) => (
+            <button key={tab} aria-current={screen.name === tab ? 'page' : undefined} onClick={() => go({ name: tab })}>
+              {TABS[tab]}
+            </button>
+          ))}
+        </nav>
       )}
     </main>
   )

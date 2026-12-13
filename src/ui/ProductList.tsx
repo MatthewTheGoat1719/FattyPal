@@ -7,15 +7,22 @@ interface Props {
   products: Product[] | undefined
   onAdd: () => void
   onOpen: (product: Product) => void
+  title?: string
+  onBack?: () => void
 }
 
-export function ProductList({ products, onAdd, onOpen }: Props) {
+export function ProductList({ products, onAdd, onOpen, title = 'Producten', onBack }: Props) {
   const [query, setQuery] = useState('')
   const found = products && searchProducts(products, query)
 
   return (
     <>
-      <h1>FattyPal</h1>
+      {onBack && (
+        <header>
+          <button onClick={onBack}>‹ Terug</button>
+        </header>
+      )}
+      <h1>{title}</h1>
       <button className="primary" onClick={onAdd}>
         + Nieuw product
       </button>
@@ -54,7 +61,7 @@ export function ProductList({ products, onAdd, onOpen }: Props) {
           ))}
         </ul>
       )}
-      <p className="muted">Versie {__APP_VERSION__}</p>
+      {!onBack && <p className="muted">Versie {__APP_VERSION__}</p>}
     </>
   )
 }

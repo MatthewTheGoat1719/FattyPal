@@ -5,8 +5,8 @@ import { emptyForm, formFromProduct, productFromForm, type ProductForm } from '.
 
 interface Props {
   product?: Product
-  onSave: (product: Product) => Promise<void>
-  onDelete: (id: string) => Promise<void>
+  onSave: (product: Product) => void
+  onDelete: (id: string) => void
   onCancel: () => void
 }
 
@@ -23,7 +23,7 @@ export function ProductFormScreen({ product, onSave, onDelete, onCancel }: Props
   const changePortion = (index: number, changes: Partial<ProductForm['portions'][number]>) =>
     change({ portions: form.portions.map((p, i) => (i === index ? { ...p, ...changes } : p)) })
 
-  async function submit() {
+  function submit() {
     const result = productFromForm(form, product?.id ?? crypto.randomUUID(), new Date().toISOString())
     if (!result.ok) {
       setErrors(result.errors)
@@ -35,11 +35,7 @@ export function ProductFormScreen({ product, onSave, onDelete, onCancel }: Props
       setWarned(result.warnings)
       return
     }
-    try {
-      await onSave(result.product)
-    } catch {
-      setErrors(['Opslaan is niet gelukt. Er is niets bewaard.'])
-    }
+    onSave(result.product)
   }
 
   const nutrientField = (key: NutrientKey) => (
@@ -60,7 +56,7 @@ export function ProductFormScreen({ product, onSave, onDelete, onCancel }: Props
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        void submit()
+        submit()
       }}
     >
       <header>
@@ -172,7 +168,7 @@ export function ProductFormScreen({ product, onSave, onDelete, onCancel }: Props
           type="button"
           className="danger"
           onClick={() => {
-            if (confirm(`"${product.name}" verwijderen?`)) void onDelete(product.id)
+            if (confirm(`"${product.name}" verwijderen?`)) onDelete(product.id)
           }}
         >
           Verwijder product
