@@ -13,17 +13,11 @@ interface Props {
   goals: Goal[]
 }
 
+/** De drie grote waarden, elk met wat eronder valt. */
 const MACROS = [
-  ['carbs', 'Koolhydraten'],
-  ['protein', 'Eiwit'],
-  ['fat', 'Vet'],
-] as const
-
-const SMALL = [
-  ['sugars', 'Suikers'],
-  ['satFat', 'Verzadigd vet'],
-  ['fiber', 'Vezels'],
-  ['salt', 'Zout'],
+  ['fat', 'Vet', [['satFat', 'Verzadigd']]],
+  ['carbs', 'Koolhydraten', [['sugars', 'Suikers'], ['fiber', 'Vezels']]],
+  ['protein', 'Eiwit', []],
 ] as const
 
 function Ring({ eaten, goal }: { eaten: number; goal?: Goal }) {
@@ -45,13 +39,14 @@ function Ring({ eaten, goal }: { eaten: number; goal?: Goal }) {
   )
 }
 
-/** Eén van de drie macro's in de witte kaart. */
+/** Eén van de drie macro's, of kleiner een waarde die eronder valt. */
 function Macro(props: {
   nutrient: NutrientKey
   label: string
   total: Total
   goal?: Goal
   open: boolean
+  sub?: boolean
   onToggle: () => void
 }) {
   const { nutrient, goal, total } = props
@@ -60,13 +55,17 @@ function Macro(props: {
   const over = goal && goal.kind !== 'min' && amount > goal.value
 
   return (
-    <button className={`macro ${nutrient}`} aria-expanded={props.open} onClick={props.onToggle}>
+    <button className={`macro ${nutrient}${props.sub ? ' sub' : ''}`} aria-expanded={props.open} onClick={props.onToggle}>
       <span className="name">{props.label}</span>
       <b className={over ? 'over' : undefined}>{totalText(nutrient, total)}</b>
-      <span className="bar">
-        <i className={over ? 'over' : undefined} style={{ width: `${share * 100}%` }} />
-      </span>
-      <small>{goal ? `${KIND[goal.kind]} ${formatAmount(nutrient, goal.value)}` : 'geen doel'}</small>
+      {(goal || !props.sub) && (
+        <>
+          <span className="bar">
+            <i className={over ? 'over' : undefined} style={{ width: `${share * 100}%` }} />
+          </span>
+          <small>{goal ? `${KIND[goal.kind]} ${formatAmount(nutrient, goal.value)}` : 'geen doel'}</small>
+        </>
+      )}
     </button>
   )
 }
@@ -93,24 +92,27 @@ export function Overview({ entries, totals, goals }: Props) {
         </button>
         {open === 'energy' && <Breakdown nutrient="energy" entries={entries} />}
         <div className="trio">
-          {MACROS.map(([key, label]) => (
-            <Macro
-              key={key}
-              nutrient={key}
-              label={label}
-              total={totals[key]}
-              goal={goalFor(key)}
-              open={open === key}
-              onToggle={() => toggle(key)}
-            />
+          {MACROS.map(([main, mainLabel, subs]) => (
+            <div key={main} className="column">
+              {[[main, mainLabel] as const, ...subs].map(([key, label]) => (
+                <Macro
+                  key={key}
+                  nutrient={key}
+                  label={label}
+                  sub={key !== main}
+                  total={totals[key]}
+                  goal={goalFor(key)}
+                  open={open === key}
+                  onToggle={() => toggle(key)}
+                />
+              ))}
+            </div>
           ))}
         </div>
         {open && open !== 'energy' && <Breakdown key={open} nutrient={open} entries={entries} />}
       </div>
       <div className="card rows">
-        {SMALL.map(([key, label]) => (
-          <NutrientRow key={key} nutrient={key} label={label} total={totals[key]} goal={goalFor(key)} entries={entries} />
-        ))}
+        <NutrientRow nutrient="salt" total={totals.salt} goal={goalFor('salt')} entries={entries} />
       </div>
     </>
   )

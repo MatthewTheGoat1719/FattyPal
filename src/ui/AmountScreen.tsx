@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { nutrientsFor } from '../domain/calc'
 import { dateLabel } from '../domain/dates'
 import { baseAmountFor, MEALS, snapshotOf, unitsFor, type LogEntry, type Meal } from '../domain/log'
-import { MAIN_KEYS, NUTRIENTS } from '../domain/nutrients'
+import { isSub, MAIN_KEYS, NUTRIENTS } from '../domain/nutrients'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { valueText } from '../lib/amount'
 import { formatNumber, parseNumber } from '../lib/number'
@@ -160,7 +160,7 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
 
       <div className="card">
         {MAIN_KEYS.map((key) => (
-          <div key={key} className={key === 'energy' ? 'line energyline' : 'line'}>
+          <div key={key} className={key === 'energy' ? 'line energyline' : isSub(key) ? 'line sub' : 'line'}>
             <span>{NUTRIENTS[key].label}</span>
             <span>
               {!values ? '–' : valueText(key, values[key])}

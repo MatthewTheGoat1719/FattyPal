@@ -34,7 +34,7 @@ describe('etiket lezen', () => {
     const env = ai({ choices: [{ message: { content: '{"per_100":"g"}' } }] })
     const response = await readLabel(request(), env)
     expect(await response.json()).toEqual({ text: '{"per_100":"g"}' })
-    expect(env.AI.run).toHaveBeenCalledWith(MODEL, expect.objectContaining({ temperature: 0 }))
+    expect(env.AI.run).toHaveBeenCalledWith(MODEL, expect.objectContaining({ temperature: 0, chat_template_kwargs: { enable_thinking: false } }))
   })
 
   it('meldt een opgebruikte daglimiet apart', async () => {

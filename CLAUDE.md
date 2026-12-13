@@ -77,6 +77,10 @@ Gratis: geen betaalde diensten, geen Mac.
   account. Model Gemma 4: gebruik geen Llama-visionmodellen (licentie sluit de
   EU uit). De waarden worden alleen vooraf ingevuld; onleesbaar blijft leeg.
 
+- Versie 2.5: volgorde overal energie, vet, koolhydraten, eiwit, zout;
+  subwaarden (verzadigd, suikers, vezels, enz.) ingesprongen onder hun waarde.
+  Etiket lezen zonder denkstap van het model (snelheid).
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { nutrientsFor } from '../domain/calc'
 import { baseAmountFor, snapshotOf, unitsFor } from '../domain/log'
-import { MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
+import { isSub, MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
 import type { Product } from '../domain/product'
 import { recipeToProduct, recipeTotals, servingWeight, type Ingredient } from '../domain/recipe'
 import { valueText } from '../lib/amount'
@@ -126,7 +126,7 @@ export function RecipeScreen({ used, product, products, bls, onSaveProduct, onSa
   }
 
   const row = (key: NutrientKey) => (
-    <tr key={key}>
+    <tr key={key} className={isSub(key) ? 'sub' : undefined}>
       <th>{NUTRIENTS[key].label}</th>
       <td>{result ? valueText(key, result.nutrients[key]) : '–'}</td>
       <td>{perServing ? valueText(key, perServing[key]) : '–'}</td>

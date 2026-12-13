@@ -1718,3 +1718,36 @@ button {
 .labelreader .muted {
   margin-bottom: 0;
 }
+
+/* ---- versie 2.5: subwaarden onder hun waarde ---- */
+.line.sub > span:first-child,
+.row.sub > span:first-child,
+.row.sub .name,
+.goal.sub > span,
+tr.sub th {
+  padding-left: 1rem;
+  color: var(--muted);
+}
+.line.sub {
+  font-size: 0.9rem;
+}
+.trio {
+  align-items: start;
+}
+.trio .column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.trio .macro {
+  width: 100%;
+}
+.trio .macro.sub {
+  gap: 0.15rem;
+  padding: 0.4rem 0.65rem;
+  background: rgb(255 255 255 / 3%);
+}
+.trio .macro.sub b {
+  font-size: 0.95rem;
+}

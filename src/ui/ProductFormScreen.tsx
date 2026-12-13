@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
+import { isSub, MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
 import { SOURCE_LABELS, STATE_LABELS, type PrepState, type Product } from '../domain/product'
 import { emptyForm, formFromProduct, productFromForm, type ProductForm } from '../domain/productForm'
 
@@ -67,7 +67,7 @@ export function ProductFormScreen({ product, barcode, onSave, onDelete, onCancel
   }
 
   const nutrientField = (key: NutrientKey) => (
-    <label key={key} className="row">
+    <label key={key} className={isSub(key) ? 'row sub' : 'row'}>
       <span>
         {NUTRIENTS[key].label} ({NUTRIENTS[key].unit})
       </span>

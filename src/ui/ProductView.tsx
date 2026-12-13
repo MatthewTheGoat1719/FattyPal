@@ -1,4 +1,4 @@
-import { MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
+import { isSub, MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { valueText } from '../lib/amount'
 import { PhotoField, Thumb, usePhotos } from './photos'
@@ -19,7 +19,7 @@ export function ProductView({ product, onBack, onCopy, onDelete, onPhoto, favori
   const row = (key: NutrientKey) => {
     const value = product.nutrients[key]
     return (
-      <div key={key} className="line">
+      <div key={key} className={isSub(key) ? 'line sub' : 'line'}>
         <span>{NUTRIENTS[key].label}</span>
         <span>
           {valueText(key, value)}

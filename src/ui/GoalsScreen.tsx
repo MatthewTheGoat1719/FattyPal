@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { defaultKind, GOAL_KINDS, type Goal, type GoalKind } from '../domain/goals'
-import { MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
+import { isSub, MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
 import { parseNumber } from '../lib/number'
 
 interface Props {
@@ -31,7 +31,7 @@ export function GoalsScreen({ goals, onSave }: Props) {
   }
 
   const row = (key: NutrientKey) => (
-    <div key={key} className="goal">
+    <div key={key} className={isSub(key) ? 'goal sub' : 'goal'}>
       <span>
         {NUTRIENTS[key].label} ({NUTRIENTS[key].unit})
       </span>

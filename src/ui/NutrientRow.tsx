@@ -3,7 +3,7 @@ import { breakdown } from '../domain/breakdown'
 import type { Total } from '../domain/calc'
 import type { Goal } from '../domain/goals'
 import { MEALS, type LogEntry } from '../domain/log'
-import { NUTRIENTS, type NutrientKey } from '../domain/nutrients'
+import { isSub, NUTRIENTS, type NutrientKey } from '../domain/nutrients'
 import { formatAmount } from '../lib/amount'
 
 export const totalText = (key: NutrientKey, total: Total) =>
@@ -56,7 +56,7 @@ export function NutrientRow({ nutrient, total, goal, entries, label }: Props) {
   const over = goal && goal.kind !== 'min' && amount > goal.value
 
   return (
-    <div className={`row ${nutrient}`}>
+    <div className={`row ${nutrient}${isSub(nutrient) ? ' sub' : ''}`}>
       <button aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="name">{label ?? NUTRIENTS[nutrient].label}</span>
         <span className={over ? 'value over' : 'value'}>

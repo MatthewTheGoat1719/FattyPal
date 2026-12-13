@@ -52,7 +52,9 @@ export async function readLabel(request: Request, env: Env): Promise<Response> {
       },
     ],
     temperature: 0,
-    max_completion_tokens: 4000,
+    max_completion_tokens: 500,
+    // Zonder denkstap: overnemen wat er staat, en dat scheelt veel wachttijd.
+    chat_template_kwargs: { enable_thinking: false },
   }
   try {
     const text = textOf(await env.AI.run(MODEL, input))
