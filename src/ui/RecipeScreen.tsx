@@ -15,7 +15,7 @@ interface Props {
   /** Bij het bewerken van een bestaand recept. */
   product?: Product
   products: Product[]
-  nevo: Product[] | undefined
+  bls: Product[] | undefined
   used: ReadonlySet<string>
   /** Een nieuw ingrediënt (gescand of ingevoerd) ook als product bewaren. */
   onSaveProduct: (product: Product) => Promise<void>
@@ -33,7 +33,7 @@ type Step =
 
 const toInput = (n: number | undefined) => (n === undefined ? '' : String(n).replace('.', ','))
 
-export function RecipeScreen({ used, product, products, nevo, onSaveProduct, onSave, onDelete, onBack }: Props) {
+export function RecipeScreen({ used, product, products, bls, onSaveProduct, onSave, onDelete, onBack }: Props) {
   const [step, setStep] = useState<Step>({ name: 'edit' })
   const [name, setName] = useState(product?.name ?? '')
   const [ingredients, setIngredients] = useState<Ingredient[]>(product?.recipe?.ingredients ?? [])
@@ -58,7 +58,7 @@ export function RecipeScreen({ used, product, products, nevo, onSaveProduct, onS
         used={used}
         title="Kies een ingrediënt"
         products={products}
-        nevo={nevo}
+        bls={bls}
         onBack={() => go({ name: 'edit' })}
         onAdd={() => go({ name: 'create' })}
         onScan={() => go({ name: 'scan' })}

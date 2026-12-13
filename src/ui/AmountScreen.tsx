@@ -184,7 +184,6 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
           Klopt iets niet? Aanpassen
         </button>
       )}
-      {food.source === 'nevo' && <p className="muted">Zout is berekend uit natrium (× 2,5).</p>}
 
       {entry && (
         <button

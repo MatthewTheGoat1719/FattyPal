@@ -25,7 +25,7 @@ export class FattyPalDb extends Dexie {
     super('fattypal')
     this.version(1).stores({ products: 'id, name, barcode' })
     this.version(2).stores({ entries: 'id, date', goals: 'key' })
-    // Favorieten staan apart, zodat ook NEVO-producten er een kunnen zijn.
+    // Favorieten staan apart, zodat ook BLS-producten er een kunnen zijn.
     this.version(3).stores({ entries: 'id, date, createdAt', favorites: 'id' })
     this.version(4).stores({ notes: 'date' })
     this.version(5).stores({ weights: 'id, at', body: 'key' })

@@ -8,8 +8,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // nevo.json hoort erbij, zodat zoeken ook zonder internet werkt.
-      workbox: { globPatterns: ['**/*.{js,css,html,png,json,wasm,webmanifest}'] },
+      // bls.json hoort erbij, zodat zoeken ook zonder internet werkt; het is groter dan de standaardgrens van 2 MB.
+      workbox: { globPatterns: ['**/*.{js,css,html,png,json,wasm,webmanifest}'], maximumFileSizeToCacheInBytes: 8 * 1024 * 1024 },
       manifest: {
         name: 'FattyPal',
         short_name: 'FattyPal',

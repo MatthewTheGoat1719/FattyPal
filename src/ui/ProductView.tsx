@@ -1,4 +1,4 @@
-import { NEVO_REFERENCE } from '../domain/nevo'
+import { BLS_REFERENCE } from '../domain/bls'
 import { OFF_REFERENCE } from '../domain/off'
 import { MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
@@ -58,8 +58,8 @@ export function ProductView({ product, onBack, onCopy, onDelete, favorite, onFav
       <button className="primary" onClick={onCopy}>
         {product.sharedBy ? 'Kopieer naar mijn producten' : 'Maak eigen kopie om aan te passen'}
       </button>
-      {product.sharedBy ? null : product.source === 'nevo' ? (
-        <p className="muted">Zout is berekend uit natrium (× 2,5). {NEVO_REFERENCE}</p>
+      {product.sharedBy ? null : product.source === 'bls' ? (
+        <p className="muted">{BLS_REFERENCE}</p>
       ) : (
         <>
           <p className="muted">Vrijwilligers vullen Open Food Facts in: vergelijk met het etiket. {OFF_REFERENCE}</p>

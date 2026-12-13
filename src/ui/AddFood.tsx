@@ -12,7 +12,7 @@ interface Props {
   meal: Meal
   onMeal: (meal: Meal) => void
   products: Product[] | undefined
-  nevo: Product[] | undefined
+  bls: Product[] | undefined
   /** Toegevoegd door anderen. */
   shared: Product[]
   /** Producten die eerder zijn gegeten. */
@@ -39,7 +39,7 @@ export function AddFood(props: Props) {
   // Typen blijft vlot: zoeken mag een tel achterlopen.
   const wanted = useDeferredValue(query)
   const searching = wanted.trim() !== ''
-  const found = searching ? searchProducts([...(props.products ?? []), ...(props.nevo ?? [])], wanted, props.used) : []
+  const found = searching ? searchProducts([...(props.products ?? []), ...(props.bls ?? [])], wanted, props.used) : []
   const theirs = searching ? searchProducts(props.shared, wanted, props.used) : []
   const lists = { recent: props.recent, favorites: props.favorites, own: props.products ?? [], friends: props.shared }
 
@@ -109,7 +109,7 @@ export function AddFood(props: Props) {
           )}
           {found.length > 0 && list(found.slice(0, 60))}
           {found.length > 60 && <p className="muted">{found.length - 60} meer. Typ een extra woord.</p>}
-          {found.length === 0 && theirs.length === 0 && <p className="muted">{props.nevo ? 'Niets gevonden.' : 'NEVO is nog niet geladen.'}</p>}
+          {found.length === 0 && theirs.length === 0 && <p className="muted">{props.bls ? 'Niets gevonden.' : 'De voedingsdatabase is nog niet geladen.'}</p>}
         </>
       ) : (
         <>

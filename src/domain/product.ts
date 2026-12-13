@@ -10,11 +10,13 @@ export interface NutrientValue {
 /** Ontbreekt een voedingsstof, dan is de waarde onbekend (niet 0). */
 export type Nutrients = Partial<Record<NutrientKey, NutrientValue>>
 
-export type Source = 'nevo' | 'off' | 'own'
+/** 'nevo' staat nog in oude logregels en kopieën; nieuwe producten komen uit 'bls'. */
+export type Source = 'bls' | 'nevo' | 'off' | 'own'
 export type BaseUnit = 'g' | 'ml'
 export type PrepState = 'raw' | 'prepared' | 'na'
 
 export const SOURCE_LABELS: Record<Source, string> = {
+  bls: 'BLS',
   nevo: 'NEVO',
   off: 'Open Food Facts',
   own: 'Eigen invoer',
@@ -52,7 +54,7 @@ export interface Product {
   state: PrepState
   nutrients: Nutrients
   portions: Portion[]
-  /** Versie (NEVO) of ophaaldatum (Open Food Facts). */
+  /** Versie (BLS) of ophaaldatum (Open Food Facts). */
   sourceVersion?: string
   /** Stoffen die er in heel kleine hoeveelheden in zitten. */
   traces?: NutrientKey[]

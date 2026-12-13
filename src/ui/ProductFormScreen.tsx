@@ -16,7 +16,7 @@ export function ProductFormScreen({ product, barcode, onSave, onDelete, onCancel
   const [form, setForm] = useState<ProductForm>(() => (product ? formFromProduct(product) : { ...emptyForm(), barcode: barcode ?? '' }))
   const [errors, setErrors] = useState<string[]>([])
   const [warned, setWarned] = useState<string[]>([])
-  // NEVO en Open Food Facts komen hier alleen als nieuwe, eigen kopie.
+  // BLS en Open Food Facts komen hier alleen als nieuwe, eigen kopie.
   const existing = product?.source === 'own' ? product : undefined
 
   const change = (changes: Partial<ProductForm>) => {

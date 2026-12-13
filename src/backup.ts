@@ -5,7 +5,7 @@ import { MEALS, type LogEntry } from './domain/log'
 import { NUTRIENTS } from './domain/nutrients'
 import { SOURCE_LABELS, type Product } from './domain/product'
 
-/** Alles wat alleen op dit toestel staat. NEVO zit in de app zelf. */
+/** Alles wat alleen op dit toestel staat. BLS zit in de app zelf. */
 export interface Backup {
   app: 'fattypal'
   format: 1

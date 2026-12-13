@@ -2,7 +2,7 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useState } from 'reac
 import { flushSync } from 'react-dom'
 import { db, latestEntries, listEntries, listFavorites, listProducts, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds } from './db'
 import { addDays, today, weekOf } from './domain/dates'
-import { nevoToProduct, type NevoFood } from './domain/nevo'
+import { blsToProduct, type BlsFood } from './domain/bls'
 import type { Goal } from './domain/goals'
 import type { LogEntry, Meal } from './domain/log'
 import type { Product } from './domain/product'
@@ -64,7 +64,7 @@ export function App() {
   const [history, setHistory] = useState<LogEntry[]>([])
   const [favorites, setFavorites] = useState<string[]>([])
   const [goals, setGoals] = useState<Goal[]>()
-  const [nevo, setNevo] = useState<Product[]>()
+  const [bls, setBls] = useState<Product[]>()
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
   const [logged, setLogged] = useState<string[]>([])
@@ -122,12 +122,12 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    fetch('/nevo.json')
+    fetch('/bls.json')
       .then((response) => response.json())
-      .then((data: { version: string; foods: NevoFood[] }) =>
-        setNevo(data.foods.map((food) => nevoToProduct(food, data.version))),
+      .then((data: { version: string; foods: BlsFood[] }) =>
+        setBls(data.foods.map((food) => blsToProduct(food, data.version))),
       )
-      .catch(() => setError('NEVO kon niet worden geladen. Open de app een keer met internet.'))
+      .catch(() => setError('De voedingsdatabase kon niet worden geladen. Open de app een keer met internet.'))
   }, [])
 
   /** Toevoegen gebeurt in een venster boven het dagscherm. */
@@ -168,7 +168,7 @@ export function App() {
   // Nieuw id: het product van de bron zelf blijft ongewijzigd.
   const copyOf = ({ sharedBy: _, ...product }: Product): Product => ({ ...product, id: crypto.randomUUID() })
 
-  const findProduct = (id: string) => products?.find((p) => p.id === id) ?? shared.find((p) => p.id === id) ?? nevo?.find((p) => p.id === id)
+  const findProduct = (id: string) => products?.find((p) => p.id === id) ?? shared.find((p) => p.id === id) ?? bls?.find((p) => p.id === id)
   const recent = recentEntries(history)
   const previousOf = (id: string) => recent.find((e) => e.productId === id)
 
@@ -244,7 +244,7 @@ export function App() {
             used={used}
             shared={shared}
             products={products}
-            nevo={nevo}
+            bls={bls}
             onAdd={() => go({ name: 'productForm' })}
             onAddRecipe={() => go({ name: 'recipe' })}
             onOpen={view}
@@ -289,7 +289,7 @@ export function App() {
             meal={target.meal}
             onMeal={(meal) => setScreen({ name: 'pick', target: { ...target, meal } })}
             products={products}
-            nevo={nevo}
+            bls={bls}
             favorites={known(favorites)}
             // Is een product verwijderd, dan staat het hier niet meer.
             recent={known(recent.map((e) => e.productId))}
@@ -323,7 +323,7 @@ export function App() {
             used={used}
             product={screen.product}
             products={products ?? []}
-            nevo={nevo}
+            bls={bls}
             onSaveProduct={async (product) => {
               await db.products.put(product)
               reload()

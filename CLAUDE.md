@@ -52,11 +52,18 @@ Gratis: geen betaalde diensten, geen Mac.
   wit op een zwarte achtergrond. Vervangt de regel van 1.5 dat producten en
   recepten niet omhoog gaan.
 
+- Versie 1.9: knop "Voeg toe" naast de grammen. Stijl is zwart met rood verloop en
+  doorschijnend wit glas; geen witte vlakken meer (vervangt de witte delen van 1.7 en 1.8).
+
+- Versie 2.0: NEVO is vervangen door BLS 4.0 (bevestigd door de gebruiker op
+  2026-12-13). Namen zijn uit het Engels in het Nederlands vertaald; fouten in een
+  naam herstel je in scripts/bls-namen.tsv. BLS geldt per 100 g, ook voor dranken.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).
 2. Barcode scannen met de camera; gegevens via de Open Food Facts API.
-3. Zoeken in NEVO (onbewerkte producten).
+3. Zoeken in BLS (onbewerkte producten en gerechten).
 4. Zelf producten toevoegen en corrigeren door het etiket over te typen.
 5. Recepten: ingrediënten in gram, gewicht eindresultaat, waarden per 100 g en
    per portie.
@@ -68,7 +75,8 @@ Gratis: geen betaalde diensten, geen Mac.
 - Onbekende voedingswaarde is "onbekend", nooit 0: bij het product en in de
   uitklap per maaltijd. In de dagtotalen telt hij niet mee en wordt hij niet
   gemarkeerd (keuze van de gebruiker, versie 1.4).
-- Elk product toont zijn bron: NEVO, Open Food Facts of eigen invoer.
+- Elk product toont zijn bron: BLS, Open Food Facts of eigen invoer (NEVO staat
+  nog bij logregels van vóór versie 2.0).
 - Onderscheid tussen rauw en bereid gewicht.
 - Elke logregel bewaart de waarden van dat moment; latere productwijzigingen
   veranderen de geschiedenis niet.
@@ -76,13 +84,12 @@ Gratis: geen betaalde diensten, geen Mac.
 - Rond alleen af bij het tonen, niet bij opslaan of rekenen.
 - Interface in het Nederlands, komma als decimaalteken (invoer: komma en punt).
 
-## NEVO-voorwaarden (versie 2025/9.0)
-- Gegevens niet wijzigen. Een correctie wordt een nieuw product "eigen invoer".
-- Verplichte vermelding: "Gebaseerd op gegevens van NEVO-online versie 2025/9.0,
-  RIVM, Bilthoven en andere bronnen."
-- Gebruikers niet laten betalen. Bij een nieuwe versie overstappen.
-- De gebruiker downloadt zelf en accepteert zelf de voorwaarden.
-- Bron: https://www.rivm.nl/sites/default/files/2025-11/Conditions-of-use-NEVO-online-2025-dataset.pdf
+## BLS-voorwaarden (versie 4.0)
+- Licentie CC BY 4.0. Vermeld bron, DOI (10.25826/Data20251217-134202-0),
+  licentie en dat de namen zijn vertaald (BLS_REFERENCE in src/domain/bls.ts).
+- Waarden niet wijzigen (alleen eenheden omrekenen). Een correctie wordt een
+  nieuw product "eigen invoer". Onbekend blijft onbekend; TR en <LOD zijn "sporen".
+- Bron: https://blsdb.de (Max Rubner-Institut).
 
 ## Later (niet bouwen, wel rekening mee houden)
 Week- en maandgrafieken van voeding, export naar CSV. Back-up: zie PLAN.md.
@@ -94,8 +101,8 @@ Week- en maandgrafieken van voeding, export naar CSV. Back-up: zie PLAN.md.
   de telefoon gecontroleerd moet worden.
 - Commit na elke werkende stap.
 
-## NEVO bijwerken
-`node scripts/nevo-import.mjs <pad naar NEVO-CSV>` maakt `public/nevo.json`. Pas daarna
-de versie in `src/domain/nevo.ts` (NEVO_REFERENCE) en de tests aan.
-Zout wordt in de app uit natrium berekend; NEVO levert geen zout.
-Vitamine A = retinolequivalenten (VITA_RE), zoals op EU-etiketten.
+## BLS bijwerken
+`node scripts/bls-import.mjs <pad naar BLS_..._Daten_..._DE.xlsx>` maakt
+`public/bls.json`. De namen staan per BLS-code in `scripts/bls-namen.tsv`; het
+script stopt als een naam ontbreekt of een eenheid anders is. Pas daarna de
+versie in `scripts/bls-convert.mjs` en BLS_REFERENCE aan.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createBackup, describeBackup, parseBackup, restoreBackup, type Backup } from '../backup'
 import { toDateString, today } from '../domain/dates'
-import { NEVO_REFERENCE } from '../domain/nevo'
+import { BLS_REFERENCE } from '../domain/bls'
 import { OFF_REFERENCE } from '../domain/off'
 import { LAST_BACKUP_KEY } from '../domain/reminder'
 
@@ -149,7 +149,7 @@ export function SettingsScreen({ onRestored }: Props) {
 
       <h3>Bronnen</h3>
       <div className="card">
-        <p>{NEVO_REFERENCE}</p>
+        <p>{BLS_REFERENCE}</p>
         <p>{OFF_REFERENCE}</p>
       </div>
       <p className="muted">Versie {__APP_VERSION__}</p>

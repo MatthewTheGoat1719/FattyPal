@@ -39,7 +39,7 @@ export function syncAll(sharing: Sharing): Promise<boolean> {
       if (error) throw error
     }
     if (sharing.foods) {
-      // Alleen eigen invoer en recepten; NEVO en Open Food Facts heeft iedereen al.
+      // Alleen eigen invoer en recepten; BLS en Open Food Facts heeft iedereen al.
       const own = (await db.products.toArray()).filter((p) => p.source === 'own')
       await upload('foods', userId, own, (p) => ({ owner: userId, id: p.id, data: p }))
     }

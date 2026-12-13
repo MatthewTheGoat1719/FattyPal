@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { addDays, dateLabel, today, weekOf } from '../domain/dates'
 import type { Goal } from '../domain/goals'
 import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
-import { NEVO_REFERENCE } from '../domain/nevo'
+import { BLS_REFERENCE } from '../domain/bls'
 import { valueText } from '../lib/amount'
 import { quantityText } from '../lib/quantity'
 import { Swipe } from './Swipe'
@@ -150,7 +150,7 @@ export function DayScreen(props: Props) {
               </section>
             )
           })}
-          <p className="muted reference">{NEVO_REFERENCE}</p>
+          <p className="muted reference">{BLS_REFERENCE}</p>
         </div>
       )}
     </Swipe>

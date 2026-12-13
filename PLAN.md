@@ -21,10 +21,10 @@ openen, maar ziet jouw gegevens niet.
 **Voedingswaarde**: per voedingsstof `bedrag` en `volledig`. Ontbreekt de
 voedingsstof, dan is de waarde onbekend. Een echte 0 wordt als 0 opgeslagen.
 
-**Product**: naam, merk, barcode, bron (NEVO / Open Food Facts / eigen), versie
+**Product**: naam, merk, barcode, bron (BLS / Open Food Facts / eigen), versie
 of ophaaldatum, basis (per 100 g of 100 ml), dichtheid (optioneel), staat (rauw /
 bereid / n.v.t.), voedingswaarden, porties (naam + gram of ml), favoriet.
-Corrigeren van een NEVO- of Open Food Facts-product maakt een eigen kopie.
+Corrigeren van een BLS- of Open Food Facts-product maakt een eigen kopie.
 
 **Recept**: naam, ingrediënten (kopie van de waarden + gram), eindgewicht, aantal
 porties. Is een ingrediëntwaarde onbekend, dan is die receptwaarde onvolledig.
@@ -133,3 +133,7 @@ Een gratis Supabase-account maken en een project aanmaken (ik geef de stappen).
 Account-scherm, gewicht met grafiek, basisgegevens, naam en wachtwoord wijzigen,
 kiezen wie het dagboek ziet, nieuw invulscherm voor hoeveelheden, niet inzoomen
 in de geïnstalleerde app. Vereist opnieuw uitvoeren van supabase/schema.sql.
+
+## Versie 2.0
+
+NEVO is vervangen door BLS 4.0 (zie CLAUDE.md). Fase 3 hierboven beschrijft de oude stand.

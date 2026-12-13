@@ -6,7 +6,7 @@ import { formatNumber } from '../lib/number'
 
 interface Props {
   products: Product[] | undefined
-  nevo: Product[] | undefined
+  bls: Product[] | undefined
   /** Toegevoegd door anderen. */
   shared?: Product[]
   /** Producten die eerder zijn gegeten. */
@@ -21,12 +21,12 @@ interface Props {
   shortcuts?: { title: string; items: Product[] }[]
 }
 
-export function ProductList({ shared = [], used, products, nevo, onAdd, onOpen, title = 'Producten', onBack, onScan, onAddRecipe, shortcuts = [] }: Props) {
+export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, title = 'Producten', onBack, onScan, onAddRecipe, shortcuts = [] }: Props) {
   const [query, setQuery] = useState('')
   const searching = query.trim() !== ''
   const theirs = searching ? searchProducts(shared, query, used) : shared
   const found = searching
-    ? searchProducts([...(products ?? []), ...(nevo ?? [])], query, used)
+    ? searchProducts([...(products ?? []), ...(bls ?? [])], query, used)
     : searchProducts(products ?? [], '')
 
   const list = (items: Product[]) => (
@@ -72,7 +72,7 @@ export function ProductList({ shared = [], used, products, nevo, onAdd, onOpen, 
       <input
         type="search"
         aria-label="Zoek product"
-        placeholder="Zoek in je producten en NEVO"
+        placeholder="Zoek in alle producten"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
@@ -99,9 +99,9 @@ export function ProductList({ shared = [], used, products, nevo, onAdd, onOpen, 
         </>
       )}
       {!searching && products && found.length === 0 && shortcuts.every((g) => g.items.length === 0) && (
-        <p className="muted">Typ om in NEVO te zoeken, of voeg zelf een product toe.</p>
+        <p className="muted">Typ om te zoeken, of voeg zelf een product toe.</p>
       )}
-      {searching && found.length === 0 && theirs.length === 0 && <p className="muted">{nevo ? 'Niets gevonden.' : 'NEVO is nog niet geladen.'}</p>}
+      {searching && found.length === 0 && theirs.length === 0 && <p className="muted">{bls ? 'Niets gevonden.' : 'De voedingsdatabase is nog niet geladen.'}</p>}
       {!onBack && <p className="muted">Versie {__APP_VERSION__}</p>}
     </>
   )
