@@ -74,3 +74,53 @@ controlelijst voor je iPhone.
 - Huidige NEVO-versie en bestandsindeling (fase 3).
 - Huidige regels van de Open Food Facts API (fase 4).
 - Barcodescannen op jouw iPhone vanaf het beginscherm (fase 4).
+
+## Versie 2: accounts en vrienden (voorstel, wacht op akkoord)
+
+### Wat verandert
+Tot nu toe staat alles alleen op het toestel. Met vrienden komt je dagboek ook
+in een database op internet. Voedingsgegevens zijn gevoelig: iedereen moet
+weten wat vrienden kunnen zien, en zijn account kunnen verwijderen.
+
+### Techniek
+- Supabase (gratis): inloggen en een Postgres-database, regio EU (nog na te
+  gaan in het dashboard).
+- Gratis grenzen (nagezocht 2026-12-13): 500 MB database; een project pauzeert
+  na een week zonder gebruik.
+- Toegangsregels in de database zelf (row level security): je leest alleen je
+  eigen gegevens en die van geaccepteerde vrienden die delen.
+- Inloggen met e-mail en wachtwoord. Geen inloglink: die opent in Safari en niet
+  in de app op je beginscherm.
+- Registreren alleen met een uitnodigingscode.
+- De app blijft zonder internet werken en synchroniseert daarna.
+
+### Datamodel op de server
+- profiel: gebruikersnaam, weergavenaam, wat gedeeld wordt
+- vriendschap: aanvrager, ontvanger, status (gevraagd / geaccepteerd)
+- logregel, doel, dagtekst: zoals op het toestel, plus eigenaar
+
+### Schermen
+- Inloggen en registreren
+- Vrienden (tabblad, in plaats van Doelen): lijst met vandaag per vriend,
+  verzoeken, toevoegen op gebruikersnaam
+- Vriend: dezelfde dagweergave als de jouwe, alleen lezen, met swipen
+- Meer: doelen (verhuisd), delen, account verwijderen
+
+### Fases
+| Fase | Inhoud | Jij controleert |
+|---|---|---|
+| A | Account en inloggen | Registreren op je iPhone |
+| B | Synchroniseren (eerst een back-up maken) | Dagboek staat er nog, ook offline |
+| C | Vrienden toevoegen | Verzoek sturen en accepteren met een tweede persoon |
+| D | Dag van een vriend bekijken | Alleen wat gedeeld is, is zichtbaar |
+
+Tests: naast de rekentests ook tests dat een vreemde niets kan lezen.
+
+### Wat jij zelf doet
+Een gratis Supabase-account maken en een project aanmaken (ik geef de stappen).
+
+### Keuzes (voorstel)
+1. Vrienden zien je dag met producten en totalen; je doelen alleen als je dat
+   aanzet.
+2. De dagtekst is van jezelf; vrienden zien hem op jouw dag.
+3. Alleen met uitnodigingscode registreren.
