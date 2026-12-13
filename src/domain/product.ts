@@ -1,4 +1,5 @@
 import type { NutrientKey } from './nutrients'
+import type { Ingredient } from './recipe'
 
 /** `complete: false` betekent: het echte bedrag is minstens `amount`. */
 export interface NutrientValue {
@@ -31,6 +32,13 @@ export interface Portion {
   amount: number
 }
 
+export interface Recipe {
+  ingredients: Ingredient[]
+  /** Gewicht van het eindresultaat in gram. */
+  finalWeight: number
+  servings: number
+}
+
 export interface Product {
   id: string
   name: string
@@ -51,5 +59,7 @@ export interface Product {
   synonym?: string
   /** Opmerking over de gegevens, bijv. wat niet is overgenomen. */
   note?: string
+  /** Alleen bij eigen recepten. */
+  recipe?: Recipe
   updatedAt: string
 }

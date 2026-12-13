@@ -2,7 +2,7 @@ import { NEVO_REFERENCE } from '../domain/nevo'
 import { OFF_REFERENCE } from '../domain/off'
 import { MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
-import { formatAmount } from '../lib/amount'
+import { valueText } from '../lib/amount'
 
 interface Props {
   product: Product
@@ -19,7 +19,7 @@ export function ProductView({ product, onBack, onCopy, onDelete }: Props) {
       <div key={key} className="line">
         <span>{NUTRIENTS[key].label}</span>
         <span>
-          {value ? formatAmount(key, value.amount) : 'onbekend'}
+          {valueText(key, value)}
           {product.traces?.includes(key) && ' (sporen)'}
         </span>
       </div>

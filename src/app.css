@@ -268,3 +268,30 @@ progress.over::-webkit-progress-value {
   height: 1px;
   opacity: 0;
 }
+table.card {
+  width: 100%;
+  border-collapse: collapse;
+  display: table;
+  box-sizing: border-box;
+  border-spacing: 0;
+  font-size: 0.9rem;
+}
+table.card th {
+  text-align: left;
+  font-weight: normal;
+  padding: 0.3rem 0.75rem;
+}
+table.card td {
+  text-align: right;
+  padding: 0.3rem 0.75rem;
+}
+.ingredient {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+.list .ingredient button {
+  width: auto;
+}

@@ -7,13 +7,14 @@ interface Props {
   products: Product[] | undefined
   nevo: Product[] | undefined
   onAdd: () => void
+  onAddRecipe?: () => void
   onOpen: (product: Product) => void
   title?: string
   onBack?: () => void
   onScan: () => void
 }
 
-export function ProductList({ products, nevo, onAdd, onOpen, title = 'Producten', onBack, onScan }: Props) {
+export function ProductList({ products, nevo, onAdd, onOpen, title = 'Producten', onBack, onScan, onAddRecipe }: Props) {
   const [query, setQuery] = useState('')
   const found = products && searchProducts(products, query)
   const foundNevo = query.trim() && nevo ? searchProducts(nevo, query) : []
@@ -26,12 +27,12 @@ export function ProductList({ products, nevo, onAdd, onOpen, title = 'Producten'
             <span>
               {p.name}
               <small>
-                {[p.brand, p.state !== 'na' && STATE_LABELS[p.state], SOURCE_LABELS[p.source]].filter(Boolean).join(' · ')}
+                {[p.brand, p.recipe ? 'Recept' : p.state !== 'na' && STATE_LABELS[p.state], SOURCE_LABELS[p.source]].filter(Boolean).join(' · ')}
               </small>
             </span>
             <small className="kcal">
               {p.nutrients.energy
-                ? `${formatNumber(p.nutrients.energy.amount, 0)} kcal per 100 ${p.basis}`
+                ? `${p.nutrients.energy.complete ? '' : '≥ '}${formatNumber(p.nutrients.energy.amount, 0)} kcal per 100 ${p.basis}`
                 : 'kcal onbekend'}
             </small>
           </button>
@@ -53,6 +54,7 @@ export function ProductList({ products, nevo, onAdd, onOpen, title = 'Producten'
           Scan barcode
         </button>
         <button onClick={onAdd}>+ Nieuw product</button>
+        {onAddRecipe && <button onClick={onAddRecipe}>+ Nieuw recept</button>}
       </div>
       <input
         type="search"

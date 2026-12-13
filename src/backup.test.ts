@@ -4,6 +4,7 @@ import { createBackup, parseBackup, restoreBackup } from './backup'
 import { db } from './db'
 import { snapshotOf } from './domain/log'
 import type { Product } from './domain/product'
+import { recipeToProduct } from './domain/recipe'
 
 const product: Product = {
   id: 'p1',
@@ -66,5 +67,17 @@ describe('back-up', () => {
     await expect(restoreBackup(double)).rejects.toThrow()
     expect(await db.products.count()).toBe(1)
     expect(await db.entries.count()).toBe(1)
+  })
+})
+
+describe('back-up met recepten', () => {
+  it('neemt recepten mee en keurt een kapot recept af', async () => {
+    await clear()
+    const ingredient = { ...snapshotOf(product), quantity: 100, unit: 'g', amount: 100 }
+    await db.products.add(recipeToProduct('r1', 'Toetje', { ingredients: [ingredient], finalWeight: 100, servings: 1 }, 'x'))
+    const backup = await createBackup()
+    expect(parseBackup(JSON.stringify(backup)).products[0].recipe?.ingredients).toHaveLength(1)
+    backup.products[0].recipe!.ingredients[0].amount = -1
+    expect(() => parseBackup(JSON.stringify(backup))).toThrow(/beschadigd/)
   })
 })

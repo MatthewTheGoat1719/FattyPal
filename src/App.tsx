@@ -12,6 +12,7 @@ import { GoalsScreen } from './ui/GoalsScreen'
 import { ProductFormScreen } from './ui/ProductFormScreen'
 import { ProductList } from './ui/ProductList'
 import { ProductView } from './ui/ProductView'
+import { RecipeScreen } from './ui/RecipeScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
 
 // Pas laden bij het scannen; de barcodelezer is groot.
@@ -31,6 +32,7 @@ type Screen =
   | { name: 'productForm'; product?: Product; target?: Target; barcode?: string }
   | { name: 'scan'; target?: Target }
   | { name: 'view'; product: Product }
+  | { name: 'recipe'; product?: Product }
   | { name: 'pick'; target: Target }
   | { name: 'amount'; target: Target; product?: Product; entry?: LogEntry }
 
@@ -104,7 +106,7 @@ export function App() {
   const entries = day?.date === date ? day.entries : undefined
 
   const view = (product: Product) =>
-    go({ name: product.source === 'own' ? 'productForm' : 'view', product })
+    go({ name: product.recipe ? 'recipe' : product.source === 'own' ? 'productForm' : 'view', product })
 
   // Nieuw id: het product van de bron zelf blijft ongewijzigd.
   const copyOf = (product: Product): Product => ({ ...product, id: crypto.randomUUID() })
@@ -133,6 +135,7 @@ export function App() {
             products={products}
             nevo={nevo}
             onAdd={() => go({ name: 'productForm' })}
+            onAddRecipe={() => go({ name: 'recipe' })}
             onOpen={view}
             onScan={() => go({ name: 'scan' })}
           />
@@ -169,6 +172,21 @@ export function App() {
           />
         )
       }
+      case 'recipe':
+        return (
+          <RecipeScreen
+            product={screen.product}
+            products={products ?? []}
+            nevo={nevo}
+            onSaveProduct={async (product) => {
+              await db.products.put(product)
+              reload()
+            }}
+            onSave={(product) => store(() => db.products.put(product), { name: 'products' })}
+            onDelete={(id) => store(() => db.products.delete(id), { name: 'products' })}
+            onBack={() => go({ name: 'products' })}
+          />
+        )
       case 'view':
         return (
           <ProductView
@@ -183,7 +201,7 @@ export function App() {
         const found = (product: Product) => {
           const next: Screen = target
             ? { name: 'amount', target, product }
-            : { name: product.source === 'own' ? 'productForm' : 'view', product }
+            : { name: product.recipe ? 'recipe' : product.source === 'own' ? 'productForm' : 'view', product }
           // Gegevens van Open Food Facts bewaren, zodat ze ook zonder internet werken.
           if (product.source === 'off') void store(() => db.products.put(product), next)
           else go(next)

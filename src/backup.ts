@@ -41,7 +41,6 @@ const isPortions: Check = (v) => Array.isArray(v) && v.every((p) => matches(p, {
 const isBasis: Check = (v) => v === 'g' || v === 'ml'
 
 const food = { name: isText, brand: isText, source: oneOf(SOURCE_LABELS), basis: isBasis, portions: isPortions }
-const productShape = { ...food, id: isText, barcode: isText, nutrients: isNutrients, updatedAt: isText }
 const entryShape = {
   ...food,
   id: isText,
@@ -54,6 +53,15 @@ const entryShape = {
   per100: isNutrients,
   createdAt: isText,
 }
+const ingredientShape = { ...food, productId: isText, quantity: isAmount, unit: isText, amount: isAmount, per100: isNutrients }
+const isRecipe: Check = (v) =>
+  v === undefined ||
+  matches(v, {
+    finalWeight: isAmount,
+    servings: isAmount,
+    ingredients: (list) => Array.isArray(list) && list.every((i) => matches(i, ingredientShape)),
+  })
+const productShape = { ...food, id: isText, barcode: isText, nutrients: isNutrients, updatedAt: isText, recipe: isRecipe }
 const goalShape = { key: oneOf(NUTRIENTS), kind: oneOf(GOAL_KINDS), value: isAmount }
 
 /** Keurt het hele bestand af als er iets niet klopt: liever niets dan half. */

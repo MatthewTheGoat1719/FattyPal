@@ -3,7 +3,7 @@ import type { Goal } from '../domain/goals'
 import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
 import { NEVO_REFERENCE } from '../domain/nevo'
 import { MAIN_KEYS } from '../domain/nutrients'
-import { formatAmount } from '../lib/amount'
+import { valueText } from '../lib/amount'
 import { formatNumber } from '../lib/number'
 import { NutrientSummary, totalText } from './NutrientSummary'
 
@@ -67,7 +67,7 @@ export function DayScreen({ date, entries, goals, onDate, onAdd, onOpen, onDetai
                               : `${formatNumber(entry.quantity, 2)} × ${entry.unit} (${formatNumber(entry.amount)} ${entry.basis})`}
                           </small>
                         </span>
-                        <small>{energy ? formatAmount('energy', energy.amount) : 'kcal onbekend'}</small>
+                        <small>{energy ? valueText('energy', energy) : 'kcal onbekend'}</small>
                       </button>
                     </li>
                   )

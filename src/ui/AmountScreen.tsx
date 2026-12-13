@@ -5,7 +5,7 @@ import { baseAmountFor, MEALS, snapshotOf, unitsFor, type LogEntry, type Meal } 
 import { OFF_REFERENCE } from '../domain/off'
 import { MAIN_KEYS, NUTRIENTS } from '../domain/nutrients'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
-import { formatAmount } from '../lib/amount'
+import { valueText } from '../lib/amount'
 import { formatNumber, parseNumber } from '../lib/number'
 
 interface Props {
@@ -119,7 +119,7 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
           <div key={key} className="line">
             <span>{NUTRIENTS[key].label}</span>
             <span>
-              {!values ? '–' : values[key] ? formatAmount(key, values[key].amount) : 'onbekend'}
+              {!values ? '–' : valueText(key, values[key])}
               {product?.traces?.includes(key) && ' (sporen)'}
             </span>
           </div>
