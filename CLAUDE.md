@@ -42,6 +42,10 @@ Gratis: geen betaalde diensten, geen Mac.
   wie het dagboek ziet (alle vrienden of gekozen personen), back-up. Gewicht en
   basisgegevens blijven op het toestel en worden niet gedeeld.
 
+- Versie 1.7: stijl is zwart met rood en wit (witte dagkaart, witte zoekbalk en
+  keuzes). Eerder gegeten producten staan bij zoeken hoger en krijgen een klokje.
+  De voedingsdatabase niet vervangen zonder uitdrukkelijke bevestiging.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

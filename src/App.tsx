@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { db, latestEntries, listEntries, listFavorites, listProducts, loggedDates, saveGoals, getBody, listWeights, saveBody } from './db'
+import { db, latestEntries, listEntries, listFavorites, listProducts, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds } from './db'
 import { addDays, today, weekOf } from './domain/dates'
 import { nevoToProduct, type NevoFood } from './domain/nevo'
 import type { Goal } from './domain/goals'
@@ -68,6 +68,7 @@ export function App() {
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
   const [logged, setLogged] = useState<string[]>([])
+  const [used, setUsed] = useState<ReadonlySet<string>>(new Set<string>())
   const [weights, setWeights] = useState<Weight[]>([])
   const [body, setBody] = useState<Body>({})
   const reload = useCallback(() => setVersion((v) => v + 1), [])
@@ -87,8 +88,9 @@ export function App() {
       loggedDates(weekOf(date)[0], weekOf(date)[6]),
       listWeights(),
       getBody(),
+      usedProductIds(),
     ])
-      .then(([p, entries, before, g, latest, f, days, w, b]) => {
+      .then(([p, entries, before, g, latest, f, days, w, b, u]) => {
         if (!current) return
         setProducts(p)
         setDay({ date, entries, before })
@@ -98,6 +100,7 @@ export function App() {
         setLogged(days)
         setWeights(w)
         setBody(b)
+        setUsed(u)
       })
       .catch(() => setError('De opslag op dit toestel kan niet worden gelezen.'))
     return () => {
@@ -235,6 +238,7 @@ export function App() {
       case 'products':
         return (
           <ProductList
+            used={used}
             products={products}
             nevo={nevo}
             onAdd={() => go({ name: 'productForm' })}
@@ -275,6 +279,7 @@ export function App() {
         const known = (ids: string[]) => ids.map(findProduct).filter((p): p is Product => Boolean(p))
         return (
           <AddFood
+            used={used}
             date={target.date}
             meal={target.meal}
             onMeal={(meal) => setScreen({ name: 'pick', target: { ...target, meal } })}
@@ -310,6 +315,7 @@ export function App() {
       case 'recipe':
         return (
           <RecipeScreen
+            used={used}
             product={screen.product}
             products={products ?? []}
             nevo={nevo}

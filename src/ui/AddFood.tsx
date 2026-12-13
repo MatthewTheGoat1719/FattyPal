@@ -3,6 +3,7 @@ import { dateLabel } from '../domain/dates'
 import { MEALS, type Meal } from '../domain/log'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
+import { FoodName } from './FoodName'
 import { formatNumber } from '../lib/number'
 import { Icon } from './Icons'
 
@@ -12,6 +13,8 @@ interface Props {
   onMeal: (meal: Meal) => void
   products: Product[] | undefined
   nevo: Product[] | undefined
+  /** Producten die eerder zijn gegeten. */
+  used: ReadonlySet<string>
   favorites: Product[]
   recent: Product[]
   onOpen: (product: Product) => void
@@ -33,8 +36,7 @@ export function AddFood(props: Props) {
   // Typen blijft vlot: zoeken mag een tel achterlopen.
   const wanted = useDeferredValue(query)
   const searching = wanted.trim() !== ''
-  const mine = searching && props.products ? searchProducts(props.products, wanted) : []
-  const nevo = searching && props.nevo ? searchProducts(props.nevo, wanted) : []
+  const found = searching ? searchProducts([...(props.products ?? []), ...(props.nevo ?? [])], wanted, props.used) : []
   const lists = { recent: props.recent, favorites: props.favorites, own: props.products ?? [] }
 
   const list = (items: Product[]) => (
@@ -43,7 +45,7 @@ export function AddFood(props: Props) {
         <li key={p.id}>
           <button onClick={() => props.onOpen(p)}>
             <span>
-              {p.name}
+              <FoodName name={p.name} used={props.used.has(p.id)} />
               <small>
                 {[p.brand, p.recipe ? 'Recept' : p.state !== 'na' && STATE_LABELS[p.state], SOURCE_LABELS[p.source]]
                   .filter(Boolean)
@@ -94,22 +96,9 @@ export function AddFood(props: Props) {
 
       {searching ? (
         <>
-          {mine.length > 0 && (
-            <>
-              <h3>Mijn producten</h3>
-              {list(mine)}
-            </>
-          )}
-          {nevo.length > 0 && (
-            <>
-              <h3>NEVO</h3>
-              {list(nevo.slice(0, 50))}
-              {nevo.length > 50 && <p className="muted">{nevo.length - 50} meer. Typ een extra woord.</p>}
-            </>
-          )}
-          {mine.length === 0 && nevo.length === 0 && (
-            <p className="muted">{props.nevo ? 'Niets gevonden.' : 'NEVO is nog niet geladen.'}</p>
-          )}
+          {found.length > 0 && list(found.slice(0, 60))}
+          {found.length > 60 && <p className="muted">{found.length - 60} meer. Typ een extra woord.</p>}
+          {found.length === 0 && <p className="muted">{props.nevo ? 'Niets gevonden.' : 'NEVO is nog niet geladen.'}</p>}
         </>
       ) : (
         <>

@@ -52,6 +52,13 @@ export async function saveGoals(goals: Goal[]): Promise<void> {
 
 export const latestEntries = () => db.entries.orderBy('createdAt').reverse().limit(300).toArray()
 
+/** Alle producten die ooit in het dagboek zijn gezet. */
+export async function usedProductIds(): Promise<Set<string>> {
+  const ids = new Set<string>()
+  await db.entries.each((entry) => ids.add(entry.productId))
+  return ids
+}
+
 export async function listFavorites(): Promise<string[]> {
   return (await db.favorites.toArray()).map((f) => f.id)
 }

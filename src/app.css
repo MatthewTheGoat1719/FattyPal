@@ -1338,3 +1338,229 @@ label.row input.moment {
 .card details form button {
   margin-bottom: 0.5rem;
 }
+
+.usedmark {
+  display: inline-flex;
+  margin-left: 0.35rem;
+  color: var(--accent);
+  vertical-align: -0.15em;
+}
+.usedmark svg {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+/* ---- versie 1.7: wit naast zwart en rood ---- */
+:root {
+  --paper: #f6f6f8;
+  --ink: #111114;
+  --ink-soft: #62626c;
+}
+h3 {
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+/* Compacte kop: logo en naam op één regel. */
+.logo {
+  justify-content: flex-start;
+  font-size: 1.45rem;
+  margin-bottom: 0.25rem;
+}
+.logo img {
+  width: 2.9rem;
+  height: 2.9rem;
+}
+
+/* Gekozen dag, tabblad en keuze: wit. */
+.week [aria-current] {
+  background: var(--paper);
+}
+.week [aria-current] span,
+.week [aria-current] b {
+  color: var(--ink);
+}
+.week [aria-current].logged::after {
+  background: var(--accent);
+}
+.segments button[aria-pressed='true'],
+.pills button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+nav button[aria-current] {
+  color: #fff;
+}
+nav button.add {
+  color: #fff;
+}
+.round {
+  background: var(--paper);
+  color: var(--accent);
+}
+.round .icon {
+  stroke-width: 2.4;
+}
+
+/* De samenvatting van de dag als witte kaart. */
+.hero,
+.amount.card,
+.goalchips div {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 45%);
+}
+.hero {
+  padding: 1.1rem 0.9rem 0.9rem;
+  --muted: var(--ink-soft);
+  --good: #17a34a;
+  --bad: #e5252a;
+}
+.hero button {
+  color: var(--ink);
+}
+.hero .ring strong {
+  color: var(--ink);
+}
+.hero .ring .track {
+  stroke: #e4e4ea;
+}
+.ring .progress {
+  filter: none;
+}
+.ring.over .progress {
+  filter: none;
+}
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+.trio .macro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  border: 0;
+  border-radius: 1rem;
+  background: #ececf1;
+  padding: 0.6rem 0.65rem;
+  text-align: left;
+}
+.trio .macro[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.trio .name {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.trio b {
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+.trio b.over {
+  color: var(--accent);
+}
+.trio .bar {
+  width: 100%;
+  height: 0.35rem;
+  background: #d8d8e0;
+}
+.trio small {
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+.macro.carbs .bar i {
+  background: #d98a14;
+}
+.macro.protein .bar i {
+  background: #d63a5e;
+}
+.macro.fat .bar i {
+  background: #4563e0;
+}
+.macro .bar i.over {
+  background: var(--accent);
+}
+.hero .breakdown {
+  background: #ececf1;
+  margin: 0.6rem 0 0;
+}
+.hero .breakdown ul {
+  border-color: rgb(0 0 0 / 15%);
+}
+.hero .breakdown li {
+  color: #3a3a42;
+}
+
+/* Hoeveelheid invullen op wit. */
+.amount.card {
+  --muted: var(--ink-soft);
+}
+.amount.card input {
+  color: var(--ink);
+}
+.amount.card .pills button {
+  background: #e6e6ec;
+  color: var(--ink);
+}
+.amount.card .pills button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Zoekbalk wit, zodat hij meteen opvalt. */
+.searchrow label {
+  background: var(--paper);
+  color: var(--ink);
+}
+.searchrow input[type='search'] {
+  color: var(--ink);
+}
+.searchrow input::placeholder {
+  color: var(--ink-soft);
+}
+
+.goalchips div {
+  box-shadow: none;
+}
+.goalchips dt,
+.goalchips small {
+  color: var(--ink-soft);
+}
+
+/* Maaltijden: meer lucht en het totaal duidelijker. */
+.meal {
+  padding-block: 0.9rem;
+}
+.mealhead small {
+  font-size: 0.85rem;
+}
+.meal .list button {
+  padding-block: 0.65rem;
+}
+.meal .list .kcal {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.foodname {
+  font-weight: inherit;
+}
+
+/* Producten: zelfde tegels en witte zoekbalk als in het toevoegvenster. */
+.foods button {
+  background: var(--card);
+}
+h1 ~ input[type='search'] {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 1.5rem;
+  padding: 0.8rem 1.1rem;
+}
+h1 ~ input[type='search']::placeholder {
+  color: var(--ink-soft);
+}

@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
+import { FoodName } from './FoodName'
 import { formatNumber } from '../lib/number'
 
 interface Props {
   products: Product[] | undefined
   nevo: Product[] | undefined
+  /** Producten die eerder zijn gegeten. */
+  used: ReadonlySet<string>
   onAdd: () => void
   onAddRecipe?: () => void
   onOpen: (product: Product) => void
@@ -16,26 +19,31 @@ interface Props {
   shortcuts?: { title: string; items: Product[] }[]
 }
 
-export function ProductList({ products, nevo, onAdd, onOpen, title = 'Producten', onBack, onScan, onAddRecipe, shortcuts = [] }: Props) {
+export function ProductList({ used, products, nevo, onAdd, onOpen, title = 'Producten', onBack, onScan, onAddRecipe, shortcuts = [] }: Props) {
   const [query, setQuery] = useState('')
-  const found = products && searchProducts(products, query)
-  const foundNevo = query.trim() && nevo ? searchProducts(nevo, query) : []
+  const searching = query.trim() !== ''
+  const found = searching
+    ? searchProducts([...(products ?? []), ...(nevo ?? [])], query, used)
+    : searchProducts(products ?? [], '')
 
   const list = (items: Product[]) => (
-    <ul className="card list">
+    <ul className="foods">
       {items.map((p) => (
         <li key={p.id}>
           <button onClick={() => onOpen(p)}>
             <span>
-              {p.name}
+              <FoodName name={p.name} used={used.has(p.id)} />
               <small>
                 {[p.brand, p.recipe ? 'Recept' : p.state !== 'na' && STATE_LABELS[p.state], SOURCE_LABELS[p.source]].filter(Boolean).join(' · ')}
               </small>
             </span>
-            <small className="kcal">
-              {p.nutrients.energy
-                ? `${p.nutrients.energy.complete ? '' : '≥ '}${formatNumber(p.nutrients.energy.amount, 0)} kcal per 100 ${p.basis}`
-                : 'kcal onbekend'}
+            <small className="per">
+              <b>
+                {p.nutrients.energy
+                  ? `${p.nutrients.energy.complete ? '' : '≥ '}${formatNumber(p.nutrients.energy.amount, 0)}`
+                  : '?'}
+              </b>
+              kcal/100 {p.basis}
             </small>
           </button>
         </li>
@@ -74,25 +82,17 @@ export function ProductList({ products, nevo, onAdd, onOpen, title = 'Producten'
               {list(group.items)}
             </section>
           ))}
-      {found && found.length > 0 && (
+      {found.length > 0 && (
         <>
-          <h3>Mijn producten</h3>
-          {list(found)}
+          <h3>{searching ? 'Gevonden' : 'Mijn producten'}</h3>
+          {list(searching ? found.slice(0, 60) : found)}
+          {searching && found.length > 60 && <p className="muted">{found.length - 60} meer. Typ een extra woord.</p>}
         </>
       )}
-      {foundNevo.length > 0 && (
-        <>
-          <h3>NEVO</h3>
-          {list(foundNevo.slice(0, 50))}
-          {foundNevo.length > 50 && <p className="muted">{foundNevo.length - 50} meer. Typ een extra woord.</p>}
-        </>
-      )}
-      {!query.trim() && found && found.length === 0 && shortcuts.every((g) => g.items.length === 0) && (
+      {!searching && products && found.length === 0 && shortcuts.every((g) => g.items.length === 0) && (
         <p className="muted">Typ om in NEVO te zoeken, of voeg zelf een product toe.</p>
       )}
-      {query.trim() && found && found.length === 0 && foundNevo.length === 0 && (
-        <p className="muted">{nevo ? 'Niets gevonden.' : 'NEVO is nog niet geladen.'}</p>
-      )}
+      {searching && found.length === 0 && <p className="muted">{nevo ? 'Niets gevonden.' : 'NEVO is nog niet geladen.'}</p>}
       {!onBack && <p className="muted">Versie {__APP_VERSION__}</p>}
     </>
   )
