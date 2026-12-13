@@ -4,7 +4,7 @@
  * "secret" of "service_role" sleutel. Sleutel leeg = accounts staan uit.
  */
 export const SUPABASE_URL: string = 'https://zaapkfsodukqhsuldyob.supabase.co'
-export const SUPABASE_KEY: string = ''
+export const SUPABASE_KEY: string = 'sb_publishable_sslCazs1aO0nYaxI-0mThg_vY4kqH7k'
 export const CLOUD = SUPABASE_URL !== '' && SUPABASE_KEY !== ''
 
 /**
