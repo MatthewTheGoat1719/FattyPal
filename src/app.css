@@ -508,9 +508,6 @@ textarea {
   text-align: left;
   padding-bottom: 0;
 }
-.reference {
-  font-size: 0.7rem;
-}
 .slide {
   animation: slide-next 0.22s ease-out;
 }
@@ -1617,4 +1614,25 @@ h1 ~ input[type='search'] {
 .profilecard > p {
   margin: 0;
   text-align: center;
+}
+
+/* Iets duidelijker dan een tekstlink, rustiger dan een rode knop. */
+button.allnutrients {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  padding: 0.8rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+}
+button.allnutrients span {
+  color: var(--accent);
+  font-size: 1.25rem;
+}
+/* Geen grijze of doorzichtige flits van Safari bij een tik. */
+button {
+  -webkit-tap-highlight-color: transparent;
 }

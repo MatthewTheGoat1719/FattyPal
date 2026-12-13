@@ -63,6 +63,11 @@ Gratis: geen betaalde diensten, geen Mac.
   voor vrienden en voor wie jij een verzoek stuurde. Vriendenprofiel toont foto,
   tekstje, laatste 7 dagen, doelen en gedeelde producten, volgens wat diegene deelt.
 
+- Versie 2.2: bronvermeldingen staan alleen nog bij Account onder "Bronnen" (daar
+  laten staan: verplicht door de licenties). Geen "Stel je doelen in" op het
+  dagscherm. Vandaag in de navigatie: vanuit het dagboek naar vandaag, vanuit een
+  ander scherm naar de laatst geopende dag.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

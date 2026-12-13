@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { addDays, dateLabel, today, weekOf } from '../domain/dates'
 import type { Goal } from '../domain/goals'
 import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
-import { BLS_REFERENCE } from '../domain/bls'
 import { valueText } from '../lib/amount'
 import { quantityText } from '../lib/quantity'
 import { Swipe } from './Swipe'
@@ -31,7 +30,6 @@ interface Props {
   onDetails: () => void
   backupDue: boolean
   onSettings: () => void
-  onGoals: () => void
   /** Regels van de dag ervoor, om een maaltijd te kopiëren. */
   previousDay: LogEntry[]
   onCopy: (items: LogEntry[], meal: Meal) => void
@@ -41,11 +39,13 @@ const weekday = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' })
 
 export function DayScreen(props: Props) {
   const { date, entries, goals, previousDay } = props
-  const [direction, setDirection] = useState(0)
+  /** Schuifrichting, alleen voor de dag waar je zelf naartoe ging. */
+  const [slide, setSlide] = useState({ to: date, direction: 0 })
+  const direction = slide.to === date ? slide.direction : 0
   const totals = entries && dayTotals(entries)
 
   const show = (next: string) => {
-    setDirection(Math.sign(next.localeCompare(date)))
+    setSlide({ to: next, direction: Math.sign(next.localeCompare(date)) })
     props.onDate(next)
   }
   const move = (days: number) => show(addDays(date, days))
@@ -97,16 +97,10 @@ export function DayScreen(props: Props) {
       {totals && entries && (
         <div key={date} className={direction > 0 ? 'slide' : direction < 0 ? 'slide previous' : undefined}>
           <Overview entries={entries} totals={totals} goals={goals} />
-          <div className="line">
-            <button className="link" onClick={props.onDetails}>
-              Alle voedingsstoffen
-            </button>
-            {goals.length === 0 && (
-              <button className="link" onClick={props.onGoals}>
-                Stel je doelen in
-              </button>
-            )}
-          </div>
+          <button className="card allnutrients" onClick={props.onDetails}>
+            Alle voedingsstoffen
+            <span aria-hidden="true">›</span>
+          </button>
 
           {(Object.keys(MEALS) as Meal[]).map((meal) => {
             const items = entries.filter((e) => e.meal === meal)
@@ -150,7 +144,6 @@ export function DayScreen(props: Props) {
               </section>
             )
           })}
-          <p className="muted reference">{BLS_REFERENCE}</p>
         </div>
       )}
     </Swipe>

@@ -144,8 +144,18 @@ export function App() {
     setError('')
     // Vloeiende overgang waar de telefoon dat kan. Niet bij het openen van een
     // venster: samen met het omhoogschuiven hapert dat.
-    if (document.startViewTransition && !isPopup(next)) document.startViewTransition(() => flushSync(() => setScreen(next)))
+    // Ook niet via de navigatie: dan wordt het scherm even doorzichtig.
+    if (document.startViewTransition && !isPopup(next) && !(next.name in TABS)) document.startViewTransition(() => flushSync(() => setScreen(next)))
     else setScreen(next)
+  }
+
+  /** Een tweede tik op Vandaag springt naar de dag van vandaag. */
+  function openTab(tab: Tab) {
+    if (tab === 'day' && screen.name === 'day') {
+      setPickedDate(null)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+    go({ name: tab })
   }
 
   /** Voert een wijziging uit; bij een fout blijft het scherm staan. */
@@ -215,7 +225,6 @@ export function App() {
               now,
             )}
             onSettings={() => go({ name: 'account' })}
-            onGoals={() => go({ name: 'goals' })}
           />
     )
   }
@@ -427,7 +436,7 @@ export function App() {
                   <Icon name="plus" />
                 </button>
               )}
-              <button aria-current={current === tab ? 'page' : undefined} onClick={() => go({ name: tab })}>
+              <button aria-current={current === tab ? 'page' : undefined} onClick={() => openTab(tab)}>
                 <Icon name={TAB_ICONS[tab]} />
                 {TABS[tab]}
               </button>

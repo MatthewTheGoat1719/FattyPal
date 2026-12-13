@@ -1,7 +1,6 @@
 import { dateLabel } from '../domain/dates'
 import type { Goal } from '../domain/goals'
 import { dayTotals, type LogEntry } from '../domain/log'
-import { BLS_REFERENCE } from '../domain/bls'
 import { NUTRIENT_KEYS } from '../domain/nutrients'
 import { NutrientRow } from './NutrientRow'
 
@@ -26,7 +25,6 @@ export function DetailsScreen({ date, entries, goals, onBack }: Props) {
           <NutrientRow key={key} nutrient={key} total={totals[key]} goal={goals.find((g) => g.key === key)} entries={entries} />
         ))}
       </div>
-      <p className="muted">{BLS_REFERENCE}</p>
     </>
   )
 }

@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { nutrientsFor } from '../domain/calc'
 import { dateLabel } from '../domain/dates'
 import { baseAmountFor, MEALS, snapshotOf, unitsFor, type LogEntry, type Meal } from '../domain/log'
-import { OFF_REFERENCE } from '../domain/off'
 import { MAIN_KEYS, NUTRIENTS } from '../domain/nutrients'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { valueText } from '../lib/amount'
@@ -175,9 +174,6 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
         </button>
       </div>
 
-      {food.source === 'off' && (
-        <p className="muted">Vrijwilligers vullen Open Food Facts in: vergelijk met het etiket. {OFF_REFERENCE}</p>
-      )}
       {product?.note && <p className="warnings">{product.note}</p>}
       {product && (product.source !== 'own' || (product.sharedBy && !product.recipe)) && (
         <button type="button" onClick={() => onCorrect(product)}>
