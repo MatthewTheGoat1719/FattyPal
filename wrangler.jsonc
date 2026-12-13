@@ -2,7 +2,11 @@
   // Cloudflare zet de map dist online. De naam moet gelijk zijn aan de naam in het dashboard.
   "name": "fattypal",
   "compatibility_date": "2026-12-01",
+  // Alleen voor het lezen van etiketten; de rest zijn gewone bestanden.
+  "main": "src/worker/index.ts",
+  "ai": { "binding": "AI" },
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "run_worker_first": ["/api/*"]
   }
 }

@@ -4,6 +4,9 @@ import { SOURCE_LABELS, STATE_LABELS, type PrepState, type Product } from '../do
 import { emptyForm, formFromProduct, productFromForm, type ProductForm } from '../domain/productForm'
 
 import { PhotoField, usePhotos } from './photos'
+import { LabelReader } from './LabelReader'
+import { CLOUD } from '../cloud/config'
+import { LABEL_KEYS, type LabelResult } from '../domain/label'
 
 interface Props {
   product?: Product
@@ -27,6 +30,22 @@ export function ProductFormScreen({ product, barcode, onSave, onDelete, onCancel
   const change = (changes: Partial<ProductForm>) => {
     setForm((current) => ({ ...current, ...changes }))
     setWarned([])
+  }
+
+  /** Wat van het etiket is gelezen; bij nakijken blijft het bovenaan staan. */
+  const [read, setRead] = useState<string[]>()
+
+  function fill({ basis, values, notes }: LabelResult) {
+    if (Object.keys(values).length === 0) {
+      setRead(notes.length > 0 ? notes : ['Er is niets gelezen. Maak de foto recht en scherp, of typ de waarden over.'])
+      return
+    }
+    if (LABEL_KEYS.some((key) => form.nutrients[key]?.trim()) && !confirm('De ingevulde voedingswaarden vervangen door die van de foto?')) return
+    // Wat niet gelezen is wordt leeg, zodat oud en nieuw niet door elkaar staan.
+    const nutrients = { ...form.nutrients }
+    for (const key of LABEL_KEYS) nutrients[key] = values[key] ?? ''
+    change({ nutrients, basis: basis ?? form.basis })
+    setRead(['Ingevuld vanaf de foto. Controleer elke waarde met het etiket; lege velden zijn niet gelezen.', ...notes])
   }
 
   const changePortion = (index: number, changes: Partial<ProductForm['portions'][number]>) =>
@@ -140,8 +159,17 @@ export function ProductFormScreen({ product, barcode, onSave, onDelete, onCancel
         </label>
       </div>
 
+      {CLOUD && <LabelReader onRead={fill} />}
+
       <h3>Per 100 {form.basis}</h3>
       <p className="muted">Laat leeg wat niet op het etiket staat. Vul alleen 0 in als er 0 staat.</p>
+      {read && (
+        <div className="warnings" role="status">
+          {read.map((note) => (
+            <p key={note}>{note}</p>
+          ))}
+        </div>
+      )}
       <div className="card">{MAIN_KEYS.map(nutrientField)}</div>
       <details>
         <summary>Meer voedingsstoffen</summary>

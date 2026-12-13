@@ -1709,3 +1709,12 @@ button {
   width: min(100%, 20rem);
   accent-color: var(--accent);
 }
+.labelreader {
+  text-align: center;
+}
+.labelreader .filebutton {
+  font-weight: 600;
+}
+.labelreader .muted {
+  margin-bottom: 0;
+}

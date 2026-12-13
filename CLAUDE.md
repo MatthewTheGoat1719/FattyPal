@@ -72,6 +72,11 @@ Gratis: geen betaalde diensten, geen Mac.
   tabel photos (ook BLS en Open Food Facts), in de back-up; bij gedeelde eigen
   producten en recepten gaat de foto mee in foods.data.
 
+- Versie 2.4: etiket uitlezen met Cloudflare Workers AI (gratis deel, gebruiker
+  koos dit op 2026-12-13), via src/worker (/api/label), alleen met ingelogd
+  account. Model Gemma 4: gebruik geen Llama-visionmodellen (licentie sluit de
+  EU uit). De waarden worden alleen vooraf ingevuld; onleesbaar blijft leeg.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).
