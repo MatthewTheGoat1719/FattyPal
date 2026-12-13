@@ -87,7 +87,7 @@ Gratis: geen betaalde diensten, geen Mac.
   1.2 en 1.9; de gebruiker vond dat rommelig bij vensters).
 
 - Versie 3.1: dagscherm toont alleen de hoofdwaarden in losse vakjes, in de
-  volgorde koolhydraten, eiwit, vet, met zout eronder. Verzadigd vet, suikers en
+  volgorde koolhydraten, eiwit, vet. Zout, verzadigd vet, suikers en
   vezels staan alleen in het totaaloverzicht ("Alle voedingsstoffen"). Geen lijst
   in plaats van vakjes. Elders blijft de volgorde vet, koolhydraten, eiwit.
 

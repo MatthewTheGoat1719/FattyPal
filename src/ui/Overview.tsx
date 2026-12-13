@@ -5,7 +5,7 @@ import type { LogEntry } from '../domain/log'
 import type { NutrientKey } from '../domain/nutrients'
 import { formatAmount } from '../lib/amount'
 import { formatNumber } from '../lib/number'
-import { Breakdown, KIND, NutrientRow, totalText } from './NutrientRow'
+import { Breakdown, KIND, totalText } from './NutrientRow'
 
 interface Props {
   entries: LogEntry[]
@@ -100,9 +100,6 @@ export function Overview({ entries, totals, goals }: Props) {
           ))}
         </div>
         {open && open !== 'energy' && <Breakdown key={open} nutrient={open} entries={entries} />}
-      </div>
-      <div className="card rows">
-        <NutrientRow nutrient="salt" total={totals.salt} goal={goalFor('salt')} entries={entries} />
       </div>
     </>
   )
