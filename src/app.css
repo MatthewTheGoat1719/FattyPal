@@ -1873,49 +1873,56 @@ nav button[aria-current]:not(.add) {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%);
 }
 
-/* ---- versie 3.1: overzicht als één lijst ---- */
-.overview .row > button {
-  padding: 0.8rem 0;
+/* ---- versie 3.1: losse vakjes voor de drie grote waarden ---- */
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.9rem;
 }
-.overview .row:not(.sub) .name,
-.overview .row:not(.sub) .value b {
-  font-size: 1.1rem;
-  font-weight: 700;
+.trio .macro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--raised);
+  background-image: var(--sheen);
+  box-shadow: var(--edge);
+  padding: 0.6rem 0.65rem;
+  text-align: left;
 }
-/* Een kleur per hoofdwaarde, zodat je ze in één blik vindt. */
-.overview .row:not(.sub) .name::before {
-  content: '';
-  display: inline-block;
-  width: 0.6rem;
-  height: 0.6rem;
-  margin-right: 0.55rem;
-  border-radius: 50%;
-  background: var(--muted);
+.trio .macro[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 70%);
 }
-.overview .row.fat .name::before {
-  background: var(--fat);
+.trio .name,
+.trio small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
 }
-.overview .row.carbs .name::before {
+.trio b {
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+.trio b.over {
+  color: #ff6b6e;
+}
+.trio .bar {
+  width: 100%;
+  height: 0.35rem;
+  background: rgb(255 255 255 / 12%);
+}
+.macro.carbs .bar i {
   background: var(--carbs);
 }
-.overview .row.protein .name::before {
+.macro.protein .bar i {
   background: var(--protein);
 }
-/* Subwaarden horen bij de regel erboven: geen streep ertussen, kleiner en ingesprongen. */
-.overview .row.sub {
-  border-top: 0;
+.macro.fat .bar i {
+  background: var(--fat);
 }
-.overview .row.sub > button {
-  padding: 0 0 0.55rem;
-  font-size: 0.9rem;
+.macro .bar i.over {
+  background: var(--bad);
 }
-.overview .row.sub .name {
-  padding-left: 1.15rem;
-}
-.overview .row.sub .value b {
-  font-weight: 500;
-}
-.overview .row.sub .bar {
-  margin-left: 1.15rem;
-}
-

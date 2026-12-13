@@ -86,8 +86,9 @@ Gratis: geen betaalde diensten, geen Mac.
   te kaal. Geen verloopvlekken of doorschijnende vensters (vervangt de stijl van
   1.2 en 1.9; de gebruiker vond dat rommelig bij vensters).
 
-- Versie 3.1: dagscherm toont de waarden als één lijst onder de ring (de drie
-  kolommen vond de gebruiker onoverzichtelijk).
+- Versie 3.1: dagscherm toont alleen de hoofdwaarden in losse vakjes (vet,
+  koolhydraten, eiwit) en zout; verzadigd vet, suikers en vezels staan alleen in
+  het totaaloverzicht ("Alle voedingsstoffen"). Geen lijst in plaats van vakjes.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
