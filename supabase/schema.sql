@@ -1,67 +1,196 @@
--- FattyPal, fase A: accounts. Plak dit in Supabase bij SQL Editor en klik Run.
--- Uitnodigingscodes staan NIET in dit bestand (de repository is openbaar).
+-- FattyPal: accounts, vrienden en dagberichten.
+-- Plak alles in Supabase bij SQL Editor en klik Run. Nog eens uitvoeren mag.
+-- Uitnodigingscodes en wie de maker is staan NIET in dit bestand (de repository is openbaar).
 
-create table public.profiles (
+create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
-  username text not null unique check (username ~ '^[a-z0-9_]{3,20}$'),
-  display_name text not null check (char_length(display_name) between 1 and 40),
+  username text not null,
   created_at timestamptz not null default now()
 );
+-- Bij een eerdere versie van dit bestand stond er ook een weergavenaam.
+alter table public.profiles drop column if exists display_name;
+alter table public.profiles add column if not exists is_admin boolean not null default false;
+alter table public.profiles drop constraint if exists profiles_username_check;
+alter table public.profiles add constraint profiles_username_check check (username ~ '^[A-Za-z0-9_]{3,20}$');
+create unique index if not exists profiles_username_lower on public.profiles (lower(username));
 
-create table public.invites (
+create table if not exists public.invites (
   code text primary key check (char_length(code) >= 10),
   uses_left int not null check (uses_left >= 0)
+);
+
+create table if not exists public.friendships (
+  requester uuid not null references public.profiles (id) on delete cascade,
+  addressee uuid not null references public.profiles (id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending', 'accepted')),
+  created_at timestamptz not null default now(),
+  primary key (requester, addressee),
+  check (requester <> addressee)
+);
+create unique index if not exists friendships_pair
+  on public.friendships (least(requester, addressee), greatest(requester, addressee));
+
+create table if not exists public.posts (
+  id uuid primary key default gen_random_uuid(),
+  date date not null,
+  body text not null default '' check (char_length(body) <= 500),
+  photo text check (photo like 'data:image/jpeg;base64,%' and char_length(photo) <= 700000),
+  for_all boolean not null,
+  created_at timestamptz not null default now(),
+  check (body <> '' or photo is not null)
+);
+
+create table if not exists public.post_recipients (
+  post_id uuid not null references public.posts (id) on delete cascade,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  primary key (post_id, user_id)
 );
 
 -- Zonder regel mag niemand iets.
 alter table public.profiles enable row level security;
 alter table public.invites enable row level security;
+alter table public.friendships enable row level security;
+alter table public.posts enable row level security;
+alter table public.post_recipients enable row level security;
 
-revoke all on public.profiles, public.invites from anon, authenticated;
+revoke all on public.profiles, public.invites, public.friendships, public.posts, public.post_recipients
+  from anon, authenticated;
 grant select on public.profiles to authenticated;
-grant update (display_name) on public.profiles to authenticated;
+grant select, delete on public.friendships to authenticated;
+grant update (status) on public.friendships to authenticated;
+grant select, insert, delete on public.posts to authenticated;
+grant select, insert on public.post_recipients to authenticated;
 
-create policy "eigen profiel lezen" on public.profiles
-  for select to authenticated using (id = (select auth.uid()));
-create policy "eigen naam wijzigen" on public.profiles
-  for update to authenticated using (id = (select auth.uid())) with check (id = (select auth.uid()));
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.profiles where id = (select auth.uid()) and is_admin);
+$$;
+
+drop policy if exists "eigen profiel lezen" on public.profiles;
+drop policy if exists "eigen naam wijzigen" on public.profiles;
+drop policy if exists "profielen lezen" on public.profiles;
+-- Jezelf, mensen met wie je een verzoek of vriendschap hebt; de maker ziet iedereen.
+create policy "profielen lezen" on public.profiles for select to authenticated using (
+  id = (select auth.uid())
+  or (select public.is_admin())
+  or exists (
+    select 1 from public.friendships f
+    where (f.requester = profiles.id and f.addressee = (select auth.uid()))
+       or (f.addressee = profiles.id and f.requester = (select auth.uid()))
+  )
+);
+
+drop policy if exists "eigen vriendschappen lezen" on public.friendships;
+create policy "eigen vriendschappen lezen" on public.friendships for select to authenticated
+  using ((select auth.uid()) in (requester, addressee));
+drop policy if exists "verzoek accepteren" on public.friendships;
+create policy "verzoek accepteren" on public.friendships for update to authenticated
+  using (addressee = (select auth.uid())) with check (addressee = (select auth.uid()) and status = 'accepted');
+drop policy if exists "vriendschap beeindigen" on public.friendships;
+create policy "vriendschap beeindigen" on public.friendships for delete to authenticated
+  using ((select auth.uid()) in (requester, addressee));
+
+drop policy if exists "berichten lezen" on public.posts;
+create policy "berichten lezen" on public.posts for select to authenticated using (
+  for_all
+  or (select public.is_admin())
+  or exists (select 1 from public.post_recipients r where r.post_id = posts.id and r.user_id = (select auth.uid()))
+);
+drop policy if exists "maker plaatst" on public.posts;
+create policy "maker plaatst" on public.posts for insert to authenticated with check ((select public.is_admin()));
+drop policy if exists "maker verwijdert" on public.posts;
+create policy "maker verwijdert" on public.posts for delete to authenticated using ((select public.is_admin()));
+
+drop policy if exists "ontvangers lezen" on public.post_recipients;
+create policy "ontvangers lezen" on public.post_recipients for select to authenticated
+  using (user_id = (select auth.uid()) or (select public.is_admin()));
+drop policy if exists "maker kiest ontvangers" on public.post_recipients;
+create policy "maker kiest ontvangers" on public.post_recipients for insert to authenticated
+  with check ((select public.is_admin()));
 
 -- Bij registreren: code controleren en profiel aanmaken, in één transactie.
-create function public.handle_new_user() returns trigger
+create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
+declare
+  wanted text := new.raw_user_meta_data ->> 'username';
 begin
+  -- Inloggen gaat op gebruikersnaam; het adres moet daar dus bij horen.
+  if lower(new.email) is distinct from lower(wanted) || '@fattypal.mwpporkoros.workers.dev' then
+    raise exception 'gebruikersnaam en adres horen niet bij elkaar';
+  end if;
   update public.invites set uses_left = uses_left - 1
     where code = new.raw_user_meta_data ->> 'invite_code' and uses_left > 0;
   if not found then
     raise exception 'ongeldige uitnodigingscode';
   end if;
-  insert into public.profiles (id, username, display_name)
-    values (new.id, new.raw_user_meta_data ->> 'username', new.raw_user_meta_data ->> 'display_name');
+  insert into public.profiles (id, username) values (new.id, wanted);
   return new;
 end $$;
 
+drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 
 -- Vooraf controleren, zodat de app een duidelijke melding kan geven.
-create function public.check_signup(invite text, wanted text) returns text
+create or replace function public.check_signup(invite text, wanted text) returns text
 language plpgsql security definer set search_path = '' as $$
 begin
   if not exists (select 1 from public.invites where code = invite and uses_left > 0) then
     return 'bad_invite';
   end if;
-  if exists (select 1 from public.profiles where username = wanted) then
+  if exists (select 1 from public.profiles where lower(username) = lower(wanted)) then
     return 'username_taken';
   end if;
   return 'ok';
 end $$;
 
-create function public.delete_account() returns void
+create or replace function public.request_friend(wanted text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := (select auth.uid());
+  other uuid;
+begin
+  if me is null then
+    raise exception 'niet ingelogd';
+  end if;
+  select id into other from public.profiles where lower(username) = lower(wanted);
+  if other is null then
+    return 'not_found';
+  end if;
+  if other = me then
+    return 'self';
+  end if;
+  -- Vroeg de ander jou al, dan is dit het antwoord.
+  update public.friendships set status = 'accepted'
+    where requester = other and addressee = me and status = 'pending';
+  if found then
+    return 'accepted';
+  end if;
+  insert into public.friendships (requester, addressee) values (me, other) on conflict do nothing;
+  if not found then
+    return 'already';
+  end if;
+  return 'sent';
+end $$;
+
+-- Bericht en ontvangers in één keer. recipients = null betekent iedereen.
+create or replace function public.create_post(day date, body text, photo text, recipients uuid[]) returns void
+language plpgsql security invoker set search_path = '' as $$
+declare
+  new_id uuid := gen_random_uuid();
+begin
+  insert into public.posts (id, date, body, photo, for_all) values (new_id, day, body, photo, recipients is null);
+  insert into public.post_recipients (post_id, user_id) select new_id, unnest(recipients);
+end $$;
+
+create or replace function public.delete_account() returns void
 language sql security definer set search_path = '' as $$
   delete from auth.users where id = (select auth.uid());
 $$;
 
-revoke execute on function public.handle_new_user(), public.check_signup(text, text), public.delete_account()
+revoke execute on function public.is_admin(), public.handle_new_user(), public.check_signup(text, text),
+  public.request_friend(text), public.create_post(date, text, text, uuid[]), public.delete_account()
   from public, anon, authenticated;
 grant execute on function public.check_signup(text, text) to anon, authenticated;
-grant execute on function public.delete_account() to authenticated;
+grant execute on function public.is_admin(), public.request_friend(text),
+  public.create_post(date, text, text, uuid[]), public.delete_account() to authenticated;

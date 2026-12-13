@@ -1,20 +1,11 @@
 :root {
-  --bg: #f1f4ef;
-  --card: #ffffff;
-  --text: #14241b;
-  --muted: #5f6b64;
-  --accent: #1f7a4d;
-  color-scheme: light dark;
+  --bg: #000000;
+  --card: #141416;
+  --text: #f5f5f7;
+  --muted: #9b9ba3;
+  --accent: #e5252a;
+  color-scheme: dark;
   font-family: -apple-system, system-ui, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d1210;
-    --card: #18201c;
-    --text: #eef2ef;
-    --muted: #9aa69f;
-    --accent: #5cc48d;
-  }
 }
 body {
   margin: 0;
@@ -73,14 +64,14 @@ input[type='search'] {
 button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--card);
+  color: #fff;
   font-weight: 600;
 }
 button.danger {
   display: block;
   width: 100%;
   margin-top: 2rem;
-  color: #c0392b;
+  color: #ff6b6b;
 }
 header {
   display: flex;
@@ -217,7 +208,7 @@ progress.over::-webkit-progress-value {
   text-align: right;
 }
 .invalid {
-  color: #c0392b;
+  color: #ff6b6b;
 }
 .kcal {
   white-space: nowrap;
@@ -279,11 +270,11 @@ table.card td {
 
 /* ---- versie 1.1 ---- */
 :root {
-  --carbs: #e8a13a;
-  --protein: #d4584e;
-  --fat: #5b7fd6;
-  --over: #d9822b;
-  --shadow: 0 1px 2px rgb(20 36 27 / 6%), 0 8px 24px rgb(20 36 27 / 6%);
+  --carbs: #f0a83c;
+  --protein: #ff6b81;
+  --fat: #6f8cff;
+  --over: #ff9f0a;
+  --shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
 }
 h1 {
   color: var(--text);
@@ -333,11 +324,11 @@ button {
 }
 .logo-rim {
   fill: none;
-  stroke: #ffffff80;
+  stroke: #000;
   stroke-width: 1.5;
 }
 .logo-leaf {
-  fill: #fff;
+  fill: #000;
 }
 .logo-vein {
   fill: none;
@@ -418,7 +409,7 @@ textarea {
 }
 .week [aria-current] span,
 .week [aria-current] b {
-  color: var(--card);
+  color: #fff;
 }
 .week .logged::after {
   content: '';
@@ -430,7 +421,7 @@ textarea {
   bottom: 0.2rem;
 }
 .week [aria-current].logged::after {
-  background: var(--card);
+  background: #fff;
 }
 .energy {
   display: flex;
@@ -571,7 +562,7 @@ textarea {
 }
 .mealhead.lunch > .icon,
 .choices .lunch .icon {
-  color: var(--accent);
+  color: #4cd964;
 }
 .mealhead.dinner > .icon,
 .choices .dinner .icon {
@@ -597,7 +588,7 @@ textarea {
   display: grid;
   place-items: center;
   background: var(--accent);
-  color: var(--card);
+  color: #fff;
 }
 .meal .list {
   padding: 0;
@@ -673,7 +664,7 @@ nav button.add {
   border-radius: 50%;
   justify-content: center;
   background: var(--accent);
-  color: var(--card);
+  color: #fff;
   transform: translateY(-0.9rem);
   box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 45%, transparent);
 }
@@ -726,4 +717,172 @@ button.big {
   align-items: center;
   gap: 0.5rem;
   padding: 0.85rem;
+}
+
+/* ---- versie 1.2: glas, pop-up en beweging ---- */
+:root {
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* Glas zoals op iOS: doorschijnend, wazig en met een lichtrandje. */
+nav,
+.popup-bar,
+.sheet {
+  background: rgb(48 48 54 / 55%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 14%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    0 10px 30px rgb(0 0 0 / 55%);
+}
+nav {
+  inset: auto 0.75rem calc(env(safe-area-inset-bottom) + 0.5rem) 0.75rem;
+  max-width: 30rem;
+  margin: 0 auto;
+  border-radius: 2rem;
+  padding: 0 0.25rem;
+}
+nav button.add {
+  transform: none;
+  width: 3rem;
+  height: 3rem;
+}
+.sheet {
+  background: rgb(30 30 34 / 72%);
+  animation: rise 0.4s var(--ease);
+}
+.backdrop {
+  animation: fade 0.3s ease;
+}
+.popup {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+  height: calc(100dvh - env(safe-area-inset-top) - 2.5rem);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-bottom: 0;
+  border-radius: 2rem 2rem 0 0;
+  overflow: hidden;
+  position: relative;
+  animation: rise 0.42s var(--ease);
+}
+.popup-bar {
+  align-self: center;
+  flex: none;
+  width: 4.5rem;
+  height: 1.75rem;
+  margin-top: 0.5rem;
+  border-radius: 1rem;
+  padding: 0;
+  line-height: 1;
+  font-size: 1.2rem;
+}
+.popup-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem 1rem calc(env(safe-area-inset-bottom) + 1.5rem);
+}
+body:has(.backdrop) {
+  overflow: hidden;
+}
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+button {
+  transition:
+    transform 0.2s var(--ease),
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+button:active {
+  transform: scale(0.96);
+}
+.slide {
+  animation: slide-next 0.38s var(--ease);
+}
+.slide.previous {
+  animation-name: slide-previous;
+}
+.ring .progress {
+  transition: stroke-dasharray 0.7s var(--ease);
+}
+.bar i {
+  transition: width 0.7s var(--ease);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .sheet,
+  .popup,
+  .backdrop,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* ---- dagbericht en vrienden ---- */
+.post {
+  text-align: center;
+  margin: 0.25rem 0 0.75rem;
+}
+.post img {
+  display: block;
+  width: 100%;
+  border-radius: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+.post p {
+  margin: 0;
+  font-family: ui-serif, Georgia, serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.compose-button {
+  display: block;
+  margin: 0 auto 0.5rem;
+}
+label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.6rem;
+}
+.people li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+}
+input[type='radio'],
+input[type='checkbox'] {
+  width: 1.3rem;
+  height: 1.3rem;
+  accent-color: var(--accent);
+}
+.popup-bar::before {
+  content: '';
+  display: block;
+  width: 2.25rem;
+  height: 0.3rem;
+  margin: 0 auto;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 70%);
 }

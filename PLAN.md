@@ -77,7 +77,7 @@ controlelijst voor je iPhone.
 
 ## Versie 2: accounts en vrienden (akkoord 2026-12-13)
 
-Fase A: gebouwd; wacht op het Supabase-project (src/cloud/config.ts is nog leeg).
+Stand (versie 1.2): inloggen op gebruikersnaam, vrienden toevoegen en het\ndagbericht van de maker zijn gebouwd; wacht op de publishable key in\nsrc/cloud/config.ts. Nog te doen: fase B (synchroniseren) en D (dag van een\nvriend bekijken). Waar hieronder e-mail staat, geldt nu: alleen gebruikersnaam.
 
 ### Wat verandert
 Tot nu toe staat alles alleen op het toestel. Met vrienden komt je dagboek ook

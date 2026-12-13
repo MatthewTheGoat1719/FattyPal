@@ -1,4 +1,4 @@
-/** Eigen logo: een bord met een blaadje, plus de naam. */
+/** Eigen logo: een bord met een blaadje, plus de naam. Zie ook scripts/make-icons.mjs. */
 export function Logo() {
   return (
     <div className="logo">

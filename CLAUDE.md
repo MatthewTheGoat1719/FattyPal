@@ -26,6 +26,12 @@ Gratis: geen betaalde diensten, geen Mac.
   Alle toegang via row level security (supabase/schema.sql, getest met PGlite).
   In de openbare repository nooit geheime sleutels of uitnodigingscodes.
 
+- Versie 1.2: zwart met rood (ook logo en iconen), toevoegen in een venster met
+  glas-effect. Account is alleen gebruikersnaam en wachtwoord (geen e-mail), met
+  uitnodigingscode; de gebruikersnaam is de naam die vrienden zien.
+- Alleen de maker (profiles.is_admin, door de gebruiker zelf in SQL gezet) plaatst
+  een tekst of foto per dag, voor iedereen of voor gekozen personen.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

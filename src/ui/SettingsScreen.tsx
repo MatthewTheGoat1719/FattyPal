@@ -1,19 +1,18 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { SUPABASE_KEY, SUPABASE_URL } from '../cloud/config'
+import { useEffect, useState } from 'react'
+import { CLOUD } from '../cloud/config'
+import Account from './Account'
 import { createBackup, describeBackup, parseBackup, restoreBackup, type Backup } from '../backup'
 import { toDateString, today } from '../domain/dates'
 import { NEVO_REFERENCE } from '../domain/nevo'
 import { OFF_REFERENCE } from '../domain/off'
 import { LAST_BACKUP_KEY } from '../domain/reminder'
 
-// Pas laden als het nodig is: de bibliotheek is groot.
-const Account = lazy(() => import('./Account'))
-
 interface Props {
   onRestored: () => void
+  onGoals: () => void
 }
 
-export function SettingsScreen({ onRestored }: Props) {
+export function SettingsScreen({ onRestored, onGoals }: Props) {
   // Vooraf klaarzetten: iOS staat delen alleen direct na een tik toe.
   const [prepared, setPrepared] = useState<{ file: File; backup: Backup }>()
   const [last, setLast] = useState(() => localStorage.getItem(LAST_BACKUP_KEY))
@@ -104,12 +103,16 @@ export function SettingsScreen({ onRestored }: Props) {
       )}
       {message && <p className="card">{message}</p>}
 
-      {SUPABASE_URL && SUPABASE_KEY && (
+      <div className="card">
+        <button className="primary" onClick={onGoals}>
+          Mijn doelen
+        </button>
+      </div>
+
+      {CLOUD && (
         <>
           <h3>Account</h3>
-          <Suspense fallback={<p className="muted">Even laden…</p>}>
-            <Account />
-          </Suspense>
+          <Account />
         </>
       )}
 

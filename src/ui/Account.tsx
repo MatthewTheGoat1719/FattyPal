@@ -1,48 +1,18 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { supabase } from '../cloud/client'
-import { authMessage, signupError, type Signup } from '../cloud/signup'
+import { authMessage, loginEmail, signupError, type Signup } from '../cloud/signup'
+import { useSession } from '../cloud/useSession'
 
-interface Profile {
-  username: string
-  display_name: string
-}
-
-const EMPTY: Signup = { invite: '', username: '', displayName: '', email: '', password: '' }
+const EMPTY: Signup = { invite: '', username: '', password: '' }
 
 /** Account aanmaken, inloggen, uitloggen en verwijderen. */
 export default function Account() {
-  /** undefined = nog aan het kijken, null = niet ingelogd. */
-  const [userId, setUserId] = useState<string | null>()
-  const [profile, setProfile] = useState<Profile>()
+  const { userId, profile } = useSession()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [form, setForm] = useState(EMPTY)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    const { data } = supabase().auth.onAuthStateChange((_, session) => setUserId(session?.user.id ?? null))
-    return () => data.subscription.unsubscribe()
-  }, [])
-
-  useEffect(() => {
-    setProfile(undefined)
-    if (!userId) return
-    let current = true
-    void supabase()
-      .from('profiles')
-      .select('username, display_name')
-      .eq('id', userId)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (!current) return
-        if (data) setProfile(data)
-        else if (error) setError(authMessage(error.message))
-      })
-    return () => {
-      current = false
-    }
-  }, [userId])
 
   async function run(action: () => Promise<void>) {
     setBusy(true)
@@ -58,7 +28,7 @@ export default function Account() {
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    const email = form.email.trim()
+    const email = loginEmail(form.username)
     if (mode === 'login') {
       return run(async () => {
         const { error } = await supabase().auth.signInWithPassword({ email, password: form.password })
@@ -70,21 +40,19 @@ export default function Account() {
     if (problem) return setError(problem)
     await run(async () => {
       const invite = form.invite.trim()
-      const check = await supabase().rpc('check_signup', { invite, wanted: form.username })
+      const username = form.username.trim()
+      const check = await supabase().rpc('check_signup', { invite, wanted: username })
       if (check.error) throw check.error
       if (check.data === 'bad_invite') return setError('Deze uitnodigingscode klopt niet of is op.')
       if (check.data === 'username_taken') return setError('Deze gebruikersnaam is al bezet.')
       const { data, error } = await supabase().auth.signUp({
         email,
         password: form.password,
-        options: { data: { invite_code: invite, username: form.username, display_name: form.displayName.trim() } },
+        options: { data: { invite_code: invite, username } },
       })
       if (error) throw error
+      if (!data.session) throw new Error('Email not confirmed')
       setForm(EMPTY)
-      if (!data.session) {
-        setMode('login')
-        setMessage('Je account is aangemaakt. Bevestig je e-mailadres en log daarna in.')
-      }
     })
   }
 
@@ -113,6 +81,7 @@ export default function Account() {
         {...props}
         value={form[key]}
         onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+        autoCapitalize="none"
         autoCorrect="off"
       />
     </label>
@@ -131,10 +100,7 @@ export default function Account() {
 
       {userId && (
         <>
-          <p>
-            Ingelogd{profile && ` als ${profile.display_name} (${profile.username})`}. Je dagboek wordt nog niet online
-            bewaard; dat komt in de volgende stap.
-          </p>
+          <p>Ingelogd{profile && ` als ${profile.username}`}.</p>
           <div className="buttons">
             <button disabled={busy} onClick={() => void logOut()}>
               Uitloggen
@@ -148,23 +114,19 @@ export default function Account() {
 
       {userId === null && (
         <form noValidate onSubmit={(e) => void submit(e)}>
-          {mode === 'signup' && (
-            <>
-              {field('invite', 'Uitnodigingscode', { autoCapitalize: 'none' })}
-              {field('username', 'Gebruikersnaam', { autoCapitalize: 'none', autoComplete: 'username' })}
-              {field('displayName', 'Naam die je vrienden zien', { autoComplete: 'nickname' })}
-            </>
-          )}
-          {mode === 'signup' && (
-            <p className="muted">
-              Online worden je e-mailadres, gebruikersnaam en naam bewaard. Verwijderen kan hier altijd.
-            </p>
-          )}
-          {field('email', 'E-mailadres', { type: 'email', autoCapitalize: 'none', autoComplete: 'email' })}
+          {mode === 'signup' && field('invite', 'Uitnodigingscode', {})}
+          {field('username', mode === 'signup' ? 'Gebruikersnaam (dit zien je vrienden)' : 'Gebruikersnaam', {
+            autoComplete: 'username',
+          })}
           {field('password', 'Wachtwoord', {
             type: 'password',
             autoComplete: mode === 'login' ? 'current-password' : 'new-password',
           })}
+          {mode === 'signup' && (
+            <p className="muted">
+              Er is geen "wachtwoord vergeten": bewaar je wachtwoord goed. Verwijderen kan hier altijd.
+            </p>
+          )}
           <div className="buttons">
             <button type="submit" className="primary" disabled={busy}>
               {mode === 'login' ? 'Inloggen' : 'Account aanmaken'}

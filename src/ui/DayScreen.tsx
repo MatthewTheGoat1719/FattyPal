@@ -6,7 +6,8 @@ import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../d
 import { NEVO_REFERENCE } from '../domain/nevo'
 import { valueText } from '../lib/amount'
 import { formatNumber } from '../lib/number'
-import { DailyText } from './DailyText'
+import { DailyPost } from './DailyPost'
+import type { Session } from '../cloud/useSession'
 import { Icon } from './Icons'
 import { Logo } from './Logo'
 import { totalText } from './NutrientSummary'
@@ -58,10 +59,9 @@ interface Props {
   date: string
   entries: LogEntry[] | undefined
   goals: Goal[]
-  note: string
+  session: Session
   /** Datums van deze week waarop iets is gelogd. */
   logged: string[]
-  onNote: (text: string) => void
   onDate: (date: string) => void
   onAdd: (meal: Meal) => void
   onOpen: (entry: LogEntry) => void
@@ -90,7 +90,7 @@ export function DayScreen(props: Props) {
   return (
     <Swipe className="day" onStep={move}>
       <Logo />
-      <DailyText key={`tekst-${date}`} text={props.note} onSave={props.onNote} />
+      <DailyPost key={`bericht-${date}`} date={date} session={props.session} />
 
       <div className="datebar">
         <button aria-label="Vorige dag" onClick={() => move(-1)}>

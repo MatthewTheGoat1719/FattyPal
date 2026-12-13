@@ -1,4 +1,5 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { db, latestEntries, listEntries, listFavorites, listProducts, loggedDates, saveGoals } from './db'
 import { addDays, today, weekOf } from './domain/dates'
 import { nevoToProduct, type NevoFood } from './domain/nevo'
@@ -15,16 +16,19 @@ import { GoalsScreen } from './ui/GoalsScreen'
 import { Icon, type IconName } from './ui/Icons'
 import { ProductFormScreen } from './ui/ProductFormScreen'
 import { ProductList } from './ui/ProductList'
+import { Popup } from './ui/Popup'
 import { ProductView } from './ui/ProductView'
+import { FriendsScreen } from './ui/FriendsScreen'
+import { useSession } from './cloud/useSession'
 import { RecipeScreen } from './ui/RecipeScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
 
 // Pas laden bij het scannen; de barcodelezer is groot.
 const ScanScreen = lazy(() => import('./ui/ScanScreen'))
 
-const TABS = { day: 'Vandaag', products: 'Producten', goals: 'Doelen', settings: 'Meer' } as const
+const TABS = { day: 'Vandaag', products: 'Producten', friends: 'Vrienden', settings: 'Meer' } as const
 type Tab = keyof typeof TABS
-const TAB_ICONS: Record<Tab, IconName> = { day: 'today', products: 'food', goals: 'goals', settings: 'more' }
+const TAB_ICONS: Record<Tab, IconName> = { day: 'today', products: 'food', friends: 'friends', settings: 'more' }
 
 interface Target {
   date: string
@@ -33,6 +37,7 @@ interface Target {
 
 type Screen =
   | { name: Tab }
+  | { name: 'goals' }
   | { name: 'details' }
   | { name: 'productForm'; product?: Product; target?: Target; barcode?: string }
   | { name: 'scan'; target?: Target }
@@ -56,9 +61,9 @@ export function App() {
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
   const [adding, setAdding] = useState(false)
-  const [note, setNote] = useState<{ date: string; text: string }>()
   const [logged, setLogged] = useState<string[]>([])
   const reload = useCallback(() => setVersion((v) => v + 1), [])
+  const session = useSession()
 
   useEffect(() => {
     let current = true
@@ -69,17 +74,15 @@ export function App() {
       db.goals.toArray(),
       latestEntries(),
       listFavorites(),
-      db.notes.get(date),
       loggedDates(weekOf(date)[0], weekOf(date)[6]),
     ])
-      .then(([p, entries, before, g, latest, f, n, days]) => {
+      .then(([p, entries, before, g, latest, f, days]) => {
         if (!current) return
         setProducts(p)
         setDay({ date, entries, before })
         setGoals(g)
         setHistory(latest)
         setFavorites(f)
-        setNote({ date, text: n?.text ?? '' })
         setLogged(days)
       })
       .catch(() => setError('De opslag op dit toestel kan niet worden gelezen.'))
@@ -105,13 +108,21 @@ export function App() {
       .catch(() => setError('NEVO kon niet worden geladen. Open de app een keer met internet.'))
   }, [])
 
+  /** Toevoegen gebeurt in een venster boven het dagscherm. */
+  const isPopup = (s: Screen) =>
+    s.name === 'pick' || s.name === 'amount' || ((s.name === 'scan' || s.name === 'productForm') && !!s.target)
+  const popup = isPopup(screen)
+
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [screen])
+    // Onder een venster blijft het dagscherm staan waar je was.
+    if (!popup) window.scrollTo(0, 0)
+  }, [screen.name, popup])
 
   const go = (next: Screen) => {
     setError('')
-    setScreen(next)
+    // Vloeiende overgang waar de telefoon dat kan.
+    if (document.startViewTransition) document.startViewTransition(() => flushSync(() => setScreen(next)))
+    else setScreen(next)
   }
 
   /** Voert een wijziging uit; bij een fout blijft het scherm staan. */
@@ -161,18 +172,13 @@ export function App() {
     void store(() => db.entries.bulkAdd(copies), { name: 'day' })
   }
 
-  function content() {
-    switch (screen.name) {
-      case 'day':
-        return (
+  function dayScreen() {
+    return (
           <DayScreen
             date={date}
             entries={entries}
-            note={note?.date === date ? note.text : ''}
             logged={logged}
-            onNote={(text) =>
-              void store(() => (text ? db.notes.put({ date, text }) : db.notes.delete(date)), { name: 'day' })
-            }
+            session={session}
             goals={goals ?? []}
             onDate={(next) => setPickedDate(next === today() ? null : next)}
             onAdd={(meal) => go({ name: 'pick', target: { date, meal } })}
@@ -188,7 +194,15 @@ export function App() {
             onSettings={() => go({ name: 'settings' })}
             onGoals={() => go({ name: 'goals' })}
           />
-        )
+    )
+  }
+
+  function content() {
+    switch (screen.name) {
+      case 'day':
+        return dayScreen()
+      case 'friends':
+        return <FriendsScreen session={session} />
       case 'details':
         return (
           <DetailsScreen date={date} entries={entries ?? []} goals={goals ?? []} onBack={() => go({ name: 'day' })} />
@@ -207,7 +221,7 @@ export function App() {
       case 'goals':
         return goals ? <GoalsScreen goals={goals} onSave={(next) => store(() => saveGoals(next), { name: 'day' })} /> : null
       case 'settings':
-        return <SettingsScreen onRestored={reload} />
+        return <SettingsScreen onRestored={reload} onGoals={() => go({ name: 'goals' })} />
       case 'pick': {
         const { target } = screen
         return (
@@ -316,7 +330,8 @@ export function App() {
     }
   }
 
-  const tabs = screen.name in TABS
+  const tabs = popup || screen.name in TABS || screen.name === 'goals'
+  const current = popup ? 'day' : screen.name === 'goals' ? 'settings' : screen.name
 
   return (
     <main className={tabs ? 'with-tabs' : undefined}>
@@ -325,7 +340,13 @@ export function App() {
           {error}
         </p>
       )}
-      {content()}
+      {/* Onder een venster is het dagscherm niet te bedienen. */}
+      <div inert={popup}>{popup ? dayScreen() : content()}</div>
+      {popup && (
+        <Popup step={screen.name} onClose={() => go({ name: 'day' })}>
+          {content()}
+        </Popup>
+      )}
       {tabs && (
         <nav>
           {(Object.keys(TABS) as Tab[]).map((tab, index) => (
@@ -335,7 +356,7 @@ export function App() {
                   <Icon name="plus" />
                 </button>
               )}
-              <button aria-current={screen.name === tab ? 'page' : undefined} onClick={() => go({ name: tab })}>
+              <button aria-current={current === tab ? 'page' : undefined} onClick={() => go({ name: tab })}>
                 <Icon name={TAB_ICONS[tab]} />
                 {TABS[tab]}
               </button>

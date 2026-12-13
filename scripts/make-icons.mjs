@@ -1,11 +1,9 @@
-// Tekent de app-iconen (witte F op groen). Opnieuw maken: node scripts/make-icons.mjs
+// Tekent de app-iconen (rood bord met zwart blad op zwart). Opnieuw maken: node scripts/make-icons.mjs
 import { writeFileSync } from 'node:fs'
 import { crc32, deflateSync } from 'node:zlib'
 
-const GREEN = [31, 122, 77]
-const WHITE = [255, 255, 255]
-// Rechthoeken van de letter F als fractie van het icoon: [x0, y0, x1, y1]
-const F = [[0.33, 0.24, 0.45, 0.76], [0.33, 0.24, 0.69, 0.36], [0.33, 0.45, 0.62, 0.56]]
+const BLACK = [0, 0, 0]
+const RED = [229, 37, 42]
 
 function chunk(type, data) {
   const body = Buffer.concat([Buffer.from(type), data])
@@ -16,12 +14,44 @@ function chunk(type, data) {
   return out
 }
 
+// Zelfde vorm als in src/ui/Logo.tsx (vlak van 48 bij 48).
+const bezier = (a, b, c, d) =>
+  Array.from({ length: 24 }, (_, i) => {
+    const t = i / 24
+    const u = 1 - t
+    return [0, 1].map((k) => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k])
+  })
+const LEAF = [...bezier([17, 31], [17, 21], [24, 16], [33, 16]), ...bezier([33, 16], [33, 26], [27, 32], [17, 31])]
+const VEIN = bezier([17, 31], [21, 26], [25, 23], [29, 21])
+
+function inside(x, y) {
+  let hit = false
+  for (let i = 0, j = LEAF.length - 1; i < LEAF.length; j = i++) {
+    const [ax, ay] = LEAF[i]
+    const [bx, by] = LEAF[j]
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit
+  }
+  return hit
+}
+
+function colour(x, y) {
+  const r = Math.hypot(x - 24, y - 24.5)
+  if (r > 18) return BLACK
+  if (inside(x, y)) return VEIN.some(([vx, vy]) => Math.hypot(x - vx, y - vy) < 0.9) ? RED : BLACK
+  return Math.abs(r - 13.5) < 0.6 ? BLACK : RED
+}
+
 function png(size) {
   const raw = Buffer.alloc(size * (size * 3 + 1))
+  const n = 3 // 3x3 monsters per pixel voor gladde randen
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const inF = F.some(([a, b, c, d]) => x >= a * size && x < c * size && y >= b * size && y < d * size)
-      raw.set(inF ? WHITE : GREEN, y * (size * 3 + 1) + 1 + x * 3)
+      const sum = [0, 0, 0]
+      for (let i = 0; i < n * n; i++) {
+        const c = colour(((x + ((i % n) + 0.5) / n) * 48) / size, ((y + (Math.floor(i / n) + 0.5) / n) * 48) / size)
+        for (let k = 0; k < 3; k++) sum[k] += c[k]
+      }
+      raw.set(sum.map((v) => Math.round(v / (n * n))), y * (size * 3 + 1) + 1 + x * 3)
     }
   }
   const header = Buffer.alloc(13)
