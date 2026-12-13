@@ -5,7 +5,7 @@ import type { LogEntry } from '../domain/log'
 import type { NutrientKey } from '../domain/nutrients'
 import { formatAmount } from '../lib/amount'
 import { formatNumber } from '../lib/number'
-import { Breakdown, KIND, NutrientRow, totalText } from './NutrientRow'
+import { Breakdown, NutrientRow, totalText } from './NutrientRow'
 
 interface Props {
   entries: LogEntry[]
@@ -13,11 +13,15 @@ interface Props {
   goals: Goal[]
 }
 
-/** De drie grote waarden, elk met wat eronder valt. */
-const MACROS = [
-  ['fat', 'Vet', [['satFat', 'Verzadigd']]],
-  ['carbs', 'Koolhydraten', [['sugars', 'Suikers'], ['fiber', 'Vezels']]],
-  ['protein', 'Eiwit', []],
+/** Onder de ring: elke hoofdwaarde met wat eronder valt ingesprongen. */
+const ROWS = [
+  ['fat', 'Vet'],
+  ['satFat', 'Verzadigd'],
+  ['carbs', 'Koolhydraten'],
+  ['sugars', 'Suikers'],
+  ['fiber', 'Vezels'],
+  ['protein', 'Eiwit'],
+  ['salt', 'Zout'],
 ] as const
 
 function Ring({ eaten, goal }: { eaten: number; goal?: Goal }) {
@@ -39,47 +43,15 @@ function Ring({ eaten, goal }: { eaten: number; goal?: Goal }) {
   )
 }
 
-/** Eén van de drie macro's, of kleiner een waarde die eronder valt. */
-function Macro(props: {
-  nutrient: NutrientKey
-  label: string
-  total: Total
-  goal?: Goal
-  open: boolean
-  sub?: boolean
-  onToggle: () => void
-}) {
-  const { nutrient, goal, total } = props
-  const amount = total.amount ?? 0
-  const share = goal && goal.value > 0 ? Math.min(amount / goal.value, 1) : 0
-  const over = goal && goal.kind !== 'min' && amount > goal.value
-
-  return (
-    <button className={`macro ${nutrient}${props.sub ? ' sub' : ''}`} aria-expanded={props.open} onClick={props.onToggle}>
-      <span className="name">{props.label}</span>
-      <b className={over ? 'over' : undefined}>{totalText(nutrient, total)}</b>
-      {(goal || !props.sub) && (
-        <>
-          <span className="bar">
-            <i className={over ? 'over' : undefined} style={{ width: `${share * 100}%` }} />
-          </span>
-          <small>{goal ? `${KIND[goal.kind]} ${formatAmount(nutrient, goal.value)}` : 'geen doel'}</small>
-        </>
-      )}
-    </button>
-  )
-}
-
 export function Overview({ entries, totals, goals }: Props) {
-  const [open, setOpen] = useState<NutrientKey>()
-  const toggle = (key: NutrientKey) => setOpen(open === key ? undefined : key)
+  const [open, setOpen] = useState(false)
   const goalFor = (key: NutrientKey) => goals.find((g) => g.key === key)
   const energy = goalFor('energy')
 
   return (
     <>
       <div className="card hero">
-        <button className="summary" aria-expanded={open === 'energy'} onClick={() => toggle('energy')}>
+        <button className="summary" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span className="side">
             <b>{totalText('energy', totals.energy).replace(' kcal', '')}</b>
             <small>gegeten</small>
@@ -90,29 +62,12 @@ export function Overview({ entries, totals, goals }: Props) {
             <small>doel</small>
           </span>
         </button>
-        {open === 'energy' && <Breakdown nutrient="energy" entries={entries} />}
-        <div className="trio">
-          {MACROS.map(([main, mainLabel, subs]) => (
-            <div key={main} className="column">
-              {[[main, mainLabel] as const, ...subs].map(([key, label]) => (
-                <Macro
-                  key={key}
-                  nutrient={key}
-                  label={label}
-                  sub={key !== main}
-                  total={totals[key]}
-                  goal={goalFor(key)}
-                  open={open === key}
-                  onToggle={() => toggle(key)}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-        {open && open !== 'energy' && <Breakdown key={open} nutrient={open} entries={entries} />}
+        {open && <Breakdown nutrient="energy" entries={entries} />}
       </div>
-      <div className="card rows">
-        <NutrientRow nutrient="salt" total={totals.salt} goal={goalFor('salt')} entries={entries} />
+      <div className="card rows overview">
+        {ROWS.map(([key, label]) => (
+          <NutrientRow key={key} nutrient={key} label={label} total={totals[key]} goal={goalFor(key)} entries={entries} />
+        ))}
       </div>
     </>
   )

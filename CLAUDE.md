@@ -86,6 +86,9 @@ Gratis: geen betaalde diensten, geen Mac.
   te kaal. Geen verloopvlekken of doorschijnende vensters (vervangt de stijl van
   1.2 en 1.9; de gebruiker vond dat rommelig bij vensters).
 
+- Versie 3.1: dagscherm toont de waarden als één lijst onder de ring (de drie
+  kolommen vond de gebruiker onoverzichtelijk).
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

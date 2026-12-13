@@ -1000,12 +1000,6 @@ input[type='checkbox'] {
 .row .bar i {
   background: var(--muted);
 }
-.macros .row .bar {
-  height: 0.6rem;
-}
-.macros .row .value b {
-  font-size: 1.25rem;
-}
 .row.carbs .bar i {
   background: linear-gradient(90deg, #c9781a, var(--carbs));
 }
@@ -1420,57 +1414,6 @@ nav button.add {
 .ring .progress {
   filter: none;
 }
-.trio {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: 0.9rem;
-}
-.trio .macro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
-  border: 0;
-  border-radius: 1rem;
-  background: rgb(255 255 255 / 7%);
-  box-shadow: var(--edge);
-  padding: 0.6rem 0.65rem;
-  text-align: left;
-}
-.trio .macro[aria-expanded='true'] {
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 70%);
-}
-.trio .name,
-.trio small {
-  font-size: 0.72rem;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.trio b {
-  font-size: 1.15rem;
-  white-space: nowrap;
-}
-.trio b.over {
-  color: #ff6b6e;
-}
-.trio .bar {
-  width: 100%;
-  height: 0.35rem;
-  background: rgb(255 255 255 / 12%);
-}
-.macro.carbs .bar i {
-  background: var(--carbs);
-}
-.macro.protein .bar i {
-  background: var(--protein);
-}
-.macro.fat .bar i {
-  background: var(--fat);
-}
-.macro .bar i.over {
-  background: var(--bad);
-}
 
 /* Zoekbalk */
 .searchrow label,
@@ -1720,26 +1663,6 @@ tr.sub th {
 .line.sub {
   font-size: 0.9rem;
 }
-.trio {
-  align-items: start;
-}
-.trio .column {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-width: 0;
-}
-.trio .macro {
-  width: 100%;
-}
-.trio .macro.sub {
-  gap: 0.15rem;
-  padding: 0.4rem 0.65rem;
-  background: rgb(255 255 255 / 3%);
-}
-.trio .macro.sub b {
-  font-size: 0.95rem;
-}
 
 /* Eén vorm voor alle vlakken en knoppen. */
 .card,
@@ -1872,30 +1795,6 @@ button.wide {
   margin-top: 0.75rem;
 }
 
-/* Hoofdwaarde en wat eronder valt in één blok. */
-.trio {
-  align-items: stretch;
-  gap: 0.5rem;
-}
-.trio .column {
-  gap: 0;
-  overflow: hidden;
-  border-radius: 0.9rem;
-  background: var(--raised);
-}
-.trio .macro,
-.trio .macro.sub {
-  background: none;
-  box-shadow: none;
-  border: 0;
-  border-radius: 0;
-}
-.trio .macro.sub {
-  border-top: 1px solid var(--line);
-}
-.trio .macro[aria-expanded='true'] {
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 55%);
-}
 .goalchips div {
   background: var(--raised);
 }
@@ -1927,9 +1826,6 @@ body::before {
 .card,
 .foods button,
 .linkcard,
-.trio .column {
-  background-image: var(--sheen);
-}
 .card,
 .foods button,
 .linkcard {
@@ -1976,3 +1872,50 @@ nav button[aria-current]:not(.add) {
   background: rgb(255 255 255 / 12%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%);
 }
+
+/* ---- versie 3.1: overzicht als één lijst ---- */
+.overview .row > button {
+  padding: 0.8rem 0;
+}
+.overview .row:not(.sub) .name,
+.overview .row:not(.sub) .value b {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+/* Een kleur per hoofdwaarde, zodat je ze in één blik vindt. */
+.overview .row:not(.sub) .name::before {
+  content: '';
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.55rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.overview .row.fat .name::before {
+  background: var(--fat);
+}
+.overview .row.carbs .name::before {
+  background: var(--carbs);
+}
+.overview .row.protein .name::before {
+  background: var(--protein);
+}
+/* Subwaarden horen bij de regel erboven: geen streep ertussen, kleiner en ingesprongen. */
+.overview .row.sub {
+  border-top: 0;
+}
+.overview .row.sub > button {
+  padding: 0 0 0.55rem;
+  font-size: 0.9rem;
+}
+.overview .row.sub .name {
+  padding-left: 1.15rem;
+}
+.overview .row.sub .value b {
+  font-weight: 500;
+}
+.overview .row.sub .bar {
+  margin-left: 1.15rem;
+}
+
