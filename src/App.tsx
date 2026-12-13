@@ -12,11 +12,12 @@ import { GoalsScreen } from './ui/GoalsScreen'
 import { ProductFormScreen } from './ui/ProductFormScreen'
 import { ProductList } from './ui/ProductList'
 import { ProductView } from './ui/ProductView'
+import { SettingsScreen } from './ui/SettingsScreen'
 
 // Pas laden bij het scannen; de barcodelezer is groot.
 const ScanScreen = lazy(() => import('./ui/ScanScreen'))
 
-const TABS = { day: 'Dag', products: 'Producten', goals: 'Doelen' } as const
+const TABS = { day: 'Dag', products: 'Producten', goals: 'Doelen', settings: 'Meer' } as const
 type Tab = keyof typeof TABS
 
 interface Target {
@@ -138,6 +139,8 @@ export function App() {
         )
       case 'goals':
         return goals ? <GoalsScreen goals={goals} onSave={(next) => store(() => saveGoals(next), { name: 'day' })} /> : null
+      case 'settings':
+        return <SettingsScreen onRestored={reload} />
       case 'pick': {
         const { target } = screen
         return (
@@ -214,7 +217,7 @@ export function App() {
     }
   }
 
-  const tabs = screen.name === 'day' || screen.name === 'products' || screen.name === 'goals'
+  const tabs = screen.name in TABS
 
   return (
     <main className={tabs ? 'with-tabs' : undefined}>

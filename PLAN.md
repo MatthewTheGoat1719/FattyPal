@@ -1,6 +1,6 @@
 # FattyPal: plan
 
-Status: akkoord op 2026-12-13. Fase 0-3 klaar, fase 4 (barcode) gebouwd (wacht op controle).
+Status: akkoord op 2026-12-13. Fase 0-4 klaar, fase 5 (back-up) gebouwd (wacht op controle).
 
 ## Techniek
 | Onderdeel | Keuze |
@@ -59,15 +59,10 @@ controlelijst voor je iPhone.
 | 2 | Loggen, dagoverzicht, doelen | Een dag invullen en narekenen |
 | 3 | NEVO zoeken | Een paar producten vergelijken met NEVO-online |
 | 4 | Barcode en Open Food Facts | Scannen van producten uit je keuken |
-| 5 | Recepten | Een recept dat je echt maakt |
-| 6 | Favorieten, recent, maaltijd kopiëren | Ontbijt van gisteren herhalen |
-| 7 | Back-up, afwerking, delen | Back-up terugzetten; een bekende laat installeren |
-
-## Voorstel: back-up al in versie 1
-Een webapp bewaart alles in de opslag van de browser. Verwijder je de app of
-wist iOS die opslag, dan is je dagboek weg. Daarom: een knop die alles als
-bestand opslaat en weer terugzet (fase 7). Gebruik je de app eerder echt, dan
-schuif ik dit naar fase 2.
+| 5 | Back-up (naar voren gehaald) | Back-up bewaren en terugzetten |
+| 6 | Recepten | Een recept dat je echt maakt |
+| 7 | Favorieten, recent, maaltijd kopiëren | Ontbijt van gisteren herhalen |
+| 8 | Afwerking en delen | Een bekende laat installeren |
 
 ## Wat jij zelf doet
 - Fase 0: een gratis GitHub-account en Cloudflare-account maken, en Git koppelen.

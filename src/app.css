@@ -255,3 +255,16 @@ progress.over::-webkit-progress-value {
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+.filebutton {
+  display: inline-block;
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.75rem;
+}
+.filebutton input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
