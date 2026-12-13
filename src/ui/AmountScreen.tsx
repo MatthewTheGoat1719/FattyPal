@@ -172,13 +172,13 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
 
       <div className="savebar">
         <button type="submit" className="primary big" disabled={amount === undefined}>
-          Bewaar
+          {entry ? 'Bewaar' : `Voeg toe aan ${MEALS[meal].toLowerCase()}`}
         </button>
       </div>
 
       {product?.note && <p className="warnings">{product.note}</p>}
       {product && (product.source !== 'own' || (product.sharedBy && !product.recipe)) && (
-        <button type="button" onClick={() => onCorrect(product)}>
+        <button type="button" className="wide" onClick={() => onCorrect(product)}>
           Klopt iets niet? Aanpassen
         </button>
       )}

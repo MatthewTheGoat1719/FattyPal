@@ -126,7 +126,7 @@ export function AddFood(props: Props) {
         </>
       )}
 
-      <button className="link" onClick={props.onNew}>
+      <button className="wide" onClick={props.onNew}>
         + Nieuw product van een etiket
       </button>
     </>

@@ -81,6 +81,10 @@ Gratis: geen betaalde diensten, geen Mac.
   subwaarden (verzadigd, suikers, vezels, enz.) ingesprongen onder hun waarde.
   Etiket lezen zonder denkstap van het model (snelheid).
 
+- Versie 3.0: effen bijna-zwarte achtergrond en dichte vlakken, rood alleen als
+  accent; geen verloopvlekken of doorschijnend glas meer (vervangt de stijl van
+  1.2 en 1.9; de gebruiker vond dat rommelig bij vensters).
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).
