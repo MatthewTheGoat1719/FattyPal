@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { db, latestEntries, listEntries, listFavorites, listProducts, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds } from './db'
+import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds } from './db'
 import { addDays, today, weekOf } from './domain/dates'
 import { blsToProduct, type BlsFood } from './domain/bls'
 import type { Goal } from './domain/goals'
@@ -18,6 +18,7 @@ import { Icon, type IconName } from './ui/Icons'
 import { ProductFormScreen } from './ui/ProductFormScreen'
 import { ProductList } from './ui/ProductList'
 import { Popup } from './ui/Popup'
+import { PhotosContext } from './ui/photos'
 import { ProductView } from './ui/ProductView'
 import { FriendsScreen } from './ui/FriendsScreen'
 import { useSession } from './cloud/useSession'
@@ -74,6 +75,7 @@ export function App() {
   const reload = useCallback(() => setVersion((v) => v + 1), [])
   const session = useSession()
   const [shared, setShared] = useState<Product[]>([])
+  const [photos, setPhotos] = useState<ReadonlyMap<string, string>>(new Map<string, string>())
   // version verandert na elke wijziging in het dagboek.
   const syncStatus = useSync(session, version, reload)
 
@@ -91,8 +93,9 @@ export function App() {
       getBody(),
       usedProductIds(),
       db.shared.toArray(),
+      listPhotos(),
     ])
-      .then(([p, entries, before, g, latest, f, days, w, b, u, others]) => {
+      .then(([p, entries, before, g, latest, f, days, w, b, u, others, pictures]) => {
         if (!current) return
         setProducts(p)
         setDay({ date, entries, before })
@@ -103,6 +106,7 @@ export function App() {
         setWeights(w)
         setBody(b)
         setUsed(u)
+        setPhotos(pictures)
         setShared(others.sort((a, b) => a.name.localeCompare(b.name, 'nl')))
       })
       .catch(() => setError('De opslag op dit toestel kan niet worden gelezen.'))
@@ -175,8 +179,19 @@ export function App() {
   const view = (product: Product) =>
     go({ name: product.sharedBy ? 'view' : product.recipe ? 'recipe' : product.source === 'own' ? 'productForm' : 'view', product })
 
-  // Nieuw id: het product van de bron zelf blijft ongewijzigd.
-  const copyOf = ({ sharedBy: _, ...product }: Product): Product => ({ ...product, id: crypto.randomUUID() })
+  // Nieuw id: het product van de bron zelf blijft ongewijzigd. De foto gaat mee.
+  const copyOf = ({ sharedBy: _, ...product }: Product): Product => ({
+    ...product,
+    id: crypto.randomUUID(),
+    photo: photos.get(product.id) ?? product.photo,
+  })
+
+  /** Product en foto samen opslaan; de foto staat in een eigen tabel. */
+  const putProduct = ({ photo: _, ...product }: Product, photo: string | undefined) =>
+    db.transaction('rw', db.products, db.photos, async () => {
+      await db.products.put(product)
+      await savePhoto(product.id, photo)
+    })
 
   const findProduct = (id: string) => products?.find((p) => p.id === id) ?? shared.find((p) => p.id === id) ?? bls?.find((p) => p.id === id)
   const recent = recentEntries(history)
@@ -341,11 +356,11 @@ export function App() {
             product={screen.product}
             products={products ?? []}
             bls={bls}
-            onSaveProduct={async (product) => {
-              await db.products.put(product)
+            onSaveProduct={async (product, photo) => {
+              await putProduct(product, photo ?? photos.get(product.id))
               reload()
             }}
-            onSave={(product) => store(() => db.products.put(product), { name: 'products' })}
+            onSave={(product, photo) => store(() => putProduct(product, photo), { name: 'products' })}
             onDelete={(id) => store(() => db.products.delete(id), { name: 'products' })}
             onBack={() => go({ name: 'products' })}
           />
@@ -359,6 +374,7 @@ export function App() {
             onBack={() => go(screen.back ?? { name: 'products' })}
             onCopy={() => go({ name: screen.product.recipe ? 'recipe' : 'productForm', product: copyOf(screen.product) })}
             onDelete={(id) => store(() => db.products.delete(id), { name: 'products' })}
+            onPhoto={(id, photo) => void savePhoto(id, photo).then(reload, () => setError('Opslaan is niet gelukt. Er is niets veranderd.'))}
           />
         )
       case 'scan': {
@@ -400,8 +416,8 @@ export function App() {
             product={product}
             barcode={barcode}
             onCancel={() => go(back)}
-            onSave={(next) =>
-              store(() => db.products.put(next), target ? { name: 'amount', target, product: next } : back)
+            onSave={(next, photo) =>
+              store(() => putProduct(next, photo), target ? { name: 'amount', target, product: next } : back)
             }
             onDelete={(id) => store(() => db.products.delete(id), back)}
           />
@@ -420,6 +436,7 @@ export function App() {
           {error}
         </p>
       )}
+      <PhotosContext value={photos}>
       {/* Onder een venster is het dagscherm niet te bedienen. */}
       <div inert={popup}>{popup ? dayScreen() : content()}</div>
       {popup && (
@@ -427,6 +444,7 @@ export function App() {
           {content()}
         </Popup>
       )}
+      </PhotosContext>
       {tabs && (
         <nav>
           {(Object.keys(TABS) as Tab[]).map((tab, index) => (

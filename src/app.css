@@ -1636,3 +1636,76 @@ button.allnutrients span {
 button {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* ---- versie 2.3: foto's ---- */
+.thumb {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border-radius: 0.7rem;
+  object-fit: cover;
+}
+.thumb + span {
+  flex: 1;
+}
+.bigthumb {
+  display: block;
+  width: 7rem;
+  height: 7rem;
+  margin: 0 auto 0.75rem;
+  border-radius: 1.25rem;
+}
+.photofield {
+  text-align: center;
+  margin: 0.75rem 0;
+}
+.photofield .buttons {
+  justify-content: center;
+}
+.cropper {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: rgb(6 4 5 / 96%);
+  text-align: center;
+}
+.cropper p {
+  margin: 0;
+}
+.cropview {
+  position: relative;
+  width: min(100%, 20rem, 55vh);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 1rem;
+  touch-action: none;
+  cursor: grab;
+  background: #000;
+}
+.cropview img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+/* Cirkel als voorbeeld van de ronde profielfoto. */
+.cropview.circle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 60%);
+  outline: 2px solid rgb(255 255 255 / 70%);
+  outline-offset: -2px;
+  pointer-events: none;
+}
+.cropper input[type='range'] {
+  width: min(100%, 20rem);
+  accent-color: var(--accent);
+}

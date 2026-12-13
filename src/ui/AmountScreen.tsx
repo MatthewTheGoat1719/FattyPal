@@ -6,6 +6,7 @@ import { MAIN_KEYS, NUTRIENTS } from '../domain/nutrients'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { valueText } from '../lib/amount'
 import { formatNumber, parseNumber } from '../lib/number'
+import { Thumb } from './photos'
 
 interface Props {
   target: { date: string; meal: Meal }
@@ -81,6 +82,7 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
           {favorite ? '★' : '☆'}
         </button>
       </div>
+      <Thumb id={food.productId} fallback={product?.photo} big />
       <h2 className="popup-title">{food.name}</h2>
       <p className="muted center">
         {[

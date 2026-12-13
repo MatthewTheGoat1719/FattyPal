@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
 import { FoodName } from './FoodName'
+import { Thumb } from './photos'
 import { formatNumber } from '../lib/number'
 
 interface Props {
@@ -34,6 +35,7 @@ export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, t
       {items.map((p) => (
         <li key={p.id}>
           <button onClick={() => onOpen(p)}>
+            <Thumb id={p.id} fallback={p.photo} />
             <span>
               <FoodName name={p.name} used={used.has(p.id)} />
               <small>

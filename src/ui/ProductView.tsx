@@ -1,6 +1,7 @@
 import { MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { valueText } from '../lib/amount'
+import { PhotoField, Thumb, usePhotos } from './photos'
 
 interface Props {
   product: Product
@@ -9,10 +10,12 @@ interface Props {
   favorite: boolean
   onFavorite: (id: string, favorite: boolean) => void
   onDelete: (id: string) => void
+  onPhoto: (id: string, photo: string | undefined) => void
 }
 
 /** Alleen-lezen: aanpassen gaat via een eigen kopie. */
-export function ProductView({ product, onBack, onCopy, onDelete, favorite, onFavorite }: Props) {
+export function ProductView({ product, onBack, onCopy, onDelete, onPhoto, favorite, onFavorite }: Props) {
+  const photos = usePhotos()
   const row = (key: NutrientKey) => {
     const value = product.nutrients[key]
     return (
@@ -31,6 +34,7 @@ export function ProductView({ product, onBack, onCopy, onDelete, favorite, onFav
       <header>
         <button onClick={onBack}>‹ Terug</button>
       </header>
+      {product.sharedBy && <Thumb id={product.id} fallback={product.photo} big />}
       <h2>{product.name}</h2>
       <p className="muted">
         {[
@@ -47,6 +51,7 @@ export function ProductView({ product, onBack, onCopy, onDelete, favorite, onFav
         {favorite ? '★ Favoriet' : '☆ Maak favoriet'}
       </button>
       {product.note && <p className="warnings">{product.note}</p>}
+      {!product.sharedBy && <PhotoField photo={photos.get(product.id)} onChange={(photo) => onPhoto(product.id, photo)} />}
       <h3>Per 100 {product.basis}</h3>
       <div className="card">{MAIN_KEYS.map(row)}</div>
       <details>

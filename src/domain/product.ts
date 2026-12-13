@@ -65,5 +65,7 @@ export interface Product {
   recipe?: Recipe
   /** Alleen bij producten van een ander: wie hem toevoegde. */
   sharedBy?: string
+  /** Alleen bij gedeelde producten en kopieën: de foto die erbij hoort. */
+  photo?: string
   updatedAt: string
 }

@@ -4,6 +4,7 @@ import { MEALS, type Meal } from '../domain/log'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
 import { FoodName } from './FoodName'
+import { Thumb } from './photos'
 import { formatNumber } from '../lib/number'
 import { Icon } from './Icons'
 
@@ -48,6 +49,7 @@ export function AddFood(props: Props) {
       {items.map((p) => (
         <li key={p.id}>
           <button onClick={() => props.onOpen(p)}>
+            <Thumb id={p.id} fallback={p.photo} />
             <span>
               <FoodName name={p.name} used={props.used.has(p.id)} />
               <small>

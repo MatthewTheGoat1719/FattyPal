@@ -2,18 +2,7 @@ import { useEffect, useState, type ChangeEvent } from 'react'
 import { BIO_MAX, loadCards, saveCard, type Card } from '../cloud/cards'
 import { authMessage } from '../cloud/signup'
 import { Avatar } from './Avatar'
-
-/** Vierkante uitsnede uit het midden, klein genoeg om in de database te zetten. */
-async function squarePhoto(file: File): Promise<string> {
-  const image = await createImageBitmap(file)
-  const side = Math.min(image.width, image.height)
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = Math.min(320, side)
-  canvas
-    .getContext('2d')!
-    .drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, canvas.width, canvas.height)
-  return canvas.toDataURL('image/jpeg', 0.8)
-}
+import { CropDialog, PROFILE_PHOTO } from './CropDialog'
 
 /** Je eigen foto en tekstje, zoals vrienden ze zien. */
 export function ProfileCard({ userId, username }: { userId: string; username: string }) {
@@ -22,6 +11,7 @@ export function ProfileCard({ userId, username }: { userId: string; username: st
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [file, setFile] = useState<File>()
 
   useEffect(() => {
     let current = true
@@ -49,19 +39,14 @@ export function ProfileCard({ userId, username }: { userId: string; username: st
     setMessage('Bewaard.')
   }
 
-  async function pick(e: ChangeEvent<HTMLInputElement>) {
+  function pick(e: ChangeEvent<HTMLInputElement>) {
     const input = e.target
-    const file = input.files?.[0]
+    const chosen = input.files?.[0]
     // Leegmaken, zodat dezelfde foto nog eens kiezen ook werkt.
     input.value = ''
-    if (!file || !card) return
-    let photo: string
-    try {
-      photo = await squarePhoto(file)
-    } catch {
-      return setError('Deze foto kan niet worden gelezen.')
-    }
-    await save({ ...card, photo })
+    setError('')
+    setMessage('')
+    if (chosen) setFile(chosen)
   }
 
   return (
@@ -71,7 +56,7 @@ export function ProfileCard({ userId, username }: { userId: string; username: st
         <>
           <label className="filebutton">
             {card.photo ? 'Andere foto' : 'Foto toevoegen'}
-            <input type="file" accept="image/*" onChange={(e) => void pick(e)} disabled={busy} />
+            <input type="file" accept="image/*" onChange={pick} disabled={busy} />
           </label>
           {card.photo && (
             <button disabled={busy} onClick={() => void save({ ...card, photo: null })}>
@@ -91,6 +76,22 @@ export function ProfileCard({ userId, username }: { userId: string; username: st
         </>
       )}
       {message && <p className="muted">{message}</p>}
+      {file && card && (
+        <CropDialog
+          file={file}
+          output={PROFILE_PHOTO}
+          round
+          onCancel={() => setFile(undefined)}
+          onError={() => {
+            setFile(undefined)
+            setError('Deze foto kan niet worden gelezen.')
+          }}
+          onDone={(photo) => {
+            setFile(undefined)
+            void save({ ...card, photo })
+          }}
+        />
+      )}
       {error && (
         <p className="errors" role="alert">
           {error}

@@ -1,8 +1,9 @@
 import { isProduct } from '../backup'
-import { db } from '../db'
+import { db, listPhotos } from '../db'
 import type { Product } from '../domain/product'
 import { supabase } from './client'
-import { planSync, type Uploaded } from './plan'
+import { isPhoto } from './cards'
+import { planSync, withPhoto, type Uploaded } from './plan'
 
 type Table = 'entries' | 'foods'
 
@@ -40,7 +41,8 @@ export function syncAll(sharing: Sharing): Promise<boolean> {
     }
     if (sharing.foods) {
       // Alleen eigen invoer en recepten; BLS en Open Food Facts heeft iedereen al.
-      const own = (await db.products.toArray()).filter((p) => p.source === 'own')
+      const photos = await listPhotos()
+      const own = (await db.products.toArray()).filter((p) => p.source === 'own').map((p) => withPhoto(p, photos.get(p.id)))
       await upload('foods', userId, own, (p) => ({ owner: userId, id: p.id, data: p }))
     }
     return download()
@@ -78,7 +80,10 @@ async function download(): Promise<boolean> {
   const list = ((data ?? []) as { username: string; data: unknown }[])
     // Gegevens van een ander: alleen overnemen wat de juiste vorm heeft.
     .filter((row) => isProduct(row.data))
-    .map((row) => ({ ...(row.data as Product), sharedBy: row.username }))
+    .map((row) => {
+      const { photo, ...product } = row.data as Product
+      return { ...product, ...(isPhoto(photo) && { photo }), sharedBy: row.username }
+    })
   const next = [...new Map(list.map((p) => [p.id, p])).values()].sort((a, b) => a.id.localeCompare(b.id))
   const before = await db.shared.orderBy('id').toArray()
   if (JSON.stringify(before) === JSON.stringify(next)) return false

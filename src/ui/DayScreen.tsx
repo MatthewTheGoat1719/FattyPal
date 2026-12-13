@@ -11,6 +11,7 @@ import { Icon } from './Icons'
 import { Logo } from './Logo'
 import { totalText } from './NutrientRow'
 import { Overview } from './Overview'
+import { Thumb } from './photos'
 
 /** Draait de app vanaf het beginscherm? */
 const installed = () =>
@@ -124,6 +125,7 @@ export function DayScreen(props: Props) {
                       return (
                         <li key={entry.id}>
                           <button onClick={() => props.onOpen(entry)}>
+                            <Thumb id={entry.productId} />
                             <span>
                               {entry.name}
                               <small>{quantityText(entry)}</small>

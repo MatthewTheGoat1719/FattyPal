@@ -68,6 +68,10 @@ Gratis: geen betaalde diensten, geen Mac.
   dagscherm. Vandaag in de navigatie: vanuit het dagboek naar vandaag, vanuit een
   ander scherm naar de laatst geopende dag.
 
+- Versie 2.3: foto's bijsnijden (profiel en product). Eigen foto per product in de
+  tabel photos (ook BLS en Open Food Facts), in de back-up; bij gedeelde eigen
+  producten en recepten gaat de foto mee in foods.data.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

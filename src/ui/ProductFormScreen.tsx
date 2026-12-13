@@ -3,17 +3,22 @@ import { MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nu
 import { SOURCE_LABELS, STATE_LABELS, type PrepState, type Product } from '../domain/product'
 import { emptyForm, formFromProduct, productFromForm, type ProductForm } from '../domain/productForm'
 
+import { PhotoField, usePhotos } from './photos'
+
 interface Props {
   product?: Product
   /** Vooraf ingevuld na een scan zonder resultaat. */
   barcode?: string
-  onSave: (product: Product) => void
+  /** De foto komt apart mee, niet in het product. */
+  onSave: (product: Product, photo: string | undefined) => void
   onDelete: (id: string) => void
   onCancel: () => void
 }
 
 export function ProductFormScreen({ product, barcode, onSave, onDelete, onCancel }: Props) {
   const [form, setForm] = useState<ProductForm>(() => (product ? formFromProduct(product) : { ...emptyForm(), barcode: barcode ?? '' }))
+  const photos = usePhotos()
+  const [photo, setPhoto] = useState(() => product && (photos.get(product.id) ?? product.photo))
   const [errors, setErrors] = useState<string[]>([])
   const [warned, setWarned] = useState<string[]>([])
   // BLS en Open Food Facts komen hier alleen als nieuwe, eigen kopie.
@@ -39,7 +44,7 @@ export function ProductFormScreen({ product, barcode, onSave, onDelete, onCancel
       setWarned(result.warnings)
       return
     }
-    onSave(result.product)
+    onSave(result.product, photo)
   }
 
   const nutrientField = (key: NutrientKey) => (
@@ -91,6 +96,8 @@ export function ProductFormScreen({ product, barcode, onSave, onDelete, onCancel
           <p>Controleer het etiket. Klopt het toch, tik dan nog eens op Bewaar.</p>
         </div>
       )}
+
+      <PhotoField photo={photo} onChange={setPhoto} />
 
       <div className="card">
         <label>

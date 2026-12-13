@@ -1,4 +1,5 @@
-import { db, type DayNote } from './db'
+import { db, type DayNote, type Photo } from './db'
+import { isPhoto } from './cloud/cards'
 import { isHeightValue, isWeightValue, type Body, type Weight } from './domain/body'
 import { GOAL_KINDS, type Goal } from './domain/goals'
 import { MEALS, type LogEntry } from './domain/log'
@@ -20,6 +21,8 @@ export interface Backup {
   /** Ontbreken in back-ups van vóór versie 1.6. */
   weights?: Weight[]
   body?: (Body & { key: string })[]
+  /** Ontbreekt in back-ups van vóór versie 2.3. */
+  photos?: Photo[]
 }
 
 export async function createBackup(now = new Date()): Promise<Backup> {
@@ -34,6 +37,7 @@ export async function createBackup(now = new Date()): Promise<Backup> {
     notes: await db.notes.toArray(),
     weights: await db.weights.toArray(),
     body: await db.body.toArray(),
+    photos: await db.photos.toArray(),
   }))
 }
 
@@ -110,6 +114,9 @@ export function parseBackup(text: string): Backup {
   ) {
     throw new Error('Dit back-upbestand is beschadigd. Er is niets veranderd.')
   }
+  if (data.photos !== undefined && !valid(data.photos, { id: isText, data: isPhoto })) {
+    throw new Error('Dit back-upbestand is beschadigd. Er is niets veranderd.')
+  }
   return data as unknown as Backup
 }
 
@@ -124,6 +131,7 @@ export async function restoreBackup(backup: Backup): Promise<void> {
     await db.notes.bulkAdd(backup.notes ?? [])
     await db.weights.bulkAdd(backup.weights ?? [])
     await db.body.bulkAdd(backup.body ?? [])
+    await db.photos.bulkAdd(backup.photos ?? [])
   })
 }
 

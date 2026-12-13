@@ -12,6 +12,16 @@ export function fingerprint(text: string): string {
  * Alleen wat nieuw of veranderd is gaat omhoog, en alleen wat dit toestel zelf
  * had geplaatst kan het weer weghalen: een tweede, leeg toestel wist dus niets.
  */
+/**
+ * Een gedeeld product met zijn foto. De database weigert rijen boven 30 kB; past
+ * de foto er niet bij (groot recept), dan gaat het product zonder foto.
+ */
+export function withPhoto<T extends { photo?: string }>(product: T, photo: string | undefined): T {
+  const next = { ...product, photo: photo ?? product.photo }
+  if (!next.photo || JSON.stringify(next).length > 27_000) delete next.photo
+  return next
+}
+
 export function planSync<T extends { id: string }>(entries: T[], uploaded: Uploaded) {
   const next: Uploaded = {}
   const upsert = entries.filter((entry) => {

@@ -136,6 +136,7 @@ export function FriendDay({ id, username, shared, onProduct, onBack }: Props) {
             {theirs.map((p) => (
               <li key={p.id}>
                 <button onClick={() => onProduct(p)}>
+                  {p.photo && <img className="thumb" src={p.photo} alt="" />}
                   <span>
                     {p.name}
                     <small>{p.recipe ? 'Recept' : p.brand || 'Product'}</small>

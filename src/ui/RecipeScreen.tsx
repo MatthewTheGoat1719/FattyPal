@@ -8,6 +8,7 @@ import { valueText } from '../lib/amount'
 import { formatNumber, parseNumber } from '../lib/number'
 import { ProductFormScreen } from './ProductFormScreen'
 import { ProductList } from './ProductList'
+import { PhotoField, usePhotos } from './photos'
 
 const ScanScreen = lazy(() => import('./ScanScreen'))
 
@@ -18,8 +19,8 @@ interface Props {
   bls: Product[] | undefined
   used: ReadonlySet<string>
   /** Een nieuw ingrediënt (gescand of ingevoerd) ook als product bewaren. */
-  onSaveProduct: (product: Product) => Promise<void>
-  onSave: (product: Product) => void
+  onSaveProduct: (product: Product, photo?: string) => Promise<void>
+  onSave: (product: Product, photo: string | undefined) => void
   onDelete: (id: string) => void
   onBack: () => void
 }
@@ -39,6 +40,8 @@ export function RecipeScreen({ used, product, products, bls, onSaveProduct, onSa
   const [ingredients, setIngredients] = useState<Ingredient[]>(product?.recipe?.ingredients ?? [])
   const [weight, setWeight] = useState(toInput(product?.recipe?.finalWeight))
   const [servings, setServings] = useState(toInput(product?.recipe?.servings ?? 1))
+  const photos = usePhotos()
+  const [photo, setPhoto] = useState(() => product && (photos.get(product.id) ?? product.photo))
   const [changed, setChanged] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
 
@@ -47,8 +50,8 @@ export function RecipeScreen({ used, product, products, bls, onSaveProduct, onSa
     window.scrollTo(0, 0)
   }
 
-  async function keep(food: Product) {
-    await onSaveProduct(food)
+  async function keep(food: Product, picture?: string) {
+    await onSaveProduct(food, picture)
     go({ name: 'amount', food })
   }
 
@@ -83,7 +86,7 @@ export function RecipeScreen({ used, product, products, bls, onSaveProduct, onSa
       <ProductFormScreen
         barcode={step.barcode}
         onCancel={() => go({ name: 'pick' })}
-        onSave={(food) => void keep(food)}
+        onSave={(food, picture) => void keep(food, picture)}
         onDelete={() => go({ name: 'pick' })}
       />
     )
@@ -119,7 +122,7 @@ export function RecipeScreen({ used, product, products, bls, onSaveProduct, onSa
     ].filter((w): w is string => Boolean(w))
     setErrors(wrong)
     if (wrong.length > 0 || !recipe) return
-    onSave(recipeToProduct(product?.id ?? crypto.randomUUID(), name.trim(), recipe, new Date().toISOString()))
+    onSave(recipeToProduct(product?.id ?? crypto.randomUUID(), name.trim(), recipe, new Date().toISOString()), photo)
   }
 
   const row = (key: NutrientKey) => (
@@ -170,6 +173,14 @@ export function RecipeScreen({ used, product, products, bls, onSaveProduct, onSa
           ))}
         </ul>
       )}
+
+      <PhotoField
+        photo={photo}
+        onChange={(next) => {
+          setPhoto(next)
+          setChanged(true)
+        }}
+      />
 
       <div className="card">
         <label>

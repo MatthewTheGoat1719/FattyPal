@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LogEntry } from '../domain/log'
-import { planSync } from './plan'
+import { planSync, withPhoto } from './plan'
 
 const entry = (id: string, amount: number) => ({ id, amount }) as LogEntry
 
@@ -21,5 +21,19 @@ describe('planSync', () => {
 
   it('wist niets vanaf een toestel dat niets heeft geplaatst', () => {
     expect(planSync([], {}).remove).toEqual([])
+  })
+})
+
+describe('withPhoto', () => {
+  const photo = 'data:image/jpeg;base64,AAAA'
+
+  it('voegt de foto toe en verandert niets zonder foto', () => {
+    expect(withPhoto({ id: 'a' } as { id: string; photo?: string }, photo)).toEqual({ id: 'a', photo })
+    expect(JSON.stringify(withPhoto({ id: 'a' } as { id: string; photo?: string }, undefined))).toBe('{"id":"a"}')
+  })
+
+  it('laat de foto weg als de rij te groot zou worden', () => {
+    const big = { id: 'a', note: 'x'.repeat(20_000) } as { id: string; note: string; photo?: string }
+    expect(withPhoto(big, 'y'.repeat(10_000))).not.toHaveProperty('photo')
   })
 })

@@ -10,6 +10,12 @@ export interface DayNote {
   text: string
 }
 
+/** Je eigen foto bij een product (ook bij BLS en Open Food Facts). */
+export interface Photo {
+  id: string
+  data: string
+}
+
 export class FattyPalDb extends Dexie {
   products!: Table<Product, string>
   /** Kopie van de producten van anderen; komt van de server. */
@@ -20,6 +26,7 @@ export class FattyPalDb extends Dexie {
   notes!: Table<DayNote, string>
   weights!: Table<Weight, string>
   body!: Table<Body & { key: string }, string>
+  photos!: Table<Photo, string>
 
   constructor() {
     super('fattypal')
@@ -30,6 +37,7 @@ export class FattyPalDb extends Dexie {
     this.version(4).stores({ notes: 'date' })
     this.version(5).stores({ weights: 'id, at', body: 'key' })
     this.version(6).stores({ shared: 'id' })
+    this.version(7).stores({ photos: 'id' })
   }
 }
 
@@ -70,6 +78,13 @@ export async function listFavorites(): Promise<string[]> {
 export async function loggedDates(from: string, to: string): Promise<string[]> {
   return (await db.entries.where('date').between(from, to, true, true).uniqueKeys()) as string[]
 }
+
+export async function listPhotos(): Promise<Map<string, string>> {
+  return new Map((await db.photos.toArray()).map((p) => [p.id, p.data]))
+}
+
+export const savePhoto = (id: string, data: string | undefined) =>
+  data ? db.photos.put({ id, data }) : db.photos.delete(id)
 
 export const listWeights = () => db.weights.orderBy('at').toArray()
 
