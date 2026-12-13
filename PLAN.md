@@ -1,6 +1,6 @@
 # FattyPal: plan
 
-Status: akkoord op 2026-12-13. Fase 0-6 klaar, fase 7 (snel herhalen) gebouwd (wacht op controle).
+Status: versie 1.0 gebouwd (fase 0-8). Open: hoe om te gaan met "<0,5 g" op etiketten.
 
 ## Techniek
 | Onderdeel | Keuze |

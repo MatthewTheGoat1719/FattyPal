@@ -18,7 +18,8 @@ Gratis: geen betaalde diensten, geen Mac.
 - Toon alle voedingsstoffen die de bron levert; voor elk kan een doel worden
   ingesteld.
 - Stijl: simpel, modern, overzichtelijk.
-- Git, met een repository op GitHub.
+- Git, met een openbare repository op GitHub (keuze van de gebruiker, ook met
+  de NEVO-gegevens). Online via Cloudflare Workers; een push zet de app live.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.

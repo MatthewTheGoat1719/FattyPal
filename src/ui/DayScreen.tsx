@@ -7,6 +7,11 @@ import { valueText } from '../lib/amount'
 import { formatNumber } from '../lib/number'
 import { NutrientSummary, totalText } from './NutrientSummary'
 
+/** Draait de app vanaf het beginscherm? */
+const installed = () =>
+  window.matchMedia('(display-mode: standalone)').matches ||
+  (navigator as Navigator & { standalone?: boolean }).standalone === true
+
 interface Props {
   date: string
   entries: LogEntry[] | undefined
@@ -15,12 +20,15 @@ interface Props {
   onAdd: (meal: Meal) => void
   onOpen: (entry: LogEntry) => void
   onDetails: () => void
+  backupDue: boolean
+  onSettings: () => void
+  onGoals: () => void
   /** Regels van de dag ervoor, om een maaltijd te kopiëren. */
   previousDay: LogEntry[]
   onCopy: (items: LogEntry[], meal: Meal) => void
 }
 
-export function DayScreen({ date, entries, goals, onDate, onAdd, onOpen, onDetails, previousDay, onCopy }: Props) {
+export function DayScreen({ date, entries, goals, onDate, onAdd, onOpen, onDetails, previousDay, onCopy, backupDue, onSettings, onGoals }: Props) {
   const totals = entries && dayTotals(entries)
 
   return (
@@ -35,8 +43,28 @@ export function DayScreen({ date, entries, goals, onDate, onAdd, onOpen, onDetai
         </button>
       </header>
 
+      {!installed() && (
+        <div className="warnings">
+          <p>
+            <strong>Zet FattyPal eerst op je beginscherm.</strong> Tik in Safari op de deelknop (soms achter •••) en kies
+            "Zet op beginscherm". Wat je hier in de browser invoert, staat niet in de app.
+          </p>
+        </div>
+      )}
+      {backupDue && (
+        <div className="warnings">
+          <p>Het is tijd voor een back-up van je dagboek.</p>
+          <button onClick={onSettings}>Naar back-up</button>
+        </div>
+      )}
+
       {totals && (
         <div className="card">
+          {goals.length === 0 && (
+            <button className="link" onClick={onGoals}>
+              Stel je dagdoelen in
+            </button>
+          )}
           {MAIN_KEYS.map((key) => (
             <NutrientSummary key={key} nutrient={key} total={totals[key]} goal={goals.find((g) => g.key === key)} />
           ))}

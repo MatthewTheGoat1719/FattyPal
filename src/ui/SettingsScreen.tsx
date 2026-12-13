@@ -3,8 +3,7 @@ import { createBackup, describeBackup, parseBackup, restoreBackup, type Backup }
 import { toDateString, today } from '../domain/dates'
 import { NEVO_REFERENCE } from '../domain/nevo'
 import { OFF_REFERENCE } from '../domain/off'
-
-const LAST_KEY = 'fattypal-laatste-backup'
+import { LAST_BACKUP_KEY } from '../domain/reminder'
 
 interface Props {
   onRestored: () => void
@@ -13,7 +12,7 @@ interface Props {
 export function SettingsScreen({ onRestored }: Props) {
   // Vooraf klaarzetten: iOS staat delen alleen direct na een tik toe.
   const [prepared, setPrepared] = useState<{ file: File; backup: Backup }>()
-  const [last, setLast] = useState(() => localStorage.getItem(LAST_KEY))
+  const [last, setLast] = useState(() => localStorage.getItem(LAST_BACKUP_KEY))
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [round, setRound] = useState(0)
@@ -52,7 +51,7 @@ export function SettingsScreen({ onRestored }: Props) {
       if ((problem as Error).name !== 'AbortError') setError('De back-up kon niet worden opgeslagen.')
       return
     }
-    localStorage.setItem(LAST_KEY, today())
+    localStorage.setItem(LAST_BACKUP_KEY, today())
     setLast(today())
   }
 
@@ -73,6 +72,21 @@ export function SettingsScreen({ onRestored }: Props) {
       onRestored()
     } catch (problem) {
       setError((problem as Error).message || 'Terugzetten is niet gelukt. Er is niets veranderd.')
+    }
+  }
+
+  async function shareApp() {
+    setError('')
+    setMessage('')
+    const url = window.location.origin
+    try {
+      if (navigator.share) await navigator.share({ title: 'FattyPal', url })
+      else {
+        await navigator.clipboard.writeText(url)
+        setMessage('De link is gekopieerd.')
+      }
+    } catch (problem) {
+      if ((problem as Error).name !== 'AbortError') setError(`Delen is niet gelukt. Het adres is ${url}`)
     }
   }
 
@@ -112,6 +126,26 @@ export function SettingsScreen({ onRestored }: Props) {
             />
           </label>
         </div>
+      </div>
+
+      <h3>Delen</h3>
+      <div className="card">
+        <p>
+          Stuur de link naar iemand in je kring. Die opent hem in Safari en zet de app op het beginscherm. Iedereen
+          heeft een eigen dagboek; jouw gegevens gaan niet mee.
+        </p>
+        <button onClick={() => void shareApp()}>Deel FattyPal</button>
+      </div>
+
+      <h3>Goed om te weten</h3>
+      <div className="card">
+        <p>
+          <strong>Onbekend</strong> is iets anders dan 0. Staat er "minstens", dan ontbreekt de waarde bij een deel van
+          wat je at.
+        </p>
+        <p>
+          <strong>Rauw of bereid:</strong> kies het product zoals je het woog.
+        </p>
       </div>
 
       <h3>Bronnen</h3>

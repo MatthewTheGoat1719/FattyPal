@@ -5,6 +5,7 @@ import { nevoToProduct, type NevoFood } from './domain/nevo'
 import type { Goal } from './domain/goals'
 import type { LogEntry, Meal } from './domain/log'
 import type { Product } from './domain/product'
+import { backupDue, LAST_BACKUP_KEY } from './domain/reminder'
 import { recentEntries, relog } from './domain/repeat'
 import { AmountScreen } from './ui/AmountScreen'
 import { DayScreen } from './ui/DayScreen'
@@ -164,6 +165,13 @@ export function App() {
             onDetails={() => go({ name: 'details' })}
             previousDay={day?.date === date ? day.before : []}
             onCopy={copyMeal}
+            backupDue={backupDue(
+              localStorage.getItem(LAST_BACKUP_KEY),
+              history.map((e) => e.date).sort()[0],
+              now,
+            )}
+            onSettings={() => go({ name: 'settings' })}
+            onGoals={() => go({ name: 'goals' })}
           />
         )
       case 'details':
