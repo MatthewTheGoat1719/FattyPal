@@ -1,5 +1,11 @@
 import { useEffect, useRef } from 'react'
 
+function slideAway(box: HTMLElement, then: () => void) {
+  box.style.transition = 'transform 0.25s var(--ease)'
+  box.style.transform = 'translateY(100%)'
+  setTimeout(then, 220)
+}
+
 /**
  * Venster met de vinger naar beneden slepen om het te sluiten. Met handleOnly
  * alleen aan het streepje, zodat een half ingevuld formulier niet verdwijnt.
@@ -52,8 +58,7 @@ export function useSwipeDown(onClose: () => void, handleOnly = false) {
       start = undefined
       box.style.transition = 'transform 0.25s var(--ease)'
       if (e.type === 'touchend' && (distance > 120 || fast)) {
-        box.style.transform = 'translateY(100%)'
-        setTimeout(() => latest.current.onClose(), 220)
+        slideAway(box, latest.current.onClose)
       } else {
         box.style.transform = ''
       }
@@ -71,5 +76,5 @@ export function useSwipeDown(onClose: () => void, handleOnly = false) {
     }
   }, [])
 
-  return ref
+  return { ref, dismiss: () => slideAway(ref.current!, latest.current.onClose) }
 }

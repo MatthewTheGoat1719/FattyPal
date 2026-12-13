@@ -11,11 +11,11 @@ interface Props {
 
 /** Venster dat van onderen over het dagscherm schuift. */
 export function Popup({ onClose, step, handleOnly, children }: Props) {
-  const box = useSwipeDown(onClose, handleOnly)
+  const { ref, dismiss } = useSwipeDown(onClose, handleOnly)
   return (
-    <div className="backdrop" onClick={onClose}>
-      <div ref={box} className="popup" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-        <button className="popup-bar" aria-label="Sluiten" onClick={onClose} />
+    <div className="backdrop" onClick={dismiss}>
+      <div ref={ref} className="popup" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <button className="popup-bar" aria-label="Sluiten" onClick={dismiss} />
         {/* De sleutel zet een nieuwe stap weer bovenaan. */}
         <div key={step} className="popup-body">
           {children}

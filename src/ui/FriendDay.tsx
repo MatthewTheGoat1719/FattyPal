@@ -29,16 +29,16 @@ export function FriendDay({ id, username, onBack }: { id: string; username: stri
     let current = true
     setError('')
     void Promise.all([
-      supabase().from('profiles').select('share_diary').eq('id', id).maybeSingle(),
+      supabase().rpc('can_view', { owner: id }),
       supabase().from('entries').select('data').eq('user_id', id).eq('date', date),
       supabase().from('shared_goals').select('data').eq('user_id', id).maybeSingle(),
-    ]).then(([profile, entries, goals]) => {
+    ]).then(([access, entries, goals]) => {
       if (!current) return
-      const failed = profile.error ?? entries.error ?? goals.error
+      const failed = access.error ?? entries.error ?? goals.error
       if (failed) return setError(authMessage(failed.message))
       setData({
         date,
-        shares: profile.data?.share_diary === true,
+        shares: access.data === true,
         // Gegevens van een ander: alleen overnemen wat de juiste vorm heeft.
         entries: (entries.data ?? [])
           .map((row) => row.data as LogEntry)
@@ -77,7 +77,7 @@ export function FriendDay({ id, username, onBack }: { id: string; username: stri
         </p>
       )}
       {!error && !day && <p className="muted">Laden…</p>}
-      {day && !day.shares && <p className="card">{username} deelt het dagboek niet.</p>}
+      {day && !day.shares && <p className="card">{username} deelt het dagboek niet met jou.</p>}
       {day?.shares && (
         <div key={date} className="slide">
           <Overview entries={day.entries} totals={dayTotals(day.entries)} goals={day.goals} />

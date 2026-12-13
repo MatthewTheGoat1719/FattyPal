@@ -37,6 +37,11 @@ Gratis: geen betaalde diensten, geen Mac.
   toestel wist online alleen wat het zelf plaatste. Terughalen op een nieuw
   toestel gaat via de back-up, niet via de server.
 
+- Versie 1.6: navigatie heeft Account (in plaats van Meer): doelen bovenaan, dan
+  gewicht (met grafiek), basisgegevens, inloggen (naam en wachtwoord wijzigen),
+  wie het dagboek ziet (alle vrienden of gekozen personen), back-up. Gewicht en
+  basisgegevens blijven op het toestel en worden niet gedeeld.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).
@@ -70,7 +75,7 @@ Gratis: geen betaalde diensten, geen Mac.
 - Bron: https://www.rivm.nl/sites/default/files/2025-11/Conditions-of-use-NEVO-online-2025-dataset.pdf
 
 ## Later (niet bouwen, wel rekening mee houden)
-Week- en maandgrafieken, gewicht bijhouden, export naar CSV. Back-up: zie PLAN.md.
+Week- en maandgrafieken van voeding, export naar CSV. Back-up: zie PLAN.md.
 
 ## Werkwijze
 - Bij onduidelijkheid eerst vragen.

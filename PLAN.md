@@ -128,3 +128,8 @@ Een gratis Supabase-account maken en een project aanmaken (ik geef de stappen).
    aanzet.
 2. De dagtekst is van jezelf; vrienden zien hem op jouw dag.
 3. Alleen met uitnodigingscode registreren.
+
+## Versie 1.6 (gebouwd)
+Account-scherm, gewicht met grafiek, basisgegevens, naam en wachtwoord wijzigen,
+kiezen wie het dagboek ziet, nieuw invulscherm voor hoeveelheden, niet inzoomen
+in de geïnstalleerde app. Vereist opnieuw uitvoeren van supabase/schema.sql.

@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react'
-import { CLOUD } from '../cloud/config'
-import Account from './Account'
 import { createBackup, describeBackup, parseBackup, restoreBackup, type Backup } from '../backup'
 import { toDateString, today } from '../domain/dates'
 import { NEVO_REFERENCE } from '../domain/nevo'
@@ -9,10 +7,9 @@ import { LAST_BACKUP_KEY } from '../domain/reminder'
 
 interface Props {
   onRestored: () => void
-  onGoals: () => void
 }
 
-export function SettingsScreen({ onRestored, onGoals }: Props) {
+export function SettingsScreen({ onRestored }: Props) {
   // Vooraf klaarzetten: iOS staat delen alleen direct na een tik toe.
   const [prepared, setPrepared] = useState<{ file: File; backup: Backup }>()
   const [last, setLast] = useState(() => localStorage.getItem(LAST_BACKUP_KEY))
@@ -95,26 +92,12 @@ export function SettingsScreen({ onRestored, onGoals }: Props) {
 
   return (
     <>
-      <h1>Instellingen</h1>
       {error && (
         <p className="errors" role="alert">
           {error}
         </p>
       )}
       {message && <p className="card">{message}</p>}
-
-      <div className="card">
-        <button className="primary" onClick={onGoals}>
-          Mijn doelen
-        </button>
-      </div>
-
-      {CLOUD && (
-        <>
-          <h3>Account</h3>
-          <Account />
-        </>
-      )}
 
       <h3>Back-up</h3>
       <div className="card">
@@ -156,8 +139,8 @@ export function SettingsScreen({ onRestored, onGoals }: Props) {
       <h3>Goed om te weten</h3>
       <div className="card">
         <p>
-          <strong>Onbekend</strong> is iets anders dan 0. Staat er "minstens", dan ontbreekt de waarde bij een deel van
-          wat je at.
+          <strong>Onbekend</strong> is iets anders dan 0: bij een product staat dan "onbekend". In het dagtotaal telt zo'n
+          waarde niet mee.
         </p>
         <p>
           <strong>Rauw of bereid:</strong> kies het product zoals je het woog.

@@ -6,7 +6,6 @@ import { isEntry } from '../backup'
 import { today } from '../domain/dates'
 import { dayTotals, type LogEntry } from '../domain/log'
 import { totalText } from './NutrientRow'
-import { Sharing } from './Sharing'
 import type { Session } from '../cloud/useSession'
 import Account from './Account'
 
@@ -28,13 +27,12 @@ const ANSWERS: Record<string, string> = {
 
 interface Props {
   session: Session
-  /** Melding over het uploaden. */
-  status: string
+  onSharing: () => void
   onOpen: (id: string, username: string) => void
 }
 
-export function FriendsScreen({ session, status, onOpen }: Props) {
-  const { userId, outdated } = session
+export function FriendsScreen({ session, onSharing, onOpen }: Props) {
+  const { userId } = session
   /** Wat elke vriend vandaag logde, voor zover die deelt. */
   const [todays, setTodays] = useState<Record<string, LogEntry[]>>({})
   const [rows, setRows] = useState<Friendship[]>()
@@ -113,11 +111,13 @@ export function FriendsScreen({ session, status, onOpen }: Props) {
             </p>
           )}
           {message && <p className="card">{message}</p>}
-          {outdated ? (
-            <p className="warnings">Voer eerst de nieuwste schema.sql uit in Supabase.</p>
-          ) : (
-            <Sharing session={session} status={status} />
-          )}
+          <button className="card linkcard" onClick={onSharing}>
+            <span>
+              <strong>Wie ziet mijn dagboek</strong>
+              <small>{session.profile?.share_diary ? 'Delen staat aan' : 'Delen staat uit'}</small>
+            </span>
+            <span aria-hidden="true">›</span>
+          </button>
           <form className="card" onSubmit={add}>
             <label>
               Vriend toevoegen

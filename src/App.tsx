@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { db, latestEntries, listEntries, listFavorites, listProducts, loggedDates, saveGoals } from './db'
+import { db, latestEntries, listEntries, listFavorites, listProducts, loggedDates, saveGoals, getBody, listWeights, saveBody } from './db'
 import { addDays, today, weekOf } from './domain/dates'
 import { nevoToProduct, type NevoFood } from './domain/nevo'
 import type { Goal } from './domain/goals'
@@ -24,14 +24,16 @@ import { useSession } from './cloud/useSession'
 import { useSync } from './cloud/useSync'
 import { FriendDay } from './ui/FriendDay'
 import { RecipeScreen } from './ui/RecipeScreen'
-import { SettingsScreen } from './ui/SettingsScreen'
+import { AccountScreen } from './ui/AccountScreen'
+import { WeightScreen } from './ui/WeightScreen'
+import type { Body, Weight } from './domain/body'
 
 // Pas laden bij het scannen; de barcodelezer is groot.
 const ScanScreen = lazy(() => import('./ui/ScanScreen'))
 
-const TABS = { day: 'Vandaag', products: 'Producten', friends: 'Vrienden', settings: 'Meer' } as const
+const TABS = { day: 'Vandaag', products: 'Producten', friends: 'Vrienden', account: 'Account' } as const
 type Tab = keyof typeof TABS
-const TAB_ICONS: Record<Tab, IconName> = { day: 'today', products: 'food', friends: 'friends', settings: 'more' }
+const TAB_ICONS: Record<Tab, IconName> = { day: 'today', products: 'food', friends: 'friends', account: 'account' }
 
 interface Target {
   date: string
@@ -41,6 +43,7 @@ interface Target {
 type Screen =
   | { name: Tab }
   | { name: 'goals' }
+  | { name: 'weight' }
   | { name: 'friend'; id: string; username: string }
   | { name: 'details' }
   | { name: 'productForm'; product?: Product; target?: Target; barcode?: string }
@@ -65,6 +68,8 @@ export function App() {
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
   const [logged, setLogged] = useState<string[]>([])
+  const [weights, setWeights] = useState<Weight[]>([])
+  const [body, setBody] = useState<Body>({})
   const reload = useCallback(() => setVersion((v) => v + 1), [])
   const session = useSession()
   // version verandert na elke wijziging in het dagboek.
@@ -80,8 +85,10 @@ export function App() {
       latestEntries(),
       listFavorites(),
       loggedDates(weekOf(date)[0], weekOf(date)[6]),
+      listWeights(),
+      getBody(),
     ])
-      .then(([p, entries, before, g, latest, f, days]) => {
+      .then(([p, entries, before, g, latest, f, days, w, b]) => {
         if (!current) return
         setProducts(p)
         setDay({ date, entries, before })
@@ -89,6 +96,8 @@ export function App() {
         setHistory(latest)
         setFavorites(f)
         setLogged(days)
+        setWeights(w)
+        setBody(b)
       })
       .catch(() => setError('De opslag op dit toestel kan niet worden gelezen.'))
     return () => {
@@ -97,6 +106,8 @@ export function App() {
   }, [date, version])
 
   useEffect(() => {
+    // De scanner alvast ophalen, dan opent hij straks zonder wachten.
+    setTimeout(() => void import('./ui/ScanScreen'), 2000)
     // Vraag iOS om de opgeslagen gegevens niet zomaar op te ruimen.
     void navigator.storage?.persist?.()
     const wake = () => setNow(today())
@@ -125,8 +136,9 @@ export function App() {
 
   const go = (next: Screen) => {
     setError('')
-    // Vloeiende overgang waar de telefoon dat kan.
-    if (document.startViewTransition) document.startViewTransition(() => flushSync(() => setScreen(next)))
+    // Vloeiende overgang waar de telefoon dat kan. Niet bij het openen van een
+    // venster: samen met het omhoogschuiven hapert dat.
+    if (document.startViewTransition && !isPopup(next)) document.startViewTransition(() => flushSync(() => setScreen(next)))
     else setScreen(next)
   }
 
@@ -196,7 +208,7 @@ export function App() {
               history.map((e) => e.date).sort()[0],
               now,
             )}
-            onSettings={() => go({ name: 'settings' })}
+            onSettings={() => go({ name: 'account' })}
             onGoals={() => go({ name: 'goals' })}
           />
     )
@@ -210,7 +222,7 @@ export function App() {
         return (
           <FriendsScreen
             session={session}
-            status={syncStatus}
+            onSharing={() => go({ name: 'account' })}
             onOpen={(id, username) => go({ name: 'friend', id, username })}
           />
         )
@@ -232,9 +244,32 @@ export function App() {
           />
         )
       case 'goals':
-        return goals ? <GoalsScreen goals={goals} onSave={(next) => store(() => saveGoals(next), { name: 'day' })} /> : null
-      case 'settings':
-        return <SettingsScreen onRestored={reload} onGoals={() => go({ name: 'goals' })} />
+        return goals ? (
+          <GoalsScreen goals={goals} onSave={(next) => store(() => saveGoals(next), { name: 'account' })} />
+        ) : null
+      case 'weight':
+        return (
+          <WeightScreen
+            weights={weights}
+            onSave={(weight) => void store(() => db.weights.put(weight), { name: 'weight' })}
+            onDelete={(id) => void store(() => db.weights.delete(id), { name: 'weight' })}
+            onBack={() => go({ name: 'account' })}
+          />
+        )
+      case 'account':
+        return (
+          <AccountScreen
+            session={session}
+            syncStatus={syncStatus}
+            goals={goals ?? []}
+            weights={weights}
+            body={body}
+            onBody={(next) => void store(() => saveBody(next), { name: 'account' })}
+            onGoals={() => go({ name: 'goals' })}
+            onWeight={() => go({ name: 'weight' })}
+            onRestored={reload}
+          />
+        )
       case 'pick': {
         const { target } = screen
         const known = (ids: string[]) => ids.map(findProduct).filter((p): p is Product => Boolean(p))
@@ -347,8 +382,8 @@ export function App() {
     }
   }
 
-  const tabs = popup || screen.name in TABS || screen.name === 'goals' || screen.name === 'friend'
-  const current = popup ? 'day' : screen.name === 'goals' ? 'settings' : screen.name === 'friend' ? 'friends' : screen.name
+  const tabs = popup || screen.name in TABS || screen.name === 'goals' || screen.name === 'weight' || screen.name === 'friend'
+  const current = popup ? 'day' : screen.name === 'goals' || screen.name === 'weight' ? 'account' : screen.name === 'friend' ? 'friends' : screen.name
 
   return (
     <main className={tabs ? 'with-tabs' : undefined}>

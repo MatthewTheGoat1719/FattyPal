@@ -22,6 +22,7 @@ export function authMessage(message: string): string {
   if (/invalid login credentials/i.test(message)) return 'Gebruikersnaam of wachtwoord klopt niet.'
   if (/already registered/i.test(message)) return 'Deze gebruikersnaam is al bezet.'
   if (/email not confirmed/i.test(message)) return 'Zet in Supabase "Confirm email" uit en maak het account opnieuw.'
+  if (/should be different/i.test(message)) return 'Kies een ander wachtwoord dan je huidige.'
   if (/password/i.test(message)) return 'Dit wachtwoord is te zwak. Kies een langer of minder gewoon wachtwoord.'
   if (/rate limit|too many/i.test(message)) return 'Te veel pogingen. Wacht even en probeer het opnieuw.'
   if (/fetch|network/i.test(message)) return 'Geen verbinding. Controleer je internet.'

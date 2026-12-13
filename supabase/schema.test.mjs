@@ -7,6 +7,7 @@ const SUPABASE = `
   create role anon; create role authenticated;
   create schema auth;
   create table auth.users (id uuid primary key, email text unique, raw_user_meta_data jsonb);
+  create table auth.identities (user_id uuid, provider text, identity_data jsonb);
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('app.uid', true), '')::uuid $$;
   grant usage on schema public, auth to anon, authenticated;
@@ -196,5 +197,49 @@ describe('gedeeld dagboek', () => {
     await share(EVA, 'share_diary', false)
     expect(await seen(FEM, EVA)).toEqual([])
     expect(await goalsSeen(FEM, EVA)).toBe(0)
+  })
+})
+
+describe('kiezen wie kijkt, en naam wijzigen', () => {
+  const [HUB, IDA, JAN] = [id('2'), id('3'), id('4')]
+  const seen = async (uid) => (await user(uid, `select id from public.entries where user_id = '${HUB}'`)).length
+
+  beforeAll(async () => {
+    await db.exec('update public.invites set uses_left = 3')
+    await register(HUB, 'hub', 'testcode-123456')
+    await register(IDA, 'ida', 'testcode-123456')
+    await register(JAN, 'jan', 'testcode-123456')
+    for (const [friend, name] of [[IDA, 'ida'], [JAN, 'jan']]) {
+      await user(HUB, `select public.request_friend('${name}')`)
+      await user(friend, "select public.request_friend('hub')")
+    }
+    await user(HUB, `update public.profiles set share_diary = true where id = '${HUB}'`)
+    await user(HUB, "insert into public.entries (id, date, data) values ('x', '2026-12-13', '{}')")
+    await db.query('insert into auth.identities values ($1, $2, $3)', [HUB, 'email', { email: 'hub@oud' }])
+  })
+
+  it('toont bij "alleen deze vrienden" niets aan de anderen', async () => {
+    await user(HUB, `update public.profiles set share_all = false where id = '${HUB}'`)
+    expect([await seen(IDA), await seen(JAN)]).toEqual([0, 0])
+    await user(HUB, `insert into public.diary_viewers (viewer) values ('${IDA}')`)
+    expect([await seen(IDA), await seen(JAN)]).toEqual([1, 0])
+  })
+
+  it('laat niemand zichzelf als kijker toevoegen', async () => {
+    await expect(
+      user(JAN, `insert into public.diary_viewers (owner, viewer) values ('${HUB}', '${JAN}')`),
+    ).rejects.toThrow(/row-level security/)
+    expect(await user(JAN, 'select * from public.diary_viewers')).toEqual([])
+  })
+
+  it('wijzigt naam en inlognaam samen, zonder een bezette naam te nemen', async () => {
+    const rename = async (uid, name) => (await user(uid, `select public.rename_account('${name}') as r`))[0].r
+    expect(await rename(HUB, 'IDA')).toBe('username_taken')
+    expect(await rename(HUB, 'a b')).toBe('invalid')
+    expect(await rename(HUB, 'Hubert')).toBe('ok')
+    const row = (await db.query(`select email from auth.users where id = '${HUB}'`)).rows[0]
+    expect(row.email).toBe('hubert@fattypal.mwpporkoros.workers.dev')
+    expect((await db.query('select identity_data from auth.identities')).rows[0].identity_data.email).toBe(row.email)
+    expect((await db.query(`select username from public.profiles where id = '${HUB}'`)).rows[0].username).toBe('Hubert')
   })
 })

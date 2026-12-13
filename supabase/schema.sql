@@ -270,3 +270,65 @@ create policy "doelen wissen" on public.shared_goals for delete to authenticated
 
 revoke execute on function public.can_view(uuid) from public, anon, authenticated;
 grant execute on function public.can_view(uuid) to authenticated;
+
+-- ---------- Kiezen wie kijkt, en naam wijzigen (versie 1.6) ----------
+
+-- true = alle vrienden, false = alleen wie in diary_viewers staat.
+alter table public.profiles add column if not exists share_all boolean not null default true;
+grant update (share_all) on public.profiles to authenticated;
+
+create table if not exists public.diary_viewers (
+  owner uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  viewer uuid not null references public.profiles (id) on delete cascade,
+  primary key (owner, viewer)
+);
+alter table public.diary_viewers enable row level security;
+revoke all on public.diary_viewers from anon, authenticated;
+grant select, insert, delete on public.diary_viewers to authenticated;
+drop policy if exists "eigen kijkers" on public.diary_viewers;
+create policy "eigen kijkers" on public.diary_viewers for all to authenticated
+  using (owner = (select auth.uid())) with check (owner = (select auth.uid()));
+
+create or replace function public.can_view(owner uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.friendships f
+    join public.profiles p on p.id = can_view.owner
+    where p.share_diary and f.status = 'accepted'
+      and ((f.requester = can_view.owner and f.addressee = (select auth.uid()))
+        or (f.addressee = can_view.owner and f.requester = (select auth.uid())))
+      and (p.share_all or exists (
+        select 1 from public.diary_viewers v
+        where v.owner = can_view.owner and v.viewer = (select auth.uid())
+      ))
+  );
+$$;
+
+-- De gebruikersnaam is ook de inlognaam, dus beide gaan in één keer mee.
+create or replace function public.rename_account(wanted text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := (select auth.uid());
+  address text := lower(wanted) || '@fattypal.mwpporkoros.workers.dev';
+begin
+  if me is null then
+    raise exception 'niet ingelogd';
+  end if;
+  if wanted !~ '^[A-Za-z0-9_]{3,20}$' then
+    return 'invalid';
+  end if;
+  if exists (select 1 from public.profiles where lower(username) = lower(wanted) and id <> me) then
+    return 'username_taken';
+  end if;
+  update public.profiles set username = wanted where id = me;
+  update auth.users
+    set email = address,
+        raw_user_meta_data = jsonb_set(coalesce(raw_user_meta_data, '{}'), '{username}', to_jsonb(wanted))
+    where id = me;
+  update auth.identities set identity_data = jsonb_set(identity_data, '{email}', to_jsonb(address))
+    where user_id = me and provider = 'email';
+  return 'ok';
+end $$;
+
+revoke execute on function public.rename_account(text) from public, anon, authenticated;
+grant execute on function public.rename_account(text) to authenticated;

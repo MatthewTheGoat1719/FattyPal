@@ -1,51 +1,127 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../cloud/client'
 import { authMessage } from '../cloud/signup'
 import { forgetUploaded, removeOnline } from '../cloud/sync'
 import type { Session } from '../cloud/useSession'
 
-/** Wat mogen vrienden zien? Staat standaard uit. */
+interface Friend {
+  id: string
+  username: string
+}
+
+/** Delen staat standaard uit. Daarna: alle vrienden, of alleen wie je aanvinkt. */
 export function Sharing({ session, status }: { session: Session; status: string }) {
   const { userId, profile, refresh } = session
+  const [friends, setFriends] = useState<Friend[]>([])
+  const [viewers, setViewers] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
+  useEffect(() => {
+    if (!userId) return
+    let current = true
+    void Promise.all([
+      supabase()
+        .from('friendships')
+        .select(
+          'requester, addressee, from:profiles!friendships_requester_fkey(username), to:profiles!friendships_addressee_fkey(username)',
+        )
+        .eq('status', 'accepted'),
+      supabase().from('diary_viewers').select('viewer').eq('owner', userId),
+    ]).then(([rows, chosen]) => {
+      if (!current) return
+      const list = (rows.data ?? []) as unknown as {
+        requester: string
+        addressee: string
+        from: { username: string }
+        to: { username: string }
+      }[]
+      setFriends(
+        list.map((r) =>
+          r.requester === userId
+            ? { id: r.addressee, username: r.to.username }
+            : { id: r.requester, username: r.from.username },
+        ),
+      )
+      setViewers((chosen.data ?? []).map((row) => row.viewer))
+    })
+    return () => {
+      current = false
+    }
+  }, [userId])
+
   if (!userId || !profile) return null
 
-  async function set(column: 'share_diary' | 'share_goals', on: boolean) {
+  async function run(action: () => Promise<void>) {
     setBusy(true)
     setError('')
-    const { error } = await supabase().from('profiles').update({ [column]: on }).eq('id', userId!)
-    if (error) setError(authMessage(error.message))
-    else if (column === 'share_diary') {
-      // Aan: alles opnieuw sturen. Uit: ook echt van de server halen.
-      if (on) forgetUploaded(userId!)
-      else await removeOnline(userId!).catch(() => setError('Verbergen is gelukt, wissen niet. Zet het later nog eens uit.'))
+    try {
+      await action()
+    } catch (problem) {
+      setError(authMessage((problem as Error).message))
     }
     setBusy(false)
     refresh()
   }
 
-  const toggle = (column: 'share_diary' | 'share_goals', label: string) => (
+  const update = async (values: Record<string, boolean>) => {
+    const { error } = await supabase().from('profiles').update(values).eq('id', userId!)
+    if (error) throw error
+  }
+
+  const shareDiary = (on: boolean) =>
+    run(async () => {
+      await update({ share_diary: on })
+      // Aan: alles opnieuw sturen. Uit: ook echt van de server halen.
+      if (on) forgetUploaded(userId!)
+      else await removeOnline(userId!)
+    })
+
+  const choose = (friend: string, on: boolean) =>
+    run(async () => {
+      const table = supabase().from('diary_viewers')
+      const { error } = on
+        ? await table.insert({ owner: userId, viewer: friend })
+        : await table.delete().eq('owner', userId!).eq('viewer', friend)
+      if (error) throw error
+      setViewers((list) => (on ? [...list, friend] : list.filter((id) => id !== friend)))
+    })
+
+  const toggle = (label: string, checked: boolean, onChange: (on: boolean) => void, type = 'checkbox') => (
     <label className="row switch">
       {label}
-      <input
-        type="checkbox"
-        checked={profile[column] === true}
-        disabled={busy}
-        onChange={(e) => void set(column, e.target.checked)}
-      />
+      <input type={type} checked={checked} disabled={busy} onChange={(e) => onChange(e.target.checked)} />
     </label>
   )
 
   return (
     <div className="card">
-      {toggle('share_diary', 'Mijn dagboek delen met vrienden')}
-      {profile.share_diary && toggle('share_goals', 'Ook mijn doelen delen')}
+      {toggle('Mijn dagboek delen', profile.share_diary === true, (on) => void shareDiary(on))}
+
+      {profile.share_diary && profile.share_all !== undefined && (
+        <>
+          {toggle('Met alle vrienden', profile.share_all, () => void run(() => update({ share_all: true })), 'radio')}
+          {toggle('Alleen met wie ik kies', !profile.share_all, () => void run(() => update({ share_all: false })), 'radio')}
+          {!profile.share_all && (
+            <div className="chosen">
+              {friends.length === 0 && <p className="muted">Je hebt nog geen vrienden.</p>}
+              {friends.map((friend) => (
+                <div key={friend.id}>
+                  {toggle(friend.username, viewers.includes(friend.id), (on) => void choose(friend.id, on))}
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+      {profile.share_diary && toggle('Ook mijn doelen', profile.share_goals === true, (on) => void run(() => update({ share_goals: on })))}
+
       <p className="muted">
-        {profile.share_diary
-          ? 'Geaccepteerde vrienden zien per dag wat en hoeveel je at.'
-          : 'Uit: er staat niets van je dagboek online.'}
+        {!profile.share_diary
+          ? 'Uit: er staat niets van je dagboek online.'
+          : profile.share_all === false && viewers.length === 0
+            ? 'Nog niemand gekozen: niemand ziet je dagboek.'
+            : 'Wie mag kijken, ziet per dag wat en hoeveel je at. Je gewicht wordt niet gedeeld.'}
       </p>
       {status && <p className="muted">{status}</p>}
       {error && (

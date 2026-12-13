@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../cloud/client'
 import { authMessage, loginEmail, signupError, type Signup } from '../cloud/signup'
-import { useSession } from '../cloud/useSession'
+import { useSession, type Session } from '../cloud/useSession'
+import { AccountChange } from './AccountChange'
 
 const EMPTY: Signup = { invite: '', username: '', password: '' }
 
 /** Account aanmaken, inloggen, uitloggen en verwijderen. */
-export default function Account() {
-  const { userId, profile } = useSession()
+export default function Account({ session }: { session?: Session }) {
+  const own = useSession()
+  const { userId, profile } = session ?? own
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [form, setForm] = useState(EMPTY)
   const [busy, setBusy] = useState(false)
@@ -101,6 +103,7 @@ export default function Account() {
       {userId && (
         <>
           <p>Ingelogd{profile && ` als ${profile.username}`}.</p>
+          {session && profile && <AccountChange session={session} />}
           <div className="buttons">
             <button disabled={busy} onClick={() => void logOut()}>
               Uitloggen

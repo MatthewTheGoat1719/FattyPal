@@ -1,4 +1,5 @@
 import { Dexie, type Table } from 'dexie'
+import type { Body, Weight } from './domain/body'
 import type { Goal } from './domain/goals'
 import type { LogEntry } from './domain/log'
 import type { Product } from './domain/product'
@@ -15,6 +16,8 @@ export class FattyPalDb extends Dexie {
   goals!: Table<Goal, string>
   favorites!: Table<{ id: string }, string>
   notes!: Table<DayNote, string>
+  weights!: Table<Weight, string>
+  body!: Table<Body & { key: string }, string>
 
   constructor() {
     super('fattypal')
@@ -23,6 +26,7 @@ export class FattyPalDb extends Dexie {
     // Favorieten staan apart, zodat ook NEVO-producten er een kunnen zijn.
     this.version(3).stores({ entries: 'id, date, createdAt', favorites: 'id' })
     this.version(4).stores({ notes: 'date' })
+    this.version(5).stores({ weights: 'id, at', body: 'key' })
   }
 }
 
@@ -56,3 +60,12 @@ export async function listFavorites(): Promise<string[]> {
 export async function loggedDates(from: string, to: string): Promise<string[]> {
   return (await db.entries.where('date').between(from, to, true, true).uniqueKeys()) as string[]
 }
+
+export const listWeights = () => db.weights.orderBy('at').toArray()
+
+export async function getBody(): Promise<Body> {
+  const { key: _, ...body } = (await db.body.get('body')) ?? { key: 'body' }
+  return body
+}
+
+export const saveBody = (body: Body) => db.body.put({ ...body, key: 'body' })

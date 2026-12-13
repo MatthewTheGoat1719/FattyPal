@@ -1121,3 +1121,220 @@ label.row.switch input {
 .people li .friend {
   flex: 1;
 }
+
+/* ---- versie 1.6: account en gewicht ---- */
+.goalchips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+}
+.goalchips:empty {
+  display: none;
+}
+.goalchips div {
+  border-radius: 0.9rem;
+  background: rgb(255 255 255 / 5%);
+  padding: 0.5rem 0.7rem;
+}
+.goalchips dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.goalchips dd {
+  margin: 0;
+  font-weight: 700;
+}
+.goalchips small {
+  font-weight: 400;
+  color: var(--muted);
+}
+button.big {
+  width: 100%;
+}
+.linkcard {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+.linkcard > span:first-child {
+  display: flex;
+  flex-direction: column;
+}
+.linkcard strong {
+  font-size: 1.2rem;
+}
+.linkcard small {
+  color: var(--muted);
+}
+label.row input.moment {
+  width: auto;
+}
+.segments.four {
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--bg);
+}
+.hero-number {
+  display: flex;
+  flex-direction: column;
+  margin: 0.25rem 0;
+}
+.hero-number strong {
+  font-size: 2rem;
+}
+.hero-number small {
+  color: var(--muted);
+}
+.chart {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+.chart text {
+  fill: var(--muted);
+  font-size: 10px;
+}
+.chart .grid {
+  stroke: rgb(255 255 255 / 10%);
+  stroke-width: 1;
+}
+.chart .cross {
+  stroke: rgb(255 255 255 / 25%);
+  stroke-width: 1;
+}
+.chart .line-series {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.chart .dot {
+  fill: var(--accent);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+.chosen {
+  padding-left: 1rem;
+  border-left: 2px solid rgb(255 255 255 / 15%);
+  margin-bottom: 0.5rem;
+}
+
+/* Niet inzoomen in de app op het beginscherm. */
+@media (display-mode: standalone) {
+  html {
+    touch-action: pan-x pan-y;
+  }
+}
+
+/* De foto van de dag blijft klein. */
+.post img {
+  width: auto;
+  max-width: 100%;
+  max-height: 9rem;
+  margin-inline: auto;
+}
+
+/* Vloeiender venster */
+.popup {
+  will-change: transform;
+}
+.popup-body {
+  animation: stepin 0.2s ease;
+}
+@keyframes stepin {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Hoeveelheid invullen */
+.center {
+  text-align: center;
+  margin-top: 0;
+}
+.amount-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.star {
+  border: 0;
+  background: none;
+  font-size: 1.6rem;
+  color: #ffcc00;
+}
+.bignumber {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+.bignumber input {
+  border: 0;
+  background: none;
+  text-align: center;
+  font-size: 3rem;
+  font-weight: 700;
+  padding: 0;
+}
+.bignumber span {
+  font-size: 1.25rem;
+  color: var(--muted);
+}
+.amount {
+  text-align: center;
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0.6rem 0;
+}
+.pills button {
+  border-radius: 2rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+  background: rgb(255 255 255 / 7%);
+  border: 0;
+}
+.pills button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.pills.meals button {
+  flex: 1;
+  padding-inline: 0.25rem;
+  font-size: 0.8rem;
+}
+.energyline {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+/* Bewaar blijft onderin in beeld. */
+.savebar {
+  position: sticky;
+  bottom: -0.25rem;
+  padding: 0.5rem 0;
+  background: linear-gradient(transparent, var(--bg) 35%);
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .popup-body {
+    animation: none;
+  }
+}
+
+.card details + button {
+  margin: 0.75rem 0.5rem 0 0;
+}
+.card details form button {
+  margin-bottom: 0.5rem;
+}

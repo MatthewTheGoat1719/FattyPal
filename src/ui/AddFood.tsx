@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { dateLabel } from '../domain/dates'
 import { MEALS, type Meal } from '../domain/log'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
@@ -30,9 +30,11 @@ const EMPTY = {
 export function AddFood(props: Props) {
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState<keyof typeof TABS>(props.recent.length ? 'recent' : 'own')
-  const searching = query.trim() !== ''
-  const mine = searching && props.products ? searchProducts(props.products, query) : []
-  const nevo = searching && props.nevo ? searchProducts(props.nevo, query) : []
+  // Typen blijft vlot: zoeken mag een tel achterlopen.
+  const wanted = useDeferredValue(query)
+  const searching = wanted.trim() !== ''
+  const mine = searching && props.products ? searchProducts(props.products, wanted) : []
+  const nevo = searching && props.nevo ? searchProducts(props.nevo, wanted) : []
   const lists = { recent: props.recent, favorites: props.favorites, own: props.products ?? [] }
 
   const list = (items: Product[]) => (

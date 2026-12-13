@@ -8,6 +8,7 @@ export interface Profile {
   is_admin: boolean
   share_diary?: boolean
   share_goals?: boolean
+  share_all?: boolean
 }
 
 export interface Session {
@@ -47,14 +48,20 @@ export function useSession(): Session {
     if (!userId) return
     let current = true
     const load = (columns: string) => supabase().from('profiles').select(columns).eq('id', userId).maybeSingle()
-    void load('id, username, is_admin, share_diary, share_goals').then(async (result) => {
-      // 42703: kolom bestaat niet. Dan werkt de rest van de app gewoon door.
-      const old = result.error?.code === '42703'
-      const { data } = old ? await load('id, username, is_admin') : result
+    // Van nieuw naar oud: ontbreekt een kolom (42703), dan werkt de rest gewoon door.
+    const sets = [
+      'id, username, is_admin, share_diary, share_goals, share_all',
+      'id, username, is_admin, share_diary, share_goals',
+      'id, username, is_admin',
+    ]
+    void (async () => {
+      let step = 0
+      let result = await load(sets[step])
+      while (result.error?.code === '42703' && step < sets.length - 1) result = await load(sets[++step])
       if (!current) return
-      setOutdated(old)
-      if (data) setProfile(data as unknown as Profile)
-    })
+      setOutdated(step > 0)
+      if (result.data) setProfile(result.data as unknown as Profile)
+    })()
     return () => {
       current = false
     }

@@ -59,16 +59,22 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
         submit()
       }}
     >
-      <header>
-        <button type="button" onClick={onCancel}>
-          Annuleer
+      <div className="amount-top">
+        <button type="button" className="link" onClick={onCancel}>
+          ‹ Terug
         </button>
-        <button type="submit" className="primary" disabled={amount === undefined}>
-          Bewaar
+        <button
+          type="button"
+          className="star"
+          aria-pressed={favorite}
+          aria-label={favorite ? 'Favoriet verwijderen' : 'Maak favoriet'}
+          onClick={() => onFavorite(food.productId, !favorite)}
+        >
+          {favorite ? '★' : '☆'}
         </button>
-      </header>
-      <h2>{food.name}</h2>
-      <p className="muted">
+      </div>
+      <h2 className="popup-title">{food.name}</h2>
+      <p className="muted center">
         {[
           food.brand,
           product && product.state !== 'na' && STATE_LABELS[product.state],
@@ -79,41 +85,44 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
           .join(' · ')}
       </p>
 
-      <button type="button" aria-pressed={favorite} onClick={() => onFavorite(food.productId, !favorite)}>
-        {favorite ? '★ Favoriet' : '☆ Maak favoriet'}
-      </button>
-
-      <div className="card">
-        <label className="row">
-          <span>Hoeveelheid</span>
-          <input autoFocus={!start} inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} />
-        </label>
-        <label className="row">
-          <span>Eenheid</span>
-          <select
-            value={unit}
-            onChange={(e) => {
-              setUnit(e.target.value)
-              setText(e.target.value === 'g' || e.target.value === 'ml' ? '' : '1')
-            }}
-          >
+      <div className="card amount">
+        <div className="bignumber">
+          <input
+            autoFocus={!start}
+            aria-label="Hoeveelheid"
+            inputMode="decimal"
+            placeholder="0"
+            value={text}
+            // Even breed als wat er staat, zodat getal en eenheid samen in het midden staan.
+            style={{ width: `${Math.max(text.length, 1) + 0.5}ch` }}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <span>{isUnit ? unit : '×'}</span>
+        </div>
+        {units.length > 1 && (
+          <div className="pills">
             {units.map((u) => (
-              <option key={u} value={u}>
+              <button
+                type="button"
+                key={u}
+                aria-pressed={u === unit}
+                onClick={() => {
+                  setUnit(u)
+                  setText(u === 'g' || u === 'ml' ? '' : '1')
+                }}
+              >
                 {u}
-              </option>
+              </button>
             ))}
-          </select>
-        </label>
-        <label className="row">
-          <span>Maaltijd</span>
-          <select value={meal} onChange={(e) => setMeal(e.target.value as Meal)}>
-            {Object.entries(MEALS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+          </div>
+        )}
+        <div className="pills quick">
+          {(isUnit ? [50, 100, 150, 200, 250] : [0.5, 1, 2, 3]).map((n) => (
+            <button type="button" key={n} onClick={() => setText(String(n).replace('.', ','))}>
+              {formatNumber(n)}
+            </button>
+          ))}
+        </div>
         {!isUnit && amount !== undefined && (
           <small>
             Dat is {formatNumber(amount, 2)} {food.basis}.
@@ -122,10 +131,17 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
         {text.trim() !== '' && !quantity && <small className="invalid">Vul een getal boven 0 in.</small>}
       </div>
 
-      <h3>Voedingswaarde</h3>
+      <div className="pills meals">
+        {Object.entries(MEALS).map(([value, label]) => (
+          <button type="button" key={value} aria-pressed={meal === value} onClick={() => setMeal(value as Meal)}>
+            {label}
+          </button>
+        ))}
+      </div>
+
       <div className="card">
         {MAIN_KEYS.map((key) => (
-          <div key={key} className="line">
+          <div key={key} className={key === 'energy' ? 'line energyline' : 'line'}>
             <span>{NUTRIENTS[key].label}</span>
             <span>
               {!values ? '–' : valueText(key, values[key])}
@@ -133,6 +149,12 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
             </span>
           </div>
         ))}
+      </div>
+
+      <div className="savebar">
+        <button type="submit" className="primary big" disabled={amount === undefined}>
+          Bewaar
+        </button>
       </div>
 
       {food.source === 'off' && (
