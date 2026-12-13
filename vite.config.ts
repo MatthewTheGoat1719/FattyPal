@@ -8,7 +8,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['apple-touch-icon.png'],
+      // nevo.json hoort erbij, zodat zoeken ook zonder internet werkt.
+      workbox: { globPatterns: ['**/*.{js,css,html,png,json,webmanifest}'] },
       manifest: {
         name: 'FattyPal',
         short_name: 'FattyPal',

@@ -44,5 +44,10 @@ export interface Product {
   state: PrepState
   nutrients: Nutrients
   portions: Portion[]
+  /** Versie van de bron, bij NEVO. */
+  sourceVersion?: string
+  /** Stoffen die er in heel kleine hoeveelheden in zitten. */
+  traces?: NutrientKey[]
+  synonym?: string
   updatedAt: string
 }

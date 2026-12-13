@@ -1,6 +1,7 @@
 import { addDays, dateLabel } from '../domain/dates'
 import type { Goal } from '../domain/goals'
 import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
+import { NEVO_REFERENCE } from '../domain/nevo'
 import { MAIN_KEYS } from '../domain/nutrients'
 import { formatAmount } from '../lib/amount'
 import { formatNumber } from '../lib/number'
@@ -80,6 +81,7 @@ export function DayScreen({ date, entries, goals, onDate, onAdd, onOpen, onDetai
             </section>
           )
         })}
+      <p className="muted">{NEVO_REFERENCE}</p>
     </>
   )
 }

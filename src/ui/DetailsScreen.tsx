@@ -1,6 +1,7 @@
 import { dateLabel } from '../domain/dates'
 import type { Goal } from '../domain/goals'
 import { dayTotals, type LogEntry } from '../domain/log'
+import { NEVO_REFERENCE } from '../domain/nevo'
 import { NUTRIENT_KEYS } from '../domain/nutrients'
 import { NutrientSummary } from './NutrientSummary'
 
@@ -37,6 +38,7 @@ export function DetailsScreen({ date, entries, goals, onBack }: Props) {
           )
         })}
       </div>
+      <p className="muted">{NEVO_REFERENCE}</p>
     </>
   )
 }

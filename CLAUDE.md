@@ -60,3 +60,9 @@ Week- en maandgrafieken, gewicht bijhouden, export naar CSV. Back-up: zie PLAN.m
 - Kleine stappen. Na elke stap werkt de app: draai build en tests en zeg wat op
   de telefoon gecontroleerd moet worden.
 - Commit na elke werkende stap.
+
+## NEVO bijwerken
+`node scripts/nevo-import.mjs <pad naar NEVO-CSV>` maakt `public/nevo.json`. Pas daarna
+de versie in `src/domain/nevo.ts` (NEVO_REFERENCE) en de tests aan.
+Zout wordt in de app uit natrium berekend; NEVO levert geen zout.
+Vitamine A = retinolequivalenten (VITA_RE), zoals op EU-etiketten.

@@ -15,6 +15,7 @@ export interface FoodSnapshot {
   name: string
   brand: string
   source: Source
+  sourceVersion?: string
   basis: BaseUnit
   density?: number
   portions: Portion[]
@@ -43,6 +44,7 @@ export function snapshotOf(product: Product): FoodSnapshot {
     name: product.name,
     brand: product.brand,
     source: product.source,
+    sourceVersion: product.sourceVersion,
     basis: product.basis,
     density: product.density,
     portions: product.portions,

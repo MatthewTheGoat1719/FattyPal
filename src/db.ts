@@ -34,11 +34,3 @@ export async function saveGoals(goals: Goal[]): Promise<void> {
     await db.goals.bulkPut(goals)
   })
 }
-
-export function searchProducts(products: Product[], query: string): Product[] {
-  const words = query.toLocaleLowerCase('nl').split(/\s+/).filter(Boolean)
-  return products.filter((p) => {
-    const text = `${p.name} ${p.brand} ${p.barcode}`.toLocaleLowerCase('nl')
-    return words.every((word) => text.includes(word))
-  })
-}

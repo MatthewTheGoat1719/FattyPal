@@ -34,6 +34,20 @@ export const NUTRIENTS = {
   vitC: { label: 'Vitamine C', unit: 'mg' },
   vitD: { label: 'Vitamine D', unit: 'µg' },
   vitE: { label: 'Vitamine E', unit: 'mg' },
+  vitK: { label: 'Vitamine K', unit: 'µg' },
+  niacin: { label: 'Niacine (B3)', unit: 'mg' },
+  copper: { label: 'Koper', unit: 'mg' },
+  cholesterol: { label: 'Cholesterol', unit: 'mg' },
+  fatMono: { label: 'Enkelvoudig onverzadigd vet', unit: 'g' },
+  fatPoly: { label: 'Meervoudig onverzadigd vet', unit: 'g' },
+  omega3: { label: 'Omega 3', unit: 'g' },
+  omega6: { label: 'Omega 6', unit: 'g' },
+  fatTrans: { label: 'Transvet', unit: 'g' },
+  starch: { label: 'Zetmeel', unit: 'g' },
+  polyols: { label: 'Polyolen', unit: 'g' },
+  freeSugars: { label: 'Vrije suikers', unit: 'g' },
+  alcohol: { label: 'Alcohol', unit: 'g' },
+  water: { label: 'Water', unit: 'g' },
 } satisfies Record<string, Definition>
 
 export type NutrientKey = keyof typeof NUTRIENTS

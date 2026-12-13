@@ -1,0 +1,50 @@
+import { NEVO_REFERENCE } from '../domain/nevo'
+import { MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
+import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
+import { formatAmount } from '../lib/amount'
+
+interface Props {
+  product: Product
+  onBack: () => void
+  onCopy: () => void
+}
+
+/** Alleen-lezen: NEVO-gegevens mogen niet worden gewijzigd. */
+export function ProductView({ product, onBack, onCopy }: Props) {
+  const row = (key: NutrientKey) => {
+    const value = product.nutrients[key]
+    return (
+      <div key={key} className="line">
+        <span>{NUTRIENTS[key].label}</span>
+        <span>
+          {value ? formatAmount(key, value.amount) : 'onbekend'}
+          {product.traces?.includes(key) && ' (sporen)'}
+        </span>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <header>
+        <button onClick={onBack}>‹ Terug</button>
+      </header>
+      <h2>{product.name}</h2>
+      <p className="muted">
+        {[product.state !== 'na' && STATE_LABELS[product.state], `Bron: ${SOURCE_LABELS[product.source]}`]
+          .filter(Boolean)
+          .join(' · ')}
+      </p>
+      <h3>Per 100 {product.basis}</h3>
+      <div className="card">{MAIN_KEYS.map(row)}</div>
+      <details>
+        <summary>Meer voedingsstoffen</summary>
+        <div className="card">{OTHER_KEYS.map(row)}</div>
+      </details>
+      <button className="primary" onClick={onCopy}>
+        Maak eigen kopie om aan te passen
+      </button>
+      <p className="muted">Zout is berekend uit natrium (× 2,5). {NEVO_REFERENCE}</p>
+    </>
+  )
+}

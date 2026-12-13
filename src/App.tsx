@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { db, listEntries, listProducts, saveGoals } from './db'
 import { today } from './domain/dates'
+import { nevoToProduct, type NevoFood } from './domain/nevo'
 import type { Goal } from './domain/goals'
 import type { LogEntry, Meal } from './domain/log'
 import type { Product } from './domain/product'
@@ -10,6 +11,7 @@ import { DetailsScreen } from './ui/DetailsScreen'
 import { GoalsScreen } from './ui/GoalsScreen'
 import { ProductFormScreen } from './ui/ProductFormScreen'
 import { ProductList } from './ui/ProductList'
+import { ProductView } from './ui/ProductView'
 
 const TABS = { day: 'Dag', products: 'Producten', goals: 'Doelen' } as const
 type Tab = keyof typeof TABS
@@ -23,6 +25,7 @@ type Screen =
   | { name: Tab }
   | { name: 'details' }
   | { name: 'productForm'; product?: Product; target?: Target }
+  | { name: 'view'; product: Product }
   | { name: 'pick'; target: Target }
   | { name: 'amount'; target: Target; product?: Product; entry?: LogEntry }
 
@@ -35,6 +38,7 @@ export function App() {
   const [products, setProducts] = useState<Product[]>()
   const [day, setDay] = useState<{ date: string; entries: LogEntry[] }>()
   const [goals, setGoals] = useState<Goal[]>()
+  const [nevo, setNevo] = useState<Product[]>()
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
   const reload = useCallback(() => setVersion((v) => v + 1), [])
@@ -60,6 +64,15 @@ export function App() {
     const wake = () => setNow(today())
     document.addEventListener('visibilitychange', wake)
     return () => document.removeEventListener('visibilitychange', wake)
+  }, [])
+
+  useEffect(() => {
+    fetch('/nevo.json')
+      .then((response) => response.json())
+      .then((data: { version: string; foods: NevoFood[] }) =>
+        setNevo(data.foods.map((food) => nevoToProduct(food, data.version))),
+      )
+      .catch(() => setError('NEVO kon niet worden geladen. Open de app een keer met internet.'))
   }, [])
 
   useEffect(() => {
@@ -107,8 +120,9 @@ export function App() {
         return (
           <ProductList
             products={products}
+            nevo={nevo}
             onAdd={() => go({ name: 'productForm' })}
-            onOpen={(product) => go({ name: 'productForm', product })}
+            onOpen={(product) => go({ name: product.source === 'nevo' ? 'view' : 'productForm', product })}
           />
         )
       case 'goals':
@@ -119,6 +133,7 @@ export function App() {
           <ProductList
             title="Kies een product"
             products={products}
+            nevo={nevo}
             onBack={() => go({ name: 'day' })}
             onAdd={() => go({ name: 'productForm', target })}
             onOpen={(product) => go({ name: 'amount', target, product })}
@@ -138,6 +153,15 @@ export function App() {
           />
         )
       }
+      case 'view':
+        return (
+          <ProductView
+            product={screen.product}
+            onBack={() => go({ name: 'products' })}
+            // Nieuw id: het NEVO-product zelf blijft ongewijzigd.
+            onCopy={() => go({ name: 'productForm', product: { ...screen.product, id: crypto.randomUUID() } })}
+          />
+        )
       case 'productForm': {
         const { target, product } = screen
         const back: Screen = target ? { name: 'pick', target } : { name: 'products' }

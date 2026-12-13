@@ -14,6 +14,8 @@ export function ProductFormScreen({ product, onSave, onDelete, onCancel }: Props
   const [form, setForm] = useState<ProductForm>(() => (product ? formFromProduct(product) : emptyForm()))
   const [errors, setErrors] = useState<string[]>([])
   const [warned, setWarned] = useState<string[]>([])
+  // Een NEVO-product komt hier alleen als nieuwe, eigen kopie.
+  const existing = product && product.source !== 'nevo' ? product : undefined
 
   const change = (changes: Partial<ProductForm>) => {
     setForm((current) => ({ ...current, ...changes }))
@@ -67,8 +69,11 @@ export function ProductFormScreen({ product, onSave, onDelete, onCancel }: Props
           Bewaar
         </button>
       </header>
-      <h2>{product ? 'Product bewerken' : 'Nieuw product'}</h2>
-      {product && <p className="muted">Bron: {SOURCE_LABELS[product.source]}</p>}
+      <h2>{existing ? 'Product bewerken' : 'Nieuw product'}</h2>
+      {existing && <p className="muted">Bron: {SOURCE_LABELS[existing.source]}</p>}
+      {product && !existing && (
+        <p className="muted">Kopie van een NEVO-product. Na bewaren is de bron eigen invoer.</p>
+      )}
       {errors.length > 0 && (
         <ul className="errors" role="alert">
           {errors.map((error) => (
@@ -163,12 +168,12 @@ export function ProductFormScreen({ product, onSave, onDelete, onCancel }: Props
         + Portie
       </button>
 
-      {product && (
+      {existing && (
         <button
           type="button"
           className="danger"
           onClick={() => {
-            if (confirm(`"${product.name}" verwijderen?`)) onDelete(product.id)
+            if (confirm(`"${existing.name}" verwijderen?`)) onDelete(existing.id)
           }}
         >
           Verwijder product

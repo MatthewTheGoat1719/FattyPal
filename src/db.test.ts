@@ -1,7 +1,8 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { db, listProducts, searchProducts } from './db'
+import { db, listProducts } from './db'
 import { emptyForm, productFromForm } from './domain/productForm'
+import { searchProducts } from './domain/search'
 
 function make(id: string, name: string, brand = '') {
   const result = productFromForm({ ...emptyForm(), name, brand }, id, '2026-12-13T12:00:00Z')

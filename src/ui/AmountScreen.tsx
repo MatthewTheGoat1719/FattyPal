@@ -117,10 +117,13 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
             <span>{NUTRIENTS[key].label}</span>
             <span>
               {!values ? '–' : values[key] ? formatAmount(key, values[key].amount) : 'onbekend'}
+              {product?.traces?.includes(key) && ' (sporen)'}
             </span>
           </div>
         ))}
       </div>
+
+      {food.source === 'nevo' && <p className="muted">Zout is berekend uit natrium (× 2,5).</p>}
 
       {entry && (
         <button

@@ -238,3 +238,7 @@ progress.over::-webkit-progress-value {
 .invalid {
   color: #c0392b;
 }
+.kcal {
+  white-space: nowrap;
+  text-align: right;
+}
