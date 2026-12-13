@@ -82,7 +82,8 @@ Gratis: geen betaalde diensten, geen Mac.
   Etiket lezen zonder denkstap van het model (snelheid).
 
 - Versie 3.0: effen bijna-zwarte achtergrond en dichte vlakken, rood alleen als
-  accent; geen verloopvlekken of doorschijnend glas meer (vervangt de stijl van
+  accent. Rode knoppen houden hun verloop en de navigatie is liquid glass; niet
+  te kaal. Geen verloopvlekken of doorschijnende vensters (vervangt de stijl van
   1.2 en 1.9; de gebruiker vond dat rommelig bij vensters).
 
 ## Kernfuncties (versie 1)
