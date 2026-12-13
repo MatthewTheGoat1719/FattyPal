@@ -21,3 +21,10 @@ export function dateLabel(date: string, now = today()): string {
     new Date(year, month - 1, day, 12),
   )
 }
+
+/** De zeven datums (maandag t/m zondag) van de week waarin `date` valt. */
+export function weekOf(date: string): string[] {
+  const [year, month, day] = date.split('-').map(Number)
+  const sinceMonday = (new Date(year, month - 1, day, 12).getDay() + 6) % 7
+  return Array.from({ length: 7 }, (_, i) => addDays(date, i - sinceMonday))
+}

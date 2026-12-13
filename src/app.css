@@ -1,7 +1,7 @@
 :root {
-  --bg: #f5f6f4;
+  --bg: #f1f4ef;
   --card: #ffffff;
-  --text: #17201b;
+  --text: #14241b;
   --muted: #5f6b64;
   --accent: #1f7a4d;
   color-scheme: light dark;
@@ -9,8 +9,8 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111412;
-    --card: #1c211e;
+    --bg: #0d1210;
+    --card: #18201c;
     --text: #eef2ef;
     --muted: #9aa69f;
     --accent: #5cc48d;
@@ -163,25 +163,6 @@ header h2 {
 main.with-tabs {
   padding-bottom: calc(env(safe-area-inset-bottom) + 5rem);
 }
-nav {
-  position: fixed;
-  inset: auto 0 0 0;
-  display: flex;
-  background: var(--card);
-  border-top: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-nav button {
-  flex: 1;
-  border: 0;
-  background: none;
-  padding: 0.9rem 0;
-  color: var(--muted);
-}
-nav button[aria-current] {
-  color: var(--accent);
-  font-weight: 600;
-}
 button:disabled {
   opacity: 0.4;
 }
@@ -294,4 +275,455 @@ table.card td {
 }
 .list .ingredient button {
   width: auto;
+}
+
+/* ---- versie 1.1 ---- */
+:root {
+  --carbs: #e8a13a;
+  --protein: #d4584e;
+  --fat: #5b7fd6;
+  --over: #d9822b;
+  --shadow: 0 1px 2px rgb(20 36 27 / 6%), 0 8px 24px rgb(20 36 27 / 6%);
+}
+h1 {
+  color: var(--text);
+  font-size: 1.8rem;
+  letter-spacing: -0.02em;
+}
+.card {
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 0.75rem;
+}
+button {
+  border-radius: 0.9rem;
+}
+.icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.day {
+  min-height: 80vh;
+  touch-action: pan-y;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.logo b {
+  color: var(--accent);
+}
+.logo svg {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.logo-plate {
+  fill: var(--accent);
+}
+.logo-rim {
+  fill: none;
+  stroke: #ffffff80;
+  stroke-width: 1.5;
+}
+.logo-leaf {
+  fill: #fff;
+}
+.logo-vein {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.quote {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  margin: 0.25rem 0 0.75rem;
+  font-family: ui-serif, Georgia, serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.quote.empty {
+  font-family: inherit;
+  font-style: normal;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+  border-radius: 0.75rem;
+  padding: 0.6rem;
+  margin-bottom: 0.5rem;
+  resize: none;
+}
+.datebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.datebar h2 {
+  margin: 0;
+}
+.datebar button {
+  border: 0;
+  background: none;
+  font-size: 1.6rem;
+  padding: 0.25rem 1rem;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+  margin: 0.25rem 0 0.75rem;
+}
+.week button {
+  border: 0;
+  background: none;
+  padding: 0.4rem 0 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  position: relative;
+}
+.week span {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.week .now b {
+  color: var(--accent);
+}
+.week [aria-current] {
+  background: var(--accent);
+}
+.week [aria-current] span,
+.week [aria-current] b {
+  color: var(--card);
+}
+.week .logged::after {
+  content: '';
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: var(--accent);
+  position: absolute;
+  bottom: 0.2rem;
+}
+.week [aria-current].logged::after {
+  background: var(--card);
+}
+.energy {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.ring {
+  position: relative;
+  width: 10rem;
+  height: 10rem;
+  flex: none;
+}
+.ring svg {
+  transform: rotate(-90deg);
+}
+.ring circle {
+  fill: none;
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+.ring .track {
+  stroke: color-mix(in srgb, var(--muted) 18%, transparent);
+}
+.ring .progress {
+  stroke: var(--accent);
+}
+.ring .progress.over {
+  stroke: var(--over);
+}
+.ring div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ring strong {
+  font-size: 1.9rem;
+  letter-spacing: -0.03em;
+}
+.ring span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.energy dl {
+  margin: 0;
+}
+.energy dt,
+.energy .note {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.energy dd {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+}
+.energy dd.note {
+  font-weight: 400;
+}
+.macros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.macro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  min-width: 0;
+}
+.macro strong {
+  font-size: 0.95rem;
+}
+.bar {
+  height: 0.45rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 1rem;
+}
+.macro.carbs .bar i {
+  background: var(--carbs);
+}
+.macro.protein .bar i {
+  background: var(--protein);
+}
+.macro.fat .bar i {
+  background: var(--fat);
+}
+.macro .bar i.over {
+  background: var(--over);
+}
+.extras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 1rem 0 0.25rem;
+}
+.extras div {
+  background: var(--bg);
+  border-radius: 0.75rem;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.8rem;
+}
+.extras strong {
+  display: block;
+  font-size: 0.95rem;
+}
+.extras strong.over {
+  color: var(--over);
+}
+.meal {
+  padding-block: 0.75rem;
+}
+.mealhead {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.mealhead > .icon {
+  width: 2.4rem;
+  height: 2.4rem;
+  box-sizing: border-box;
+  padding: 0.45rem;
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.mealhead.breakfast > .icon,
+.choices .breakfast .icon {
+  color: var(--carbs);
+}
+.mealhead.lunch > .icon,
+.choices .lunch .icon {
+  color: var(--accent);
+}
+.mealhead.dinner > .icon,
+.choices .dinner .icon {
+  color: var(--fat);
+}
+.mealhead.snack > .icon,
+.choices .snack .icon {
+  color: var(--protein);
+}
+.mealhead h3 {
+  flex: 1;
+  margin: 0;
+}
+.mealhead small {
+  font-weight: 400;
+}
+.round {
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--card);
+}
+.meal .list {
+  padding: 0;
+  margin-top: 0.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--muted) 18%, transparent);
+}
+.copy {
+  display: block;
+  text-align: left;
+  padding-bottom: 0;
+}
+.reference {
+  font-size: 0.7rem;
+}
+.slide {
+  animation: slide-next 0.22s ease-out;
+}
+.slide.previous {
+  animation-name: slide-previous;
+}
+@keyframes slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
+}
+@keyframes slide-previous {
+  from {
+    opacity: 0;
+    transform: translateX(-2rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    animation: none;
+  }
+}
+main.with-tabs {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 6rem);
+}
+nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid color-mix(in srgb, var(--muted) 18%, transparent);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 2;
+}
+nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  border: 0;
+  background: none;
+  padding: 0.55rem 0;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+nav button[aria-current] {
+  color: var(--accent);
+  font-weight: 700;
+}
+nav button.add {
+  justify-self: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--card);
+  transform: translateY(-0.9rem);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+nav button.add .icon {
+  width: 1.8rem;
+  height: 1.8rem;
+  stroke-width: 2.4;
+}
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 45%);
+  display: flex;
+  align-items: flex-end;
+  z-index: 3;
+}
+.sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+  background: var(--card);
+  border-radius: 1.5rem 1.5rem 0 0;
+  padding: 1.25rem 1rem calc(env(safe-area-inset-bottom) + 1rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+.choices button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.6rem 0;
+  font-size: 0.75rem;
+}
+.choices button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+  font-weight: 700;
+}
+button.big {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem;
 }

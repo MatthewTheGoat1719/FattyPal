@@ -19,7 +19,7 @@ const product: Product = {
   updatedAt: '2026-12-13T10:00:00Z',
 }
 
-const clear = () => Promise.all([db.products.clear(), db.entries.clear(), db.goals.clear(), db.favorites.clear()])
+const clear = () => Promise.all([db.products.clear(), db.entries.clear(), db.goals.clear(), db.favorites.clear(), db.notes.clear()])
 
 describe('back-up', () => {
   beforeEach(async () => {
@@ -37,6 +37,7 @@ describe('back-up', () => {
     })
     await db.goals.add({ key: 'protein', kind: 'min', value: 140 })
     await db.favorites.put({ id: 'nevo:1' })
+    await db.notes.put({ date: '2026-12-13', text: 'Volhouden' })
   })
 
   it('zet precies hetzelfde terug: onbekend blijft onbekend en 0 blijft 0', async () => {
@@ -50,7 +51,7 @@ describe('back-up', () => {
   })
 
   it('leest een back-up van vóór de favorieten', async () => {
-    const { favorites: _, ...old } = await createBackup()
+    const { favorites: _, notes: __, ...old } = await createBackup()
     await restoreBackup(parseBackup(JSON.stringify(old)))
     expect(await db.favorites.count()).toBe(0)
     expect(await db.entries.count()).toBe(1)

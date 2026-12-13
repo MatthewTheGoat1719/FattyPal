@@ -1,0 +1,23 @@
+const PATHS = {
+  today: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  food: 'M7 3v8m-3-8v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 8h3v10',
+  goals: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  plus: 'M12 5v14M5 12h14',
+  breakfast: 'M12 3v3M5 8l2 2M19 8l-2 2M7 16a5 5 0 0 1 10 0M3 16h18M6 20h12',
+  lunch: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19',
+  dinner: 'M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11z',
+  snack: 'M12 7c-6-3-9 3-6 9 2 4 4 5 6 3 2 2 4 1 6-3 3-6 0-12-6-9zM12 7c0-2 1-3 3-4',
+  scan: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M11 8v8M14 8v8M17 8v8',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5',
+}
+
+export type IconName = keyof typeof PATHS
+
+export function Icon({ name }: { name: IconName }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={PATHS[name]} />
+    </svg>
+  )
+}

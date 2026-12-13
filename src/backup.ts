@@ -1,4 +1,4 @@
-import { db } from './db'
+import { db, type DayNote } from './db'
 import { GOAL_KINDS, type Goal } from './domain/goals'
 import { MEALS, type LogEntry } from './domain/log'
 import { NUTRIENTS } from './domain/nutrients'
@@ -14,10 +14,12 @@ export interface Backup {
   goals: Goal[]
   /** Ontbreekt in back-ups van vóór versie 0.8. */
   favorites?: { id: string }[]
+  /** Ontbreekt in back-ups van vóór versie 1.1. */
+  notes?: DayNote[]
 }
 
 export async function createBackup(now = new Date()): Promise<Backup> {
-  return db.transaction('r', db.products, db.entries, db.goals, db.favorites, async () => ({
+  return db.transaction('r', [db.products, db.entries, db.goals, db.favorites, db.notes], async () => ({
     app: 'fattypal' as const,
     format: 1 as const,
     createdAt: now.toISOString(),
@@ -25,6 +27,7 @@ export async function createBackup(now = new Date()): Promise<Backup> {
     entries: await db.entries.toArray(),
     goals: await db.goals.toArray(),
     favorites: await db.favorites.toArray(),
+    notes: await db.notes.toArray(),
   }))
 }
 
@@ -85,17 +88,21 @@ export function parseBackup(text: string): Backup {
   if (data.favorites !== undefined && !valid(data.favorites, { id: isText })) {
     throw new Error('Dit back-upbestand is beschadigd. Er is niets veranderd.')
   }
+  if (data.notes !== undefined && !valid(data.notes, { date: isText, text: isText })) {
+    throw new Error('Dit back-upbestand is beschadigd. Er is niets veranderd.')
+  }
   return data as unknown as Backup
 }
 
 /** Vervangt alles in één transactie: mislukt er iets, dan blijft het oude staan. */
 export async function restoreBackup(backup: Backup): Promise<void> {
-  await db.transaction('rw', db.products, db.entries, db.goals, db.favorites, async () => {
-    await Promise.all([db.products.clear(), db.entries.clear(), db.goals.clear(), db.favorites.clear()])
+  await db.transaction('rw', [db.products, db.entries, db.goals, db.favorites, db.notes], async () => {
+    await Promise.all([db.products.clear(), db.entries.clear(), db.goals.clear(), db.favorites.clear(), db.notes.clear()])
     await db.products.bulkAdd(backup.products)
     await db.entries.bulkAdd(backup.entries)
     await db.goals.bulkAdd(backup.goals)
     await db.favorites.bulkAdd(backup.favorites ?? [])
+    await db.notes.bulkAdd(backup.notes ?? [])
   })
 }
 

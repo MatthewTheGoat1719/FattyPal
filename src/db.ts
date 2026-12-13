@@ -3,11 +3,18 @@ import type { Goal } from './domain/goals'
 import type { LogEntry } from './domain/log'
 import type { Product } from './domain/product'
 
+/** Eigen tekstje of quote bij een dag. */
+export interface DayNote {
+  date: string
+  text: string
+}
+
 export class FattyPalDb extends Dexie {
   products!: Table<Product, string>
   entries!: Table<LogEntry, string>
   goals!: Table<Goal, string>
   favorites!: Table<{ id: string }, string>
+  notes!: Table<DayNote, string>
 
   constructor() {
     super('fattypal')
@@ -15,6 +22,7 @@ export class FattyPalDb extends Dexie {
     this.version(2).stores({ entries: 'id, date', goals: 'key' })
     // Favorieten staan apart, zodat ook NEVO-producten er een kunnen zijn.
     this.version(3).stores({ entries: 'id, date, createdAt', favorites: 'id' })
+    this.version(4).stores({ notes: 'date' })
   }
 }
 
@@ -42,4 +50,9 @@ export const latestEntries = () => db.entries.orderBy('createdAt').reverse().lim
 
 export async function listFavorites(): Promise<string[]> {
   return (await db.favorites.toArray()).map((f) => f.id)
+}
+
+/** Datums in dit bereik waarop iets is gelogd. */
+export async function loggedDates(from: string, to: string): Promise<string[]> {
+  return (await db.entries.where('date').between(from, to, true, true).uniqueKeys()) as string[]
 }

@@ -1,16 +1,18 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { db, latestEntries, listEntries, listFavorites, listProducts, saveGoals } from './db'
-import { addDays, today } from './domain/dates'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { db, latestEntries, listEntries, listFavorites, listProducts, loggedDates, saveGoals } from './db'
+import { addDays, today, weekOf } from './domain/dates'
 import { nevoToProduct, type NevoFood } from './domain/nevo'
 import type { Goal } from './domain/goals'
 import type { LogEntry, Meal } from './domain/log'
 import type { Product } from './domain/product'
 import { backupDue, LAST_BACKUP_KEY } from './domain/reminder'
 import { recentEntries, relog } from './domain/repeat'
+import { AddSheet } from './ui/AddSheet'
 import { AmountScreen } from './ui/AmountScreen'
 import { DayScreen } from './ui/DayScreen'
 import { DetailsScreen } from './ui/DetailsScreen'
 import { GoalsScreen } from './ui/GoalsScreen'
+import { Icon, type IconName } from './ui/Icons'
 import { ProductFormScreen } from './ui/ProductFormScreen'
 import { ProductList } from './ui/ProductList'
 import { ProductView } from './ui/ProductView'
@@ -20,8 +22,9 @@ import { SettingsScreen } from './ui/SettingsScreen'
 // Pas laden bij het scannen; de barcodelezer is groot.
 const ScanScreen = lazy(() => import('./ui/ScanScreen'))
 
-const TABS = { day: 'Dag', products: 'Producten', goals: 'Doelen', settings: 'Meer' } as const
+const TABS = { day: 'Vandaag', products: 'Producten', goals: 'Doelen', settings: 'Meer' } as const
 type Tab = keyof typeof TABS
+const TAB_ICONS: Record<Tab, IconName> = { day: 'today', products: 'food', goals: 'goals', settings: 'more' }
 
 interface Target {
   date: string
@@ -52,6 +55,9 @@ export function App() {
   const [nevo, setNevo] = useState<Product[]>()
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
+  const [adding, setAdding] = useState(false)
+  const [note, setNote] = useState<{ date: string; text: string }>()
+  const [logged, setLogged] = useState<string[]>([])
   const reload = useCallback(() => setVersion((v) => v + 1), [])
 
   useEffect(() => {
@@ -63,14 +69,18 @@ export function App() {
       db.goals.toArray(),
       latestEntries(),
       listFavorites(),
+      db.notes.get(date),
+      loggedDates(weekOf(date)[0], weekOf(date)[6]),
     ])
-      .then(([p, entries, before, g, latest, f]) => {
+      .then(([p, entries, before, g, latest, f, n, days]) => {
         if (!current) return
         setProducts(p)
         setDay({ date, entries, before })
         setGoals(g)
         setHistory(latest)
         setFavorites(f)
+        setNote({ date, text: n?.text ?? '' })
+        setLogged(days)
       })
       .catch(() => setError('De opslag op dit toestel kan niet worden gelezen.'))
     return () => {
@@ -158,6 +168,11 @@ export function App() {
           <DayScreen
             date={date}
             entries={entries}
+            note={note?.date === date ? note.text : ''}
+            logged={logged}
+            onNote={(text) =>
+              void store(() => (text ? db.notes.put({ date, text }) : db.notes.delete(date)), { name: 'day' })
+            }
             goals={goals ?? []}
             onDate={(next) => setPickedDate(next === today() ? null : next)}
             onAdd={(meal) => go({ name: 'pick', target: { date, meal } })}
@@ -313,12 +328,34 @@ export function App() {
       {content()}
       {tabs && (
         <nav>
-          {(Object.keys(TABS) as Tab[]).map((tab) => (
-            <button key={tab} aria-current={screen.name === tab ? 'page' : undefined} onClick={() => go({ name: tab })}>
-              {TABS[tab]}
-            </button>
+          {(Object.keys(TABS) as Tab[]).map((tab, index) => (
+            <Fragment key={tab}>
+              {index === 2 && (
+                <button className="add" aria-label="Eten toevoegen" onClick={() => setAdding(true)}>
+                  <Icon name="plus" />
+                </button>
+              )}
+              <button aria-current={screen.name === tab ? 'page' : undefined} onClick={() => go({ name: tab })}>
+                <Icon name={TAB_ICONS[tab]} />
+                {TABS[tab]}
+              </button>
+            </Fragment>
           ))}
         </nav>
+      )}
+      {adding && (
+        <AddSheet
+          date={date}
+          onClose={() => setAdding(false)}
+          onPick={(meal) => {
+            setAdding(false)
+            go({ name: 'pick', target: { date, meal } })
+          }}
+          onScan={(meal) => {
+            setAdding(false)
+            go({ name: 'scan', target: { date, meal } })
+          }}
+        />
       )}
     </main>
   )
