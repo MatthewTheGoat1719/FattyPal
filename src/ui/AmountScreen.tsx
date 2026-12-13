@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { nutrientsFor } from '../domain/calc'
 import { dateLabel } from '../domain/dates'
 import { baseAmountFor, MEALS, snapshotOf, unitsFor, type LogEntry, type Meal } from '../domain/log'
@@ -33,6 +33,15 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
   const isUnit = unit === 'g' || unit === 'ml'
   const [text, setText] = useState(() => (start ? String(start.quantity).replace('.', ',') : isUnit ? '' : '1'))
   const [meal, setMeal] = useState(target.meal)
+  const field = useRef<HTMLInputElement>(null)
+
+  // Bij een nieuwe regel meteen het toetsenbord, met de vorige hoeveelheid
+  // geselecteerd zodat typen die vervangt. Aanpassen opent het niet vanzelf.
+  useLayoutEffect(() => {
+    if (entry) return
+    field.current?.focus()
+    field.current?.select()
+  }, [entry])
 
   const quantity = parseNumber(text)
   const amount = quantity ? baseAmountFor(food, quantity, unit) : undefined
@@ -88,7 +97,7 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
       <div className="card amount">
         <div className="bignumber">
           <input
-            autoFocus={!start}
+            ref={field}
             aria-label="Hoeveelheid"
             inputMode="decimal"
             placeholder="0"
@@ -98,6 +107,15 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
             onChange={(e) => setText(e.target.value)}
           />
           <span>{isUnit ? unit : '×'}</span>
+          <button
+            type="submit"
+            className="quickadd"
+            disabled={amount === undefined}
+            // Het toetsenbord laten staan, anders verschuift de knop onder je vinger.
+            onPointerDown={(e) => e.preventDefault()}
+          >
+            {entry ? 'Bewaar' : 'Voeg toe'}
+          </button>
         </div>
         {units.length > 1 && (
           <div className="pills">
