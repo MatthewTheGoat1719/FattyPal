@@ -10,6 +10,7 @@ import type { Product } from './domain/product'
 import { backupDue, LAST_BACKUP_KEY } from './domain/reminder'
 import { recentEntries, relog, takeOver } from './domain/repeat'
 import { streak } from './domain/streak'
+import { adviceFor } from './domain/advice'
 import { AddFood } from './ui/AddFood'
 import { mealForHour } from './domain/meals'
 import { AmountScreen } from './ui/AmountScreen'
@@ -287,7 +288,7 @@ export function App() {
         )
       case 'details':
         return (
-          <DetailsScreen date={date} entries={entries ?? []} goals={goals ?? []} onBack={() => go({ name: 'day' })} />
+          <DetailsScreen date={date} entries={entries ?? []} goals={goals ?? []} advice={adviceFor(body, now)} onBack={() => go({ name: 'day' })} />
         )
       case 'products':
         return (
@@ -307,6 +308,7 @@ export function App() {
           <GoalsScreen
             goals={goals}
             drinks={drinkSettings}
+            advice={adviceFor(body, now)}
             onSave={(next, settings) =>
               store(() => Promise.all([saveGoals(next), saveDrinkSettings(settings)]), { name: 'account' })
             }

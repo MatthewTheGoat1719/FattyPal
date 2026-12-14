@@ -45,13 +45,16 @@ interface Props {
   goal?: Goal
   entries: LogEntry[]
   label?: string
+  /** Aanbevolen hoeveelheid; alleen ter informatie als je zelf geen doel hebt. */
+  advice?: number
 }
 
 /** Eén voedingsstof; een tik klapt eronder uit waar hij vandaan komt. */
-export function NutrientRow({ nutrient, total, goal, entries, label }: Props) {
+export function NutrientRow({ nutrient, total, goal, entries, label, advice }: Props) {
   const [open, setOpen] = useState(false)
   const amount = total.amount ?? 0
-  const share = goal && goal.value > 0 ? Math.min(amount / goal.value, 1) : 0
+  const reference = goal?.value ?? advice
+  const share = reference !== undefined && reference > 0 ? Math.min(amount / reference, 1) : 0
   // Boven een minimum uitkomen is goed; boven een maximum of streefwaarde niet.
   const over = goal && goal.kind !== 'min' && amount > goal.value
 
@@ -66,8 +69,9 @@ export function NutrientRow({ nutrient, total, goal, entries, label }: Props) {
               {KIND[goal.kind]} {formatAmount(nutrient, goal.value)}
             </small>
           )}
+          {!goal && advice !== undefined && <small>advies {formatAmount(nutrient, advice)}</small>}
         </span>
-        {goal && goal.value > 0 && (
+        {reference !== undefined && reference > 0 && (
           <span className="bar">
             <i className={over ? 'over' : undefined} style={{ width: `${share * 100}%` }} />
           </span>

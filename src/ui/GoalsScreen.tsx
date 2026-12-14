@@ -1,18 +1,20 @@
 import { useState } from 'react'
+import type { Advices } from '../domain/advice'
 import { isVolume, type DrinkSettings } from '../domain/drinks'
 import { defaultKind, GOAL_KINDS, type Goal, type GoalKind } from '../domain/goals'
 import { isSub, MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
-import { parseNumber } from '../lib/number'
+import { formatNumber, parseNumber } from '../lib/number'
 
 interface Props {
   goals: Goal[]
   drinks: DrinkSettings
+  advice: Advices
   onSave: (goals: Goal[], drinks: DrinkSettings) => void
 }
 
 type Rows = Partial<Record<NutrientKey, { kind?: GoalKind; value?: string }>>
 
-export function GoalsScreen({ goals, drinks, onSave }: Props) {
+export function GoalsScreen({ goals, drinks, advice, onSave }: Props) {
   const [glass, setGlass] = useState(() => String(drinks.glass).replace('.', ','))
   const [water, setWater] = useState(() => (drinks.goal === undefined ? '' : String(drinks.goal).replace('.', ',')))
   const [rows, setRows] = useState<Rows>(() =>
@@ -57,10 +59,11 @@ export function GoalsScreen({ goals, drinks, onSave }: Props) {
       <input
         aria-label={`Doel voor ${NUTRIENTS[key].label}`}
         inputMode="decimal"
-        placeholder="geen"
+        placeholder={advice[key] ? `advies ${formatNumber(advice[key].value)}` : 'geen'}
         value={rows[key]?.value ?? ''}
         onChange={(e) => setRows({ ...rows, [key]: { ...rows[key], value: e.target.value } })}
       />
+      {advice[key]?.note && <small className="advicenote">{advice[key].note}</small>}
     </div>
   )
 
@@ -97,6 +100,11 @@ export function GoalsScreen({ goals, drinks, onSave }: Props) {
       </div>
       <details>
         <summary>Meer voedingsstoffen</summary>
+        <p className="muted">
+          {Object.keys(advice).length
+            ? 'Leeg laten is het advies volgen (EFSA, voor je leeftijd en geslacht). Vul je iets in, dan geldt jouw doel.'
+            : 'Voor advieswaarden: vul bij Account je geslacht en geboortedatum in (vanaf 18 jaar).'}
+        </p>
         <div className="card">{OTHER_KEYS.map(row)}</div>
       </details>
     </form>

@@ -1,3 +1,4 @@
+import { EFSA_REFERENCE } from '../domain/advice'
 import { useEffect, useState } from 'react'
 import { createBackup, describeBackup, parseBackup, restoreBackup, type Backup } from '../backup'
 import { toDateString, today } from '../domain/dates'
@@ -151,6 +152,7 @@ export function SettingsScreen({ onRestored }: Props) {
       <div className="card">
         <p>{BLS_REFERENCE}</p>
         <p>{OFF_REFERENCE}</p>
+        <p>{EFSA_REFERENCE}</p>
       </div>
       <p className="muted">Versie {__APP_VERSION__}</p>
     </>

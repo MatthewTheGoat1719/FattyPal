@@ -109,6 +109,11 @@ Gratis: geen betaalde diensten, geen Mac.
   Reacties (duimpje en berichtje, tabel reactions) zien alleen de eigenaar en de
   schrijver.
 
+- Versie 3.8: advieswaarden voor vitamines en mineralen uit EFSA (september 2017,
+  volwassenen, src/domain/advice.ts). Ter informatie, geen waarschuwing; een eigen
+  doel gaat voor. Stoffen zonder waarde in die bron (o.a. natrium) blijven leeg.
+  Bronvermelding bij Account onder "Bronnen".
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).
