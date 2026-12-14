@@ -118,6 +118,10 @@ Gratis: geen betaalde diensten, geen Mac.
   (src/domain/sentence.ts), altijd eerst een controlescherm. Niet zelf kiezen bij
   twijfel; stukgewichten alleen van het product of door de gebruiker gewogen.
 
+- Versie 4.0: na toevoegen blijft de pagina staan waar je was, met onderaan een
+  melding om ongedaan te maken (ook na wissen). Logregels veeg je naar links om te
+  wissen. Account bestaat uit inklapbare onderdelen. Basistekst is 17px.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

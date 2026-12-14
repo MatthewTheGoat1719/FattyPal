@@ -2109,3 +2109,149 @@ nav button[aria-current]:not(.add) {
   gap: 0.8rem;
   width: 100%;
 }
+
+/* ---------- versie 4.0: groter, veegregels, melding, inklapbaar account ---------- */
+html {
+  font-size: 17px;
+}
+:root {
+  --muted: #b3b3bc;
+}
+small {
+  font-size: 0.88rem;
+}
+.muted {
+  font-size: 0.95rem;
+}
+nav button {
+  font-size: 0.74rem;
+}
+.week span,
+.ring span {
+  font-size: 0.82rem;
+}
+.choices button,
+.foods small {
+  font-size: 0.84rem;
+}
+button.link,
+.list button.link {
+  min-height: 2.75rem;
+}
+
+.swiperow {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.swipeback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 0.8rem;
+  background: var(--accent);
+  border-radius: 0.6rem;
+  font-weight: 600;
+}
+.swiperow.dragging .swipeback {
+  display: flex;
+}
+.swipefront {
+  position: relative;
+  transition: transform 0.2s;
+}
+.swiperow.dragging .swipefront {
+  background: var(--card);
+  transition: none;
+}
+
+.toast {
+  position: fixed;
+  z-index: 30;
+  left: 1rem;
+  right: 1rem;
+  bottom: calc(env(safe-area-inset-bottom) + 5.75rem);
+  max-width: 28rem;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 16%);
+  background: #2a2a2f;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 50%);
+}
+.toast button.link {
+  flex: none;
+  width: auto;
+  font-weight: 700;
+  color: #ff6b6f;
+}
+
+details.section {
+  padding: 0 1rem;
+  margin-bottom: 0.6rem;
+}
+details.section > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.35rem 0;
+  list-style: none;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+details.section > summary::-webkit-details-marker {
+  display: none;
+}
+details.section > summary::after {
+  content: '›';
+  font-size: 1.4rem;
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+details.section[open] > summary::after {
+  transform: rotate(90deg);
+}
+details.section summary span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+details.section summary small {
+  font-weight: 400;
+  color: var(--muted);
+}
+details.section {
+  scroll-margin-top: calc(env(safe-area-inset-top) + 0.5rem);
+}
+.sectionbody {
+  padding-bottom: 1rem;
+}
+.sectionbody .card {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+}
+.sectionbody .card + .card {
+  margin-top: 1rem;
+}
+
+/* De gewichtsregel ziet eruit als de inklapbare onderdelen. */
+.linkcard strong {
+  font-size: 1rem;
+}
+.linkcard {
+  margin-bottom: 0.6rem;
+  min-height: 3.5rem;
+}

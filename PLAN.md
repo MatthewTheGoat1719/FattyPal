@@ -185,3 +185,8 @@ Gekozen op 2026-12-14 (D en E).
    onthoudt dat gewicht voor de volgende keer (op het toestel, in de back-up).
    Nooit een geschat gewicht.
 5. Unit tests voor het ontleden en het omrekenen.
+
+## Versie 4.0: betere bediening (akkoord 2026-12-14, gebouwd)
+
+Gekozen door de gebruiker: veeg om te wissen, Account inklappen, melding met
+ongedaan maken, grotere tekst en knoppen, en na toevoegen niet meer omhoog springen.

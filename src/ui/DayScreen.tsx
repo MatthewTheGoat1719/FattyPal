@@ -6,6 +6,7 @@ import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../d
 import { valueText } from '../lib/amount'
 import { quantityText } from '../lib/quantity'
 import { Swipe } from './Swipe'
+import { SwipeRow } from './SwipeRow'
 import { DailyPost } from './DailyPost'
 import { DateNav } from './DateNav'
 import { Drinks } from './Drinks'
@@ -34,6 +35,7 @@ interface Props {
   onDate: (date: string) => void
   onAdd: (meal: Meal) => void
   onOpen: (entry: LogEntry) => void
+  onDelete: (entry: LogEntry) => void
   onDetails: () => void
   backupDue: boolean
   onSettings: () => void
@@ -117,7 +119,7 @@ export function DayScreen(props: Props) {
                     {items.map((entry) => {
                       const energy = entryNutrients(entry).energy
                       return (
-                        <li key={entry.id}>
+                        <SwipeRow key={entry.id} onDelete={() => props.onDelete(entry)}>
                           <button onClick={() => props.onOpen(entry)}>
                             <Thumb id={entry.productId} />
                             <span>
@@ -126,7 +128,7 @@ export function DayScreen(props: Props) {
                             </span>
                             <small className="kcal">{energy ? valueText('energy', energy) : 'kcal onbekend'}</small>
                           </button>
-                        </li>
+                        </SwipeRow>
                       )
                     })}
                   </ul>

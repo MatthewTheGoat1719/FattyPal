@@ -7,11 +7,14 @@ import Account from './Account'
 import { BodyCard } from './BodyCard'
 import { GoalChips } from './GoalChips'
 import { ProfileCard } from './ProfileCard'
+import { Section } from './Section'
 import { SettingsScreen } from './SettingsScreen'
 import { Sharing } from './Sharing'
 import { momentText } from './WeightScreen'
 
 interface Props {
+  /** Onderdeel dat meteen open moet staan. */
+  section?: 'backup' | 'sharing'
   session: Session
   syncStatus: string
   goals: Goal[]
@@ -33,45 +36,44 @@ export function AccountScreen(props: Props) {
 
       {CLOUD && session.userId && session.profile && <ProfileCard userId={session.userId} username={session.profile.username} />}
 
-      <h3>Mijn doelen</h3>
-      <div className="card">
+      <Section title="Mijn doelen" hint={goals.length ? `${goals.length} ingesteld` : 'Nog niet ingesteld'}>
         {goals.length === 0 && <p className="muted">Nog geen doelen ingesteld.</p>}
         <GoalChips goals={goals} />
         <button className="primary big" onClick={props.onGoals}>
           {goals.length ? 'Doelen aanpassen' : 'Doelen instellen'}
         </button>
-      </div>
+      </Section>
 
-      <h3>Gewicht</h3>
       <button className="card linkcard" onClick={props.onWeight}>
         <span>
-          <strong>{latest ? `${formatNumber(latest.kg, 1)} kg` : 'Nog niet ingevuld'}</strong>
-          <small>{latest ? momentText(latest.at) : 'Tik om je gewicht in te vullen'}</small>
+          <strong>Gewicht</strong>
+          <small>{latest ? `${formatNumber(latest.kg, 1)} kg · ${momentText(latest.at)}` : 'Nog niet ingevuld'}</small>
         </span>
         <span aria-hidden="true">›</span>
       </button>
 
-      <h3>Basisgegevens</h3>
-      <BodyCard key={props.body.heightCm ?? 'leeg'} body={props.body} kg={latest?.kg} onSave={props.onBody} />
+      <Section title="Basisgegevens" hint="Lengte, geboortedatum, geslacht">
+        <BodyCard key={props.body.heightCm ?? 'leeg'} body={props.body} kg={latest?.kg} onSave={props.onBody} />
+      </Section>
 
       {CLOUD && (
         <>
-          <h3>Inloggen en wachtwoord</h3>
-          <Account session={session} />
+          <Section title="Inloggen en wachtwoord" hint={session.userId ? 'Ingelogd' : 'Niet ingelogd'}>
+            <Account session={session} />
+          </Section>
           {session.userId && (
-            <>
-              <h3>Delen</h3>
+            <Section title="Delen met vrienden" hint="Wie ziet je dagboek en doelen" open={props.section === 'sharing'}>
               {session.outdated ? (
                 <p className="warnings">Voer eerst de nieuwste schema.sql uit in Supabase.</p>
               ) : (
                 <Sharing session={session} status={props.syncStatus} />
               )}
-            </>
+            </Section>
           )}
         </>
       )}
 
-      <SettingsScreen onRestored={props.onRestored} />
+      <SettingsScreen onRestored={props.onRestored} openBackup={props.section === 'backup'} />
     </>
   )
 }

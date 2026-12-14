@@ -5,12 +5,14 @@ import { toDateString, today } from '../domain/dates'
 import { BLS_REFERENCE } from '../domain/bls'
 import { OFF_REFERENCE } from '../domain/off'
 import { LAST_BACKUP_KEY } from '../domain/reminder'
+import { Section } from './Section'
 
 interface Props {
   onRestored: () => void
+  openBackup?: boolean
 }
 
-export function SettingsScreen({ onRestored }: Props) {
+export function SettingsScreen({ onRestored, openBackup }: Props) {
   // Vooraf klaarzetten: iOS staat delen alleen direct na een tik toe.
   const [prepared, setPrepared] = useState<{ file: File; backup: Backup }>()
   const [last, setLast] = useState(() => localStorage.getItem(LAST_BACKUP_KEY))
@@ -100,8 +102,7 @@ export function SettingsScreen({ onRestored }: Props) {
       )}
       {message && <p className="card">{message}</p>}
 
-      <h3>Back-up</h3>
-      <div className="card">
+      <Section title="Back-up" hint={`Laatste: ${last ?? 'nog nooit'}`} open={openBackup}>
         <p>
           Je dagboek staat alleen op dit toestel. Bewaar af en toe een back-up, bijvoorbeeld in iCloud Drive via
           "Bewaar in Bestanden".
@@ -126,19 +127,17 @@ export function SettingsScreen({ onRestored }: Props) {
             />
           </label>
         </div>
-      </div>
+      </Section>
 
-      <h3>Delen</h3>
-      <div className="card">
+      <Section title="FattyPal doorsturen">
         <p>
           Stuur de link naar iemand in je kring. Die opent hem in Safari en zet de app op het beginscherm. Iedereen
           heeft een eigen dagboek; jouw gegevens gaan niet mee.
         </p>
         <button onClick={() => void shareApp()}>Deel FattyPal</button>
-      </div>
+      </Section>
 
-      <h3>Goed om te weten</h3>
-      <div className="card">
+      <Section title="Goed om te weten">
         <p>
           <strong>Onbekend</strong> is iets anders dan 0: bij een product staat dan "onbekend". In het dagtotaal telt zo'n
           waarde niet mee.
@@ -146,14 +145,13 @@ export function SettingsScreen({ onRestored }: Props) {
         <p>
           <strong>Rauw of bereid:</strong> kies het product zoals je het woog.
         </p>
-      </div>
+      </Section>
 
-      <h3>Bronnen</h3>
-      <div className="card">
+      <Section title="Bronnen">
         <p>{BLS_REFERENCE}</p>
         <p>{OFF_REFERENCE}</p>
         <p>{EFSA_REFERENCE}</p>
-      </div>
+      </Section>
       <p className="muted">Versie {__APP_VERSION__}</p>
     </>
   )

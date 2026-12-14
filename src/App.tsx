@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds, listDrinks, getDrinkSettings, saveDrinkSettings, entryDates, listPhrases, listUnitWeights } from './db'
 import { addDays, today, weekOf } from './domain/dates'
@@ -31,6 +31,7 @@ import { RecipeScreen } from './ui/RecipeScreen'
 import { SentenceScreen } from './ui/SentenceScreen'
 import { AccountScreen } from './ui/AccountScreen'
 import { WeightScreen } from './ui/WeightScreen'
+import { Toast, type Notice } from './ui/Toast'
 import type { Body, Weight } from './domain/body'
 
 // Pas laden bij het scannen; de barcodelezer is groot.
@@ -46,7 +47,7 @@ interface Target {
 }
 
 type Screen =
-  | { name: Tab }
+  | { name: Tab; section?: 'backup' | 'sharing' }
   | { name: 'goals' }
   | { name: 'weight' }
   | { name: 'friend'; id: string; username: string }
@@ -74,6 +75,11 @@ export function App() {
   const [bls, setBls] = useState<Product[]>()
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState<Notice>()
+  const closeNotice = useCallback(() => setNotice(undefined), [])
+  /** Waar je op het dagscherm stond toen je een venster opende. */
+  const scrollBefore = useRef(0)
+  const previousScreen = useRef<Screen>(screen)
   const [logged, setLogged] = useState<string[]>([])
   const [allDates, setAllDates] = useState<string[]>([])
   const [phrases, setPhrases] = useState<ReadonlyMap<string, string>>(new Map<string, string>())
@@ -157,13 +163,18 @@ export function App() {
     s.name === 'pick' || s.name === 'sentence' || s.name === 'amount' || ((s.name === 'scan' || s.name === 'productForm') && !!s.target)
   const popup = isPopup(screen)
 
-  useEffect(() => {
-    // Onder een venster blijft het dagscherm staan waar je was.
-    if (!popup) window.scrollTo(0, 0)
-  }, [screen.name, popup])
+  useLayoutEffect(() => {
+    const from = previousScreen.current
+    previousScreen.current = screen
+    // Onder een venster blijft het dagscherm staan waar je was, ook daarna.
+    if (isPopup(screen)) return
+    if (screen.name === 'day' && isPopup(from)) window.scrollTo(0, scrollBefore.current)
+    else if (screen.name !== from.name) window.scrollTo(0, 0)
+  }, [screen])
 
   const go = (next: Screen) => {
     setError('')
+    if (!popup && isPopup(next)) scrollBefore.current = screen.name === 'day' ? window.scrollY : 0
     // Vloeiende overgang waar de telefoon dat kan. Niet bij het openen van een
     // venster: samen met het omhoogschuiven hapert dat.
     // Ook niet via de navigatie: dan wordt het scherm even doorzichtig.
@@ -186,11 +197,36 @@ export function App() {
       await action()
     } catch {
       setError('Opslaan is niet gelukt. Er is niets veranderd.')
-      return
+      return false
     }
     reload()
     go(next)
+    return true
   }
+
+  /** Voert een wijziging uit en meldt die onderaan, met een weg terug. */
+  async function storeUndoable(action: () => Promise<unknown>, undo: () => Promise<unknown>, text: string) {
+    if (!(await store(action, { name: 'day' }))) return
+    setNotice({
+      id: Date.now(),
+      text,
+      undo: () => void undo().then(reload, () => setError('Ongedaan maken is niet gelukt.')),
+    })
+  }
+
+  const addEntries = (items: LogEntry[], action: () => Promise<unknown> = () => db.entries.bulkAdd(items)) =>
+    storeUndoable(
+      action,
+      () => db.entries.bulkDelete(items.map((e) => e.id)),
+      items.length === 1 ? `${items[0].name} toegevoegd` : `${items.length} producten toegevoegd`,
+    )
+
+  const deleteEntry = (entry: LogEntry) =>
+    storeUndoable(
+      () => db.entries.delete(entry.id),
+      () => db.entries.add(entry),
+      `${entry.name} gewist`,
+    )
 
   const entries = day?.date === date ? day.entries : undefined
 
@@ -235,7 +271,7 @@ export function App() {
         createdAt: new Date(start + i).toISOString(),
       }),
     )
-    void store(() => db.entries.bulkAdd(copies), { name: 'day' })
+    void addEntries(copies)
   }
 
   function dayScreen() {
@@ -255,14 +291,21 @@ export function App() {
             onCopy={copyMeal}
             drinks={day?.date === date ? day.drinks : []}
             drinkSettings={drinkSettings}
-            onDrink={(drink) => void store(() => db.drinks.add(drink), { name: 'day' })}
+            onDrink={(drink) =>
+              void storeUndoable(
+                () => db.drinks.add(drink),
+                () => db.drinks.delete(drink.id),
+                `${drink.kind === 'water' ? 'Water' : 'Koffie'} toegevoegd`,
+              )
+            }
+            onDelete={(entry) => void deleteEntry(entry)}
             onDeleteDrink={(id) => void store(() => db.drinks.delete(id), { name: 'day' })}
             backupDue={backupDue(
               localStorage.getItem(LAST_BACKUP_KEY),
               history.map((e) => e.date).sort()[0],
               now,
             )}
-            onSettings={() => go({ name: 'account' })}
+            onSettings={() => go({ name: 'account', section: 'backup' })}
           />
     )
   }
@@ -275,7 +318,7 @@ export function App() {
         return (
           <FriendsScreen
             session={session}
-            onSharing={() => go({ name: 'account' })}
+            onSharing={() => go({ name: 'account', section: 'sharing' })}
             onOpen={(id, username) => go({ name: 'friend', id, username })}
           />
         )
@@ -334,6 +377,7 @@ export function App() {
       case 'account':
         return (
           <AccountScreen
+            section={screen.section}
             session={session}
             syncStatus={syncStatus}
             goals={goals ?? []}
@@ -380,14 +424,12 @@ export function App() {
             weights={unitWeights}
             onBack={() => go({ name: 'pick', target })}
             onSave={(next, learned) =>
-              void store(
-                () =>
-                  db.transaction('rw', db.entries, db.phrases, db.weightsPerUnit, async () => {
-                    await db.entries.bulkAdd(next)
-                    await db.phrases.bulkPut(learned.phrases)
-                    await db.weightsPerUnit.bulkPut(learned.weights)
-                  }),
-                { name: 'day' },
+              void addEntries(next, () =>
+                db.transaction('rw', db.entries, db.phrases, db.weightsPerUnit, async () => {
+                  await db.entries.bulkAdd(next)
+                  await db.phrases.bulkPut(learned.phrases)
+                  await db.weightsPerUnit.bulkPut(learned.weights)
+                }),
               )
             }
           />
@@ -405,8 +447,8 @@ export function App() {
             product={product}
             entry={entry}
             onCancel={() => go(entry ? { name: 'day' } : { name: 'pick', target })}
-            onSave={(next) => store(() => db.entries.put(next), { name: 'day' })}
-            onDelete={(id) => store(() => db.entries.delete(id), { name: 'day' })}
+            onSave={(next) => (entry ? store(() => db.entries.put(next), { name: 'day' }) : addEntries([next], () => db.entries.put(next)))}
+            onDelete={(id) => (entry ? deleteEntry(entry) : store(() => db.entries.delete(id), { name: 'day' }))}
             onCorrect={(source) => go({ name: 'productForm', product: copyOf(source), target })}
           />
         )
@@ -507,6 +549,7 @@ export function App() {
         </Popup>
       )}
       </PhotosContext>
+      {notice && !popup && <Toast notice={notice} onClose={closeNotice} />}
       {tabs && (
         <nav>
           {(Object.keys(TABS) as Tab[]).map((tab, index) => (
