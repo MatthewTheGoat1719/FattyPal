@@ -4,7 +4,7 @@ import { dateLabel } from '../domain/dates'
 import { baseAmountFor, MEALS, snapshotOf, type LogEntry, type Meal } from '../domain/log'
 import { SOURCE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
-import { matchProduct, parseSentence, variants, type SentenceItem } from '../domain/sentence'
+import { matchProduct, parseSentence, splitWith, variants, type SentenceItem } from '../domain/sentence'
 import { valueText } from '../lib/amount'
 import { formatNumber, parseNumber } from '../lib/number'
 
@@ -72,7 +72,7 @@ export function SentenceScreen(props: Props) {
   const [parsed] = useState(() => parseSentence(props.text))
   const [meal, setMeal] = useState<Meal>(parsed.meal ?? props.target.meal)
   const [rows, setRows] = useState<Row[]>(() =>
-    parsed.items.map((item) => ({
+    parsed.items.flatMap((item) => splitWith(item, props.products, props.phrases, props.used)).map((item) => ({
       item,
       ...matchProduct(item.name, props.products, props.phrases, props.used),
       typed: '',
@@ -196,6 +196,11 @@ export function SentenceScreen(props: Props) {
               </button>
             ))}
           </div>
+          {!ready && (
+            <p className="muted center" role="status">
+              Nog invullen bij: {rows.filter((_, i) => !results[i].log).map((row) => row.item.name).join(', ')}
+            </p>
+          )}
           <div className="savebar">
             <button type="button" className="primary big" disabled={!ready} onClick={save}>
               Voeg {rows.length} toe aan {MEALS[meal].toLowerCase()}

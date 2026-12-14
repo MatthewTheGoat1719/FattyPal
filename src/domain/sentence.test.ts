@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Product } from './product'
-import { matchProduct, parseSentence, variants } from './sentence'
+import { matchProduct, parseSentence, splitWith, variants } from './sentence'
 
 const items = (text: string) => parseSentence(text).items
 
@@ -90,5 +90,27 @@ describe('product bij een woord', () => {
     expect(matchProduct('eieren', products, new Map(), none).product?.id).toBe('3')
     expect(matchProduct('snoeppaprikas', products, new Map([['snoeppaprika', '2']]), none).product?.id).toBe('2')
     expect(matchProduct('banaan', products, new Map(), new Set(['2'])).product?.id).toBe('2')
+  })
+})
+
+describe('zoals dicteren het schrijft', () => {
+  it('kent "Eén" en "één"', () => {
+    for (const text of ['Eén banaan.', 'één banaan', 'Ik heb eén banaan op']) {
+      expect(items(text)).toEqual([{ name: 'banaan', quantity: 1, unit: 'stuk' }])
+    }
+  })
+
+  it('splitst "met" alleen als het geheel niets oplevert', () => {
+    const list = [product('1', 'Brood'), product('2', 'Kaas'), product('3', 'Kwark met aardbei')]
+    const split = (name: string) => splitWith({ name, quantity: 2, unit: 'stuk' }, list, new Map(), none)
+    expect(split('boterham met kaas')).toEqual([{ name: 'boterham', quantity: 2, unit: 'stuk' }, { name: 'kaas' }])
+    expect(split('kwark met aardbei')).toHaveLength(1)
+  })
+
+  it('stelt bij een boterham brood voor, geen ham', () => {
+    const list = [product('1', 'Brood'), product('2', 'Ham')]
+    const match = matchProduct('boterhammen', list, new Map(), none)
+    expect(match.product).toBeUndefined()
+    expect(match.suggestions.map((p) => p.id)).toEqual(['1'])
   })
 })

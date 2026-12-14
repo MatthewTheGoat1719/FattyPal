@@ -93,6 +93,8 @@ function parsePart(part: string): SentenceItem | undefined {
 
 export function parseSentence(sentence: string): { items: SentenceItem[]; meal?: Meal } {
   let text = sentence.toLocaleLowerCase('nl').replace(/[’‘]/g, "'").replace(/[!?"]/g, ' ')
+  // Dicteren schrijft "Eén" of "één".
+  text = text.normalize('NFC').replace(/(?<![\p{L}])[eé][eé]n(?![\p{L}])/gu, 'een')
   let meal: Meal | undefined
   for (const [pattern, value] of MEAL_WORDS) {
     if (pattern.test(text)) {
@@ -141,6 +143,26 @@ export function variants(name: string): string[] {
   return [...new Set(result)]
 }
 
+/** Alledaagse woorden die zo niet in de database staan. */
+const SYNONYMS: Record<string, string> = { boterham: 'brood', boterhammetje: 'brood', yoghurtje: 'yoghurt' }
+
+/**
+ * "boterham met kaas" wordt twee onderdelen, maar alleen als het geheel niets
+ * oplevert. Het tweede deel heeft geen hoeveelheid: die vraagt de app.
+ */
+export function splitWith(
+  item: SentenceItem,
+  products: Product[],
+  remembered: ReadonlyMap<string, string>,
+  used: ReadonlySet<string>,
+): SentenceItem[] {
+  const parts = item.name.split(' met ')
+  if (parts.length < 2) return [item]
+  const whole = matchProduct(item.name, products, remembered, used)
+  if (whole.product || whole.suggestions.length) return [item]
+  return [{ ...item, name: parts[0] }, ...parts.slice(1).map((name) => ({ name }))]
+}
+
 export interface Match {
   /** Alleen gevuld als er geen twijfel is. */
   product?: Product
@@ -164,6 +186,10 @@ export function matchProduct(
     suggestions = searchProducts(products, candidate, used).slice(0, 6)
     form = candidate
     if (suggestions.length) break
+  }
+  if (!suggestions.length) {
+    const other = forms.map((f) => SYNONYMS[f]).find(Boolean)
+    if (other) suggestions = searchProducts(products, other, used).slice(0, 6)
   }
   // Niets gevonden: stel bij een samengesteld woord het laatste deel voor
   // (snoeppaprika -> paprika). Alleen voorstellen, nooit zelf kiezen.
