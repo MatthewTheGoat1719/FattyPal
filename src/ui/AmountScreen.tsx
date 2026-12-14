@@ -28,8 +28,9 @@ interface Props {
 export function AmountScreen({ target, product, entry, onSave, onDelete, onCancel, onCorrect, previous, favorite, onFavorite }: Props) {
   const [food] = useState(() => entry ?? snapshotOf(product!))
   const units = unitsFor(food)
-  const start = entry ?? (previous && units.includes(previous.unit) ? previous : undefined)
-  const [unit, setUnit] = useState(start?.unit ?? units[0])
+  // Altijd in gram of ml beginnen; een portie kies je zelf. Alleen een bestaande regel houdt zijn eenheid.
+  const start = entry ?? (previous && previous.unit === food.basis ? previous : undefined)
+  const [unit, setUnit] = useState(start?.unit ?? food.basis)
   const isUnit = unit === 'g' || unit === 'ml'
   const [text, setText] = useState(() => (start ? String(start.quantity).replace('.', ',') : isUnit ? '' : '1'))
   const [meal, setMeal] = useState(target.meal)
