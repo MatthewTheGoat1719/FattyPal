@@ -1926,3 +1926,65 @@ nav button[aria-current]:not(.add) {
 .macro .bar i.over {
   background: var(--bad);
 }
+
+/* ---------- versie 3.4: water en koffie ---------- */
+.drinks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.drinkhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem;
+}
+.drinkhead h3 {
+  margin: 0;
+}
+.drinkhead > span {
+  text-align: right;
+}
+.drinks small {
+  color: var(--muted);
+}
+.waterbar {
+  display: block;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+.waterbar i {
+  display: block;
+  height: 100%;
+  background: #4ea8ff;
+}
+.drinks .own {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.drinks .own label {
+  flex: 1;
+  min-width: 0;
+}
+.drinks .own input {
+  width: 100%;
+}
+.drinkrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+.drinkrow button.link {
+  flex: none;
+  width: auto;
+}
+.drinkrow span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}

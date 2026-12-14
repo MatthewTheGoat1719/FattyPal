@@ -1,9 +1,10 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds } from './db'
+import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds, listDrinks, getDrinkSettings, saveDrinkSettings } from './db'
 import { addDays, today, weekOf } from './domain/dates'
 import { blsToProduct, type BlsFood } from './domain/bls'
 import type { Goal } from './domain/goals'
+import { DEFAULT_SETTINGS, type Drink, type DrinkSettings } from './domain/drinks'
 import type { LogEntry, Meal } from './domain/log'
 import type { Product } from './domain/product'
 import { backupDue, LAST_BACKUP_KEY } from './domain/reminder'
@@ -61,7 +62,8 @@ export function App() {
   const [now, setNow] = useState(today)
   const date = pickedDate ?? now
   const [products, setProducts] = useState<Product[]>()
-  const [day, setDay] = useState<{ date: string; entries: LogEntry[]; before: LogEntry[] }>()
+  const [day, setDay] = useState<{ date: string; entries: LogEntry[]; before: LogEntry[]; drinks: Drink[] }>()
+  const [drinkSettings, setDrinkSettings] = useState<DrinkSettings>(DEFAULT_SETTINGS)
   const [history, setHistory] = useState<LogEntry[]>([])
   const [favorites, setFavorites] = useState<string[]>([])
   const [goals, setGoals] = useState<Goal[]>()
@@ -94,11 +96,14 @@ export function App() {
       usedProductIds(),
       db.shared.toArray(),
       listPhotos(),
+      listDrinks(date),
+      getDrinkSettings(),
     ])
-      .then(([p, entries, before, g, latest, f, days, w, b, u, others, pictures]) => {
+      .then(([p, entries, before, g, latest, f, days, w, b, u, others, pictures, drinks, settings]) => {
         if (!current) return
         setProducts(p)
-        setDay({ date, entries, before })
+        setDay({ date, entries, before, drinks })
+        setDrinkSettings(settings)
         setGoals(g)
         setHistory(latest)
         setFavorites(f)
@@ -234,6 +239,10 @@ export function App() {
             onDetails={() => go({ name: 'details' })}
             previousDay={day?.date === date ? day.before : []}
             onCopy={copyMeal}
+            drinks={day?.date === date ? day.drinks : []}
+            drinkSettings={drinkSettings}
+            onDrink={(drink) => void store(() => db.drinks.add(drink), { name: 'day' })}
+            onDeleteDrink={(id) => void store(() => db.drinks.delete(id), { name: 'day' })}
             backupDue={backupDue(
               localStorage.getItem(LAST_BACKUP_KEY),
               history.map((e) => e.date).sort()[0],
@@ -285,7 +294,13 @@ export function App() {
         )
       case 'goals':
         return goals ? (
-          <GoalsScreen goals={goals} onSave={(next) => store(() => saveGoals(next), { name: 'account' })} />
+          <GoalsScreen
+            goals={goals}
+            drinks={drinkSettings}
+            onSave={(next, settings) =>
+              store(() => Promise.all([saveGoals(next), saveDrinkSettings(settings)]), { name: 'account' })
+            }
+          />
         ) : null
       case 'weight':
         return (

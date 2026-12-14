@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { addDays, today } from '../domain/dates'
+import type { Drink, DrinkSettings } from '../domain/drinks'
 import type { Goal } from '../domain/goals'
 import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
 import { valueText } from '../lib/amount'
@@ -7,6 +8,7 @@ import { quantityText } from '../lib/quantity'
 import { Swipe } from './Swipe'
 import { DailyPost } from './DailyPost'
 import { DateNav } from './DateNav'
+import { Drinks } from './Drinks'
 import type { Session } from '../cloud/useSession'
 import { Icon } from './Icons'
 import { Logo } from './Logo'
@@ -35,6 +37,10 @@ interface Props {
   /** Regels van de dag ervoor, om een maaltijd te kopiëren. */
   previousDay: LogEntry[]
   onCopy: (items: LogEntry[], meal: Meal) => void
+  drinks: Drink[]
+  drinkSettings: DrinkSettings
+  onDrink: (drink: Drink) => void
+  onDeleteDrink: (id: string) => void
 }
 
 export function DayScreen(props: Props) {
@@ -123,6 +129,13 @@ export function DayScreen(props: Props) {
               </section>
             )
           })}
+          <Drinks
+            date={date}
+            drinks={props.drinks}
+            settings={props.drinkSettings}
+            onAdd={props.onDrink}
+            onDelete={props.onDeleteDrink}
+          />
         </div>
       )}
     </Swipe>

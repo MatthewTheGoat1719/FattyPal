@@ -1,5 +1,6 @@
 import { Dexie, type Table } from 'dexie'
 import type { Body, Weight } from './domain/body'
+import { DEFAULT_SETTINGS, type Drink, type DrinkSettings } from './domain/drinks'
 import type { Goal } from './domain/goals'
 import type { LogEntry } from './domain/log'
 import type { Product } from './domain/product'
@@ -27,6 +28,8 @@ export class FattyPalDb extends Dexie {
   weights!: Table<Weight, string>
   body!: Table<Body & { key: string }, string>
   photos!: Table<Photo, string>
+  drinks!: Table<Drink, string>
+  settings!: Table<DrinkSettings & { key: string }, string>
 
   constructor() {
     super('fattypal')
@@ -38,6 +41,7 @@ export class FattyPalDb extends Dexie {
     this.version(5).stores({ weights: 'id, at', body: 'key' })
     this.version(6).stores({ shared: 'id' })
     this.version(7).stores({ photos: 'id' })
+    this.version(8).stores({ drinks: 'id, date', settings: 'key' })
   }
 }
 
@@ -85,6 +89,18 @@ export async function listPhotos(): Promise<Map<string, string>> {
 
 export const savePhoto = (id: string, data: string | undefined) =>
   data ? db.photos.put({ id, data }) : db.photos.delete(id)
+
+export async function listDrinks(date: string): Promise<Drink[]> {
+  const drinks = await db.drinks.where('date').equals(date).toArray()
+  return drinks.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+}
+
+export async function getDrinkSettings(): Promise<DrinkSettings> {
+  const { key: _, ...settings } = (await db.settings.get('drinks')) ?? { key: 'drinks', ...DEFAULT_SETTINGS }
+  return settings
+}
+
+export const saveDrinkSettings = (settings: DrinkSettings) => db.settings.put({ ...settings, key: 'drinks' })
 
 export const listWeights = () => db.weights.orderBy('at').toArray()
 

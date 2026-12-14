@@ -138,7 +138,7 @@ in de geïnstalleerde app. Vereist opnieuw uitvoeren van supabase/schema.sql.
 
 NEVO is vervangen door BLS 4.0 (zie CLAUDE.md). Fase 3 hierboven beschrijft de oude stand.
 
-## Versie 3.3 t/m 3.8 (voorstel, wacht op akkoord)
+## Versie 3.3 t/m 3.8 (akkoord 2026-12-14; 3.3 en 3.4 gebouwd)
 Gekozen op 2026-12-14. Elke stap gaat los online.
 
 1. 3.3 Gram eerst: bij het toevoegen staat altijd gram (of ml) gekozen. Porties

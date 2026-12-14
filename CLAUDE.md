@@ -95,6 +95,13 @@ Gratis: geen betaalde diensten, geen Mac.
   namen van alle accounts die nog geen vriend zijn (functie other_users). Alleen
   namen; foto, tekst en dagboek blijven voor vrienden.
 
+- Versie 3.3: bij toevoegen staat altijd gram (of ml) gekozen, niet een portie.
+
+- Versie 3.4: water en koffie onderaan het dagscherm (glas standaard 250 ml, zelf
+  in te stellen). Cafeïne is altijd een schatting (EFSA: filterkoffie 200 ml 90 mg,
+  espresso 60 ml 80 mg). Koffie telt niet als water. Zie PLAN.md voor 3.5 t/m 3.8
+  (akkoord op 2026-12-14).
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

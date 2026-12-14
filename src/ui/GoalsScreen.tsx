@@ -1,16 +1,20 @@
 import { useState } from 'react'
+import { isVolume, type DrinkSettings } from '../domain/drinks'
 import { defaultKind, GOAL_KINDS, type Goal, type GoalKind } from '../domain/goals'
 import { isSub, MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
 import { parseNumber } from '../lib/number'
 
 interface Props {
   goals: Goal[]
-  onSave: (goals: Goal[]) => void
+  drinks: DrinkSettings
+  onSave: (goals: Goal[], drinks: DrinkSettings) => void
 }
 
 type Rows = Partial<Record<NutrientKey, { kind?: GoalKind; value?: string }>>
 
-export function GoalsScreen({ goals, onSave }: Props) {
+export function GoalsScreen({ goals, drinks, onSave }: Props) {
+  const [glass, setGlass] = useState(() => String(drinks.glass).replace('.', ','))
+  const [water, setWater] = useState(() => (drinks.goal === undefined ? '' : String(drinks.goal).replace('.', ',')))
   const [rows, setRows] = useState<Rows>(() =>
     Object.fromEntries(goals.map((g) => [g.key, { kind: g.kind, value: String(g.value).replace('.', ',') }])),
   )
@@ -26,8 +30,12 @@ export function GoalsScreen({ goals, onSave }: Props) {
       if (value === undefined) wrong.push(`${NUTRIENTS[key].label}: "${text}" is geen getal.`)
       else next.push({ key, kind: rows[key]?.kind ?? defaultKind(key), value })
     }
+    const size = parseNumber(glass.trim())
+    const goal = water.trim() ? parseNumber(water.trim()) : undefined
+    if (size === undefined || !isVolume(size)) wrong.push('Glas: vul een aantal ml tussen 1 en 5000 in.')
+    if (water.trim() && (goal === undefined || !isVolume(goal))) wrong.push('Waterdoel: vul een aantal ml tussen 1 en 5000 in.')
     setErrors(wrong)
-    if (wrong.length === 0) onSave(next)
+    if (wrong.length === 0) onSave(next, { glass: size!, goal })
   }
 
   const row = (key: NutrientKey) => (
@@ -77,6 +85,16 @@ export function GoalsScreen({ goals, onSave }: Props) {
         </ul>
       )}
       <div className="card">{MAIN_KEYS.map(row)}</div>
+      <div className="card">
+        <label>
+          Water per dag (ml)
+          <input inputMode="decimal" placeholder="geen" value={water} onChange={(e) => setWater(e.target.value)} />
+        </label>
+        <label>
+          Mijn glas (ml)
+          <input inputMode="decimal" value={glass} onChange={(e) => setGlass(e.target.value)} />
+        </label>
+      </div>
       <details>
         <summary>Meer voedingsstoffen</summary>
         <div className="card">{OTHER_KEYS.map(row)}</div>

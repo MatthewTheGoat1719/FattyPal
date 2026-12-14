@@ -1,5 +1,6 @@
 import { db, type DayNote, type Photo } from './db'
 import { isPhoto } from './cloud/cards'
+import { isCaffeine, isVolume, type Drink, type DrinkSettings } from './domain/drinks'
 import { isHeightValue, isWeightValue, type Body, type Weight } from './domain/body'
 import { GOAL_KINDS, type Goal } from './domain/goals'
 import { MEALS, type LogEntry } from './domain/log'
@@ -23,6 +24,9 @@ export interface Backup {
   body?: (Body & { key: string })[]
   /** Ontbreekt in back-ups van vóór versie 2.3. */
   photos?: Photo[]
+  /** Ontbreken in back-ups van vóór versie 3.4. */
+  drinks?: Drink[]
+  settings?: (DrinkSettings & { key: string })[]
 }
 
 export async function createBackup(now = new Date()): Promise<Backup> {
@@ -38,6 +42,8 @@ export async function createBackup(now = new Date()): Promise<Backup> {
     weights: await db.weights.toArray(),
     body: await db.body.toArray(),
     photos: await db.photos.toArray(),
+    drinks: await db.drinks.toArray(),
+    settings: await db.settings.toArray(),
   }))
 }
 
@@ -117,6 +123,22 @@ export function parseBackup(text: string): Backup {
   if (data.photos !== undefined && !valid(data.photos, { id: isText, data: isPhoto })) {
     throw new Error('Dit back-upbestand is beschadigd. Er is niets veranderd.')
   }
+  const volume = (v: unknown) => typeof v === 'number' && isVolume(v)
+  const drinkShape = {
+    id: isText,
+    date: isText,
+    createdAt: isText,
+    kind: (v: unknown) => v === 'water' || v === 'coffee',
+    ml: volume,
+    caffeine: (v: unknown) => v === undefined || (typeof v === 'number' && isCaffeine(v)),
+  }
+  const settingsShape = { key: isText, glass: volume, goal: (v: unknown) => v === undefined || volume(v) }
+  if (
+    (data.drinks !== undefined && !valid(data.drinks, drinkShape)) ||
+    (data.settings !== undefined && !valid(data.settings, settingsShape))
+  ) {
+    throw new Error('Dit back-upbestand is beschadigd. Er is niets veranderd.')
+  }
   return data as unknown as Backup
 }
 
@@ -132,6 +154,8 @@ export async function restoreBackup(backup: Backup): Promise<void> {
     await db.weights.bulkAdd(backup.weights ?? [])
     await db.body.bulkAdd(backup.body ?? [])
     await db.photos.bulkAdd(backup.photos ?? [])
+    await db.drinks.bulkAdd(backup.drinks ?? [])
+    await db.settings.bulkAdd(backup.settings ?? [])
   })
 }
 
