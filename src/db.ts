@@ -102,6 +102,11 @@ export async function getDrinkSettings(): Promise<DrinkSettings> {
 
 export const saveDrinkSettings = (settings: DrinkSettings) => db.settings.put({ ...settings, key: 'drinks' })
 
+/** Alle datums waarop er eten in het dagboek staat. */
+export async function entryDates(): Promise<string[]> {
+  return (await db.entries.orderBy('date').uniqueKeys()) as string[]
+}
+
 export const listWeights = () => db.weights.orderBy('at').toArray()
 
 export async function getBody(): Promise<Body> {

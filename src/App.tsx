@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds, listDrinks, getDrinkSettings, saveDrinkSettings } from './db'
+import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds, listDrinks, getDrinkSettings, saveDrinkSettings, entryDates } from './db'
 import { addDays, today, weekOf } from './domain/dates'
 import { blsToProduct, type BlsFood } from './domain/bls'
 import type { Goal } from './domain/goals'
@@ -9,6 +9,7 @@ import type { LogEntry, Meal } from './domain/log'
 import type { Product } from './domain/product'
 import { backupDue, LAST_BACKUP_KEY } from './domain/reminder'
 import { recentEntries, relog } from './domain/repeat'
+import { streak } from './domain/streak'
 import { AddFood } from './ui/AddFood'
 import { mealForHour } from './domain/meals'
 import { AmountScreen } from './ui/AmountScreen'
@@ -71,6 +72,7 @@ export function App() {
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
   const [logged, setLogged] = useState<string[]>([])
+  const [allDates, setAllDates] = useState<string[]>([])
   const [used, setUsed] = useState<ReadonlySet<string>>(new Set<string>())
   const [weights, setWeights] = useState<Weight[]>([])
   const [body, setBody] = useState<Body>({})
@@ -98,8 +100,9 @@ export function App() {
       listPhotos(),
       listDrinks(date),
       getDrinkSettings(),
+      entryDates(),
     ])
-      .then(([p, entries, before, g, latest, f, days, w, b, u, others, pictures, drinks, settings]) => {
+      .then(([p, entries, before, g, latest, f, days, w, b, u, others, pictures, drinks, settings, dates]) => {
         if (!current) return
         setProducts(p)
         setDay({ date, entries, before, drinks })
@@ -108,6 +111,7 @@ export function App() {
         setHistory(latest)
         setFavorites(f)
         setLogged(days)
+        setAllDates(dates)
         setWeights(w)
         setBody(b)
         setUsed(u)
@@ -231,6 +235,7 @@ export function App() {
             date={date}
             entries={entries}
             logged={logged}
+            streak={streak(allDates, now)}
             session={session}
             goals={goals ?? []}
             onDate={(next) => setPickedDate(next === today() ? null : next)}

@@ -28,6 +28,8 @@ interface Props {
   session: Session
   /** Datums van deze week waarop iets is gelogd. */
   logged: string[]
+  /** Dagen achter elkaar gelogd, tot en met vandaag. */
+  streak: number
   onDate: (date: string) => void
   onAdd: (meal: Meal) => void
   onOpen: (entry: LogEntry) => void
@@ -62,6 +64,12 @@ export function DayScreen(props: Props) {
       <DailyPost key={`bericht-${date}`} date={date} session={props.session} />
 
       <DateNav date={date} logged={props.logged} onDate={show} onStep={move} />
+
+      {date === today() && props.streak > 0 && (
+        <p className="streak">
+          <b>{props.streak}</b> {props.streak === 1 ? 'dag' : 'dagen'} achter elkaar gelogd
+        </p>
+      )}
 
       {!installed() && (
         <div className="warnings">

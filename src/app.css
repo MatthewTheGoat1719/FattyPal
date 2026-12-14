@@ -1988,3 +1988,15 @@ nav button[aria-current]:not(.add) {
   display: flex;
   flex-direction: column;
 }
+
+/* ---------- versie 3.5: reeks ---------- */
+.streak {
+  margin: 0 0 0.8rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.streak b {
+  color: #ff5a5f;
+  font-size: 1.05rem;
+}
