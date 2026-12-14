@@ -187,10 +187,9 @@ export function matchProduct(
     form = candidate
     if (suggestions.length) break
   }
-  if (!suggestions.length) {
-    const other = forms.map((f) => SYNONYMS[f]).find(Boolean)
-    if (other) suggestions = searchProducts(products, other, used).slice(0, 6)
-  }
+  // Een synoniem gaat voor: anders levert "boterham" alleen boterhamworst op.
+  const other = forms.map((f) => SYNONYMS[f]).find(Boolean)
+  if (other) suggestions = searchProducts(products, other, used).slice(0, 6)
   // Niets gevonden: stel bij een samengesteld woord het laatste deel voor
   // (snoeppaprika -> paprika). Alleen voorstellen, nooit zelf kiezen.
   if (!suggestions.length && !name.includes(' ')) {

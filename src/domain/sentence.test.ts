@@ -108,7 +108,7 @@ describe('zoals dicteren het schrijft', () => {
   })
 
   it('stelt bij een boterham brood voor, geen ham', () => {
-    const list = [product('1', 'Brood'), product('2', 'Ham')]
+    const list = [product('1', 'Brood'), product('2', 'Ham'), product('3', 'Boterhamworst')]
     const match = matchProduct('boterhammen', list, new Map(), none)
     expect(match.product).toBeUndefined()
     expect(match.suggestions.map((p) => p.id)).toEqual(['1'])
