@@ -168,3 +168,20 @@ Gekozen op 2026-12-14. Elke stap gaat los online.
    naar een eigen doel (minimaal, maximaal of streef); een eigen doel gaat voor
    het advies, en je kunt terug naar het advies. Eerst bron en
    gebruiksvoorwaarden controleren; onbekend blijft leeg.
+
+## Versie 3.9: typen of inspreken (voorstel, wacht op akkoord)
+Gekozen op 2026-12-14 (D en E).
+
+1. Bij toevoegen een veld "Typ of spreek in wat je at", bijvoorbeeld
+   "2 snoeppaprika en 1 ei" of "150 g kwark en een banaan". Inspreken gaat met de
+   microfoon van het iPhone-toetsenbord; de app zelf neemt niets op.
+2. Het ontleden gebeurt op het toestel: gratis, zonder internet en zonder AI.
+   Getallen (ook "een", "twee", "halve"), eenheden (g, ml, stuk, portienamen) en
+   "en" of komma als scheiding.
+3. Altijd eerst een controlescherm: per onderdeel het gevonden product (met
+   andere keuzes), de hoeveelheid en de kcal. Niets wordt gelogd zonder bevestigen.
+   Niet gevonden of twijfel: zelf kiezen, nooit gokken.
+4. Aantal stuks zonder bekend stukgewicht: de app vraagt het aantal gram, en
+   onthoudt dat gewicht voor de volgende keer (op het toestel, in de back-up).
+   Nooit een geschat gewicht.
+5. Unit tests voor het ontleden en het omrekenen.
