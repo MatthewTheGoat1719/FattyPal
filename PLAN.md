@@ -137,3 +137,22 @@ in de geïnstalleerde app. Vereist opnieuw uitvoeren van supabase/schema.sql.
 ## Versie 2.0
 
 NEVO is vervangen door BLS 4.0 (zie CLAUDE.md). Fase 3 hierboven beschrijft de oude stand.
+
+## Versie 3.3 t/m 3.7 (voorstel, wacht op akkoord)
+Gekozen op 2026-12-14. Elke stap gaat los online.
+
+1. 3.3 Water: op het dagscherm een vakje met knoppen voor een glas (250 ml) en
+   een zelfgekozen hoeveelheid, met een dagdoel (bij Doelen). Blijft op het
+   toestel en gaat mee in de back-up; wordt niet gedeeld.
+2. 3.4 Reeks: op het dagscherm hoeveel dagen achter elkaar je hebt gelogd.
+   Vandaag nog niets gelogd breekt de reeks niet.
+3. 3.5 Maaltijd overnemen: bij een vriend de knop "Neem over" per maaltijd; de
+   regels komen met dezelfde waarden in je eigen dagboek, op de dag en maaltijd
+   die je kiest.
+4. 3.6 Reageren: een duimpje en een kort berichtje op de dag van een vriend.
+   Alleen zichtbaar voor de eigenaar en de schrijver. Nieuwe tabel met row level
+   security en tests; vraagt opnieuw schema.sql uitvoeren.
+5. 3.7 Advieswaarden: bij vitamines en mineralen de aanbevolen hoeveelheid per
+   dag (EFSA), op basis van geslacht en leeftijd bij Basisgegevens. Alleen ter
+   informatie, geen doel en geen waarschuwing. Eerst bron en gebruiksvoorwaarden
+   controleren; onbekend blijft leeg.
