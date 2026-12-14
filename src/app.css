@@ -2000,3 +2000,17 @@ nav button[aria-current]:not(.add) {
   color: #ff5a5f;
   font-size: 1.05rem;
 }
+
+/* ---------- versie 3.6: overnemen van een vriend ---------- */
+.takeover {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+.takeover > button.link {
+  align-self: flex-start;
+}
+.takeover small {
+  color: var(--muted);
+}

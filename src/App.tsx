@@ -8,7 +8,7 @@ import { DEFAULT_SETTINGS, type Drink, type DrinkSettings } from './domain/drink
 import type { LogEntry, Meal } from './domain/log'
 import type { Product } from './domain/product'
 import { backupDue, LAST_BACKUP_KEY } from './domain/reminder'
-import { recentEntries, relog } from './domain/repeat'
+import { recentEntries, relog, takeOver } from './domain/repeat'
 import { streak } from './domain/streak'
 import { AddFood } from './ui/AddFood'
 import { mealForHour } from './domain/meals'
@@ -278,6 +278,10 @@ export function App() {
             shared={shared}
             onProduct={(product) => go({ name: 'view', product, back: screen })}
             onBack={() => go({ name: 'friends' })}
+            onTake={async (items, to, meal) => {
+              await db.entries.bulkAdd(takeOver(items, to, meal))
+              reload()
+            }}
           />
         )
       case 'details':

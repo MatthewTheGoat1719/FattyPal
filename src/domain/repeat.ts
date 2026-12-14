@@ -29,3 +29,31 @@ export function relog(
   }
   return { ...structuredClone(previous), ...target }
 }
+
+/**
+ * Regels van een vriend in je eigen dagboek: dezelfde waarden, als nieuwe
+ * regels. Alleen de bekende velden gaan mee.
+ */
+export function takeOver(items: LogEntry[], date: string, meal: Meal, now = new Date()): LogEntry[] {
+  return items.map((item, i) => ({
+    ...structuredClone({
+      productId: item.productId,
+      name: item.name,
+      brand: item.brand,
+      source: item.source,
+      sourceVersion: item.sourceVersion,
+      basis: item.basis,
+      density: item.density,
+      portions: item.portions,
+      per100: item.per100,
+      quantity: item.quantity,
+      unit: item.unit,
+      amount: item.amount,
+    }),
+    id: crypto.randomUUID(),
+    date,
+    meal,
+    // Elke regel een milliseconde later, zodat de volgorde gelijk blijft.
+    createdAt: new Date(now.getTime() + i).toISOString(),
+  }))
+}

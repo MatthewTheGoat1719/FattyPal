@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { snapshotOf, type LogEntry } from './log'
 import type { Product } from './product'
-import { recentEntries, relog } from './repeat'
+import { recentEntries, relog, takeOver } from './repeat'
 
 const product = (energy: number, portion = 35): Product => ({
   id: 'p1',
@@ -49,5 +49,28 @@ describe('recentEntries', () => {
     const other = { ...old, id: 'e4', productId: 'p2', createdAt: '2026-12-11T08:00:00Z' }
     expect(recentEntries([old, other, later]).map((e) => e.id)).toEqual(['e3', 'e4'])
     expect(recentEntries([old, other], 1)).toHaveLength(1)
+  })
+})
+
+describe('overnemen van een vriend', () => {
+  it('maakt nieuwe regels met dezelfde waarden in de gekozen maaltijd', () => {
+    const theirs = [old, { ...old, id: 'e9' }]
+    const mine = takeOver(theirs, '2026-12-14', 'dinner', new Date('2026-12-14T18:00:00Z'))
+    expect(mine.map((e) => [e.date, e.meal, e.amount])).toEqual([
+      ['2026-12-14', 'dinner', 70],
+      ['2026-12-14', 'dinner', 70],
+    ])
+    expect(mine[0].per100).toEqual(old.per100)
+    expect(mine[0].id).not.toBe(old.id)
+    expect(mine[0].id).not.toBe(mine[1].id)
+    expect(mine[0].createdAt < mine[1].createdAt).toBe(true)
+  })
+
+  it('laat het origineel met rust en neemt geen onbekende velden mee', () => {
+    const theirs = { ...old, extra: 'x' } as LogEntry
+    const [mine] = takeOver([theirs], '2026-12-14', 'lunch')
+    expect('extra' in mine).toBe(false)
+    mine.per100.energy!.amount = 1
+    expect(old.per100.energy!.amount).toBe(240)
   })
 })

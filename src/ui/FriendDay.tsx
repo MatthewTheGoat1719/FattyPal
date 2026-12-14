@@ -18,6 +18,7 @@ import { Icon } from './Icons'
 import { totalText } from './NutrientRow'
 import { Overview } from './Overview'
 import { Swipe } from './Swipe'
+import { TakeOver } from './TakeOver'
 import { Thumb } from './photos'
 
 interface Data {
@@ -35,10 +36,12 @@ interface Props {
   shared: Product[]
   onProduct: (product: Product) => void
   onBack: () => void
+  /** Zet deze regels in je eigen dagboek. */
+  onTake: (items: LogEntry[], date: string, meal: Meal) => Promise<void>
 }
 
 /** Het profiel van een vriend: alleen kijken. */
-export function FriendDay({ id, username, shared, onProduct, onBack }: Props) {
+export function FriendDay({ id, username, shared, onProduct, onBack, onTake }: Props) {
   const [date, setDate] = useState(today)
   const [data, setData] = useState<Data>()
   const [error, setError] = useState('')
@@ -202,6 +205,7 @@ export function FriendDay({ id, username, shared, onProduct, onBack }: Props) {
                     })}
                   </ul>
                 )}
+                {items.length > 0 && <TakeOver meal={meal} onTake={(to, as) => onTake(items, to, as)} />}
               </section>
             )
           })}
