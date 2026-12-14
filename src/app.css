@@ -2014,3 +2014,37 @@ nav button[aria-current]:not(.add) {
 .takeover small {
   color: var(--muted);
 }
+
+/* ---------- versie 3.7: reacties en drinken van vrienden ---------- */
+.reactions li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.4rem 0;
+}
+.reactions li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reactions button.link {
+  flex: none;
+  width: auto;
+}
+.reactto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.reactto input {
+  flex: 1;
+  min-width: 0;
+}
+.reactto .pills {
+  margin: 0;
+}
+.reactto small {
+  flex-basis: 100%;
+  color: var(--muted);
+}

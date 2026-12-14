@@ -461,3 +461,64 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.other_users() from public, anon, authenticated;
 grant execute on function public.other_users() to authenticated;
+
+-- ---------- Water en koffie delen, en reageren (versie 3.7) ----------
+
+-- Water en koffie horen bij het dagboek: dezelfde regels als de logregels.
+create table if not exists public.drinks (
+  user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  id text not null check (char_length(id) <= 64),
+  date date not null,
+  data jsonb not null check (pg_column_size(data) <= 1000),
+  primary key (user_id, id)
+);
+create index if not exists drinks_day on public.drinks (user_id, date);
+alter table public.drinks enable row level security;
+revoke all on public.drinks from anon, authenticated;
+grant select, insert, update, delete on public.drinks to authenticated;
+
+drop policy if exists "drinken lezen" on public.drinks;
+create policy "drinken lezen" on public.drinks for select to authenticated
+  using (user_id = (select auth.uid()) or public.can_view(user_id));
+drop policy if exists "drinken schrijven" on public.drinks;
+create policy "drinken schrijven" on public.drinks for insert to authenticated with check (
+  user_id = (select auth.uid())
+  and exists (select 1 from public.profiles where id = (select auth.uid()) and share_diary)
+);
+drop policy if exists "drinken wijzigen" on public.drinks;
+create policy "drinken wijzigen" on public.drinks for update to authenticated
+  using (user_id = (select auth.uid())) with check (
+    user_id = (select auth.uid())
+    and exists (select 1 from public.profiles where id = (select auth.uid()) and share_diary)
+  );
+drop policy if exists "drinken wissen" on public.drinks;
+create policy "drinken wissen" on public.drinks for delete to authenticated using (user_id = (select auth.uid()));
+
+-- Eén reactie per persoon per dag, alleen voor de eigenaar en de schrijver.
+create table if not exists public.reactions (
+  owner uuid not null references public.profiles (id) on delete cascade,
+  date date not null,
+  author uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  thumb boolean not null default false,
+  body text not null default '' check (char_length(body) <= 200),
+  created_at timestamptz not null default now(),
+  primary key (owner, date, author),
+  check (owner <> author),
+  check (thumb or body <> '')
+);
+alter table public.reactions enable row level security;
+revoke all on public.reactions from anon, authenticated;
+grant select, insert, update, delete on public.reactions to authenticated;
+
+drop policy if exists "reacties lezen" on public.reactions;
+create policy "reacties lezen" on public.reactions for select to authenticated
+  using ((select auth.uid()) in (owner, author));
+drop policy if exists "reageren" on public.reactions;
+create policy "reageren" on public.reactions for insert to authenticated
+  with check (author = (select auth.uid()) and public.can_view(owner));
+drop policy if exists "reactie wijzigen" on public.reactions;
+create policy "reactie wijzigen" on public.reactions for update to authenticated
+  using (author = (select auth.uid())) with check (author = (select auth.uid()) and public.can_view(owner));
+drop policy if exists "reactie wissen" on public.reactions;
+create policy "reactie wissen" on public.reactions for delete to authenticated
+  using ((select auth.uid()) in (owner, author));

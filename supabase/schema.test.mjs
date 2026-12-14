@@ -357,3 +357,56 @@ describe('beheerder ziet de andere accounts', () => {
     await expect(user(KLANT, `update public.profiles set is_admin = true where id = '${KLANT}'`)).rejects.toThrow()
   })
 })
+
+describe('water, koffie en reacties', () => {
+  const [EVA, FLO, GIJS] = ['1', '2', '3'].map((n) => `00000000-0000-0000-0002-00000000000${n}`)
+  const day = '2026-12-14'
+  const drink = (uid, id) =>
+    user(uid, `insert into public.drinks (id, date, data) values ('${id}', '${day}', '{}') returning id`)
+  const react = (author, owner, body = 'lekker') =>
+    user(author, `insert into public.reactions (owner, date, thumb, body) values ('${owner}', '${day}', true, '${body}')`)
+  const count = async (uid, table) => (await user(uid, `select * from public.${table}`)).length
+
+  beforeAll(async () => {
+    await db.exec("insert into public.invites values ('drinkcode-123456', 3)")
+    await register(EVA, 'drink_eva', 'drinkcode-123456')
+    await register(FLO, 'drink_flo', 'drinkcode-123456')
+    await register(GIJS, 'drink_gijs', 'drinkcode-123456')
+    await user(EVA, "select public.request_friend('drink_flo')")
+    await user(FLO, "select public.request_friend('drink_eva')")
+  })
+
+  it('zet niets online zolang het dagboek niet gedeeld wordt', async () => {
+    await expect(drink(EVA, 'a')).rejects.toThrow()
+    await expect(react(FLO, EVA)).rejects.toThrow()
+  })
+
+  it('laat alleen een vriend het drinken zien', async () => {
+    await user(EVA, `update public.profiles set share_diary = true where id = '${EVA}'`)
+    await drink(EVA, 'a')
+    expect(await count(FLO, 'drinks')).toBe(1)
+    expect(await count(GIJS, 'drinks')).toBe(0)
+  })
+
+  it('laat alleen een vriend reageren, en alleen als zichzelf', async () => {
+    await react(FLO, EVA)
+    await expect(react(GIJS, EVA)).rejects.toThrow()
+    await expect(react(EVA, EVA)).rejects.toThrow()
+    await expect(
+      user(GIJS, `insert into public.reactions (owner, date, author, thumb) values ('${EVA}', '2026-12-13', '${FLO}', true)`),
+    ).rejects.toThrow()
+  })
+
+  it('toont een reactie alleen aan de eigenaar en de schrijver', async () => {
+    expect(await count(EVA, 'reactions')).toBe(1)
+    expect(await count(FLO, 'reactions')).toBe(1)
+    expect(await count(GIJS, 'reactions')).toBe(0)
+    await user(GIJS, 'delete from public.reactions')
+    expect(await count(EVA, 'reactions')).toBe(1)
+  })
+
+  it('laat de eigenaar een reactie weghalen', async () => {
+    await user(EVA, 'delete from public.reactions')
+    expect(await count(FLO, 'reactions')).toBe(0)
+  })
+})

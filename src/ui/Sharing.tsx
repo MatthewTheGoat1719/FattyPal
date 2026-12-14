@@ -110,7 +110,7 @@ export function Sharing({ session, status }: { session: Session; status: string 
 
   return (
     <div className="card">
-      {toggle('Mijn dagboek delen', profile.share_diary === true, (on) => void shareDiary(on))}
+      {toggle('Mijn dagboek delen (ook water en koffie)', profile.share_diary === true, (on) => void shareDiary(on))}
       {toggle('Mijn doelen delen', profile.share_goals === true, (on) => void shareGoals(on))}
 
       {personal && profile.share_all !== undefined && (

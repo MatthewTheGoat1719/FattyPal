@@ -102,6 +102,13 @@ Gratis: geen betaalde diensten, geen Mac.
   espresso 60 ml 80 mg). Koffie telt niet als water. Zie PLAN.md voor 3.5 t/m 3.8
   (akkoord op 2026-12-14).
 
+- Versie 3.5: reeks dagen achter elkaar gelogd (alleen eten), bij vandaag.
+  3.6: maaltijd van een vriend overnemen met dezelfde waarden.
+
+- Versie 3.7: water en koffie horen bij "dagboek delen" (tabel drinks).
+  Reacties (duimpje en berichtje, tabel reactions) zien alleen de eigenaar en de
+  schrijver.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

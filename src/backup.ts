@@ -86,7 +86,19 @@ const isRecipe: Check = (v) =>
 const productShape = { ...food, id: isText, barcode: isText, nutrients: isNutrients, updatedAt: isText, recipe: isRecipe }
 const goalShape = { key: oneOf(NUTRIENTS), kind: oneOf(GOAL_KINDS), value: isAmount }
 
+const volume = (v: unknown) => typeof v === 'number' && isVolume(v)
+const drinkShape = {
+  id: isText,
+  date: isText,
+  createdAt: isText,
+  kind: (v: unknown) => v === 'water' || v === 'coffee',
+  ml: volume,
+  caffeine: (v: unknown) => v === undefined || (typeof v === 'number' && isCaffeine(v)),
+  name: (v: unknown) => v === undefined || typeof v === 'string',
+}
+
 /** Ook voor gegevens die van een vriend komen. */
+export const isDrink = (value: unknown) => matches(value, drinkShape)
 export const isEntry = (value: unknown) => matches(value, entryShape)
 export const isProduct = (value: unknown) => matches(value, productShape)
 export const isGoal = (value: unknown) => matches(value, goalShape)
@@ -122,15 +134,6 @@ export function parseBackup(text: string): Backup {
   }
   if (data.photos !== undefined && !valid(data.photos, { id: isText, data: isPhoto })) {
     throw new Error('Dit back-upbestand is beschadigd. Er is niets veranderd.')
-  }
-  const volume = (v: unknown) => typeof v === 'number' && isVolume(v)
-  const drinkShape = {
-    id: isText,
-    date: isText,
-    createdAt: isText,
-    kind: (v: unknown) => v === 'water' || v === 'coffee',
-    ml: volume,
-    caffeine: (v: unknown) => v === undefined || (typeof v === 'number' && isCaffeine(v)),
   }
   const settingsShape = { key: isText, glass: volume, goal: (v: unknown) => v === undefined || volume(v) }
   if (

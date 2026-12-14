@@ -274,6 +274,7 @@ export function App() {
         return (
           <FriendDay
             id={screen.id}
+            userId={session.userId ?? undefined}
             username={screen.username}
             shared={shared}
             onProduct={(product) => go({ name: 'view', product, back: screen })}

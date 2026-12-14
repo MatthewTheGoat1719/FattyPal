@@ -5,9 +5,16 @@ import { supabase } from './client'
 import { isPhoto } from './cards'
 import { planSync, withPhoto, type Uploaded } from './plan'
 
-type Table = 'entries' | 'foods'
+type Table = 'entries' | 'foods' | 'drinks'
 
-const key = (table: Table, userId: string) => `fattypal-${table === 'entries' ? 'online' : 'foods'}-${userId}`
+const PREFIX = { entries: 'online', foods: 'foods', drinks: 'drinks' } as const
+const key = (table: Table, userId: string) => `fattypal-${PREFIX[table]}-${userId}`
+
+/** De tabel bestaat pas na het opnieuw uitvoeren van schema.sql. */
+const missing = (error: unknown) => ['PGRST205', '42P01'].includes((error as { code?: string })?.code ?? '')
+const unlessMissing = (error: unknown) => {
+  if (!missing(error)) throw error
+}
 
 export interface Sharing {
   userId: string
@@ -34,6 +41,7 @@ export function syncAll(sharing: Sharing): Promise<boolean> {
     const { userId } = sharing
     if (sharing.diary) {
       await upload('entries', userId, await db.entries.toArray(), (e) => ({ user_id: userId, id: e.id, date: e.date, data: e }))
+      await upload('drinks', userId, await db.drinks.toArray(), (d) => ({ user_id: userId, id: d.id, date: d.date, data: d })).catch(unlessMissing)
     }
     if (sharing.goals) {
       const { error } = await supabase().from('shared_goals').upsert({ user_id: userId, data: await db.goals.toArray() })
@@ -63,7 +71,7 @@ async function upload<T extends { id: string }>(table: Table, userId: string, it
     for (const item of part) uploaded[item.id] = next[item.id]
     save()
   }
-  const owner = table === 'entries' ? 'user_id' : 'owner'
+  const owner = table === 'foods' ? 'owner' : 'user_id'
   for (let i = 0; i < remove.length; i += 100) {
     const part = remove.slice(i, i + 100)
     const { error } = await supabase().from(table).delete().eq(owner, userId).in('id', part)
@@ -95,11 +103,19 @@ async function download(): Promise<boolean> {
 }
 
 /** Vergeet wat er online staat, zodat alles opnieuw wordt gestuurd. */
-export const forgetUploaded = (table: Table, userId: string) => localStorage.removeItem(key(table, userId))
+export function forgetUploaded(table: Table, userId: string): void {
+  localStorage.removeItem(key(table, userId))
+  // Water en koffie horen bij het dagboek.
+  if (table === 'entries') localStorage.removeItem(key('drinks', userId))
+}
 
 /** Haalt dit onderdeel van deze gebruiker van de server. */
-export function removeOnline(table: Table | 'shared_goals', userId: string): Promise<void> {
+export function removeOnline(table: 'entries' | 'foods' | 'shared_goals', userId: string): Promise<void> {
   return queue(async () => {
+    if (table === 'entries') {
+      const drinks = await supabase().from('drinks').delete().eq('user_id', userId)
+      if (drinks.error) unlessMissing(drinks.error)
+    }
     const { error } = await supabase()
       .from(table)
       .delete()

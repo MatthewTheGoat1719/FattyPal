@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
-import { isEntry, isGoal } from '../backup'
+import { isDrink, isEntry, isGoal } from '../backup'
 import { loadCards, type Card } from '../cloud/cards'
 import { supabase } from '../cloud/client'
 import { authMessage } from '../cloud/signup'
 import { addDays, today } from '../domain/dates'
+import { drinkTotals, type Drink } from '../domain/drinks'
 import type { Goal } from '../domain/goals'
 import type { Product } from '../domain/product'
 import { weekSummary } from '../domain/week'
 import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
 import { formatAmount, valueText } from '../lib/amount'
+import { formatNumber } from '../lib/number'
+import { ReactTo } from './Reactions'
 import { quantityText } from '../lib/quantity'
 import { Avatar } from './Avatar'
 import { DateNav } from './DateNav'
@@ -27,10 +30,13 @@ interface Data {
   sharesGoals: boolean
   entries: LogEntry[]
   goals: Goal[]
+  drinks: Drink[]
 }
 
 interface Props {
   id: string
+  /** Je eigen account, om te kunnen reageren. */
+  userId: string | undefined
   username: string
   /** Gedeelde producten en recepten van iedereen; hier gefilterd op deze vriend. */
   shared: Product[]
@@ -41,7 +47,7 @@ interface Props {
 }
 
 /** Het profiel van een vriend: alleen kijken. */
-export function FriendDay({ id, username, shared, onProduct, onBack, onTake }: Props) {
+export function FriendDay({ id, userId, username, shared, onProduct, onBack, onTake }: Props) {
   const [date, setDate] = useState(today)
   const [data, setData] = useState<Data>()
   const [error, setError] = useState('')
@@ -74,7 +80,8 @@ export function FriendDay({ id, username, shared, onProduct, onBack, onTake }: P
       supabase().rpc('can_view_goals', { owner: id }),
       supabase().from('entries').select('data').eq('user_id', id).eq('date', date),
       supabase().from('shared_goals').select('data').eq('user_id', id).maybeSingle(),
-    ]).then(([access, goalAccess, entries, goals]) => {
+      supabase().from('drinks').select('data').eq('user_id', id).eq('date', date),
+    ]).then(([access, goalAccess, entries, goals, drinks]) => {
       if (!current) return
       const failed = access.error ?? goalAccess.error ?? entries.error ?? goals.error
       if (failed) return setError(authMessage(failed.message))
@@ -88,6 +95,8 @@ export function FriendDay({ id, username, shared, onProduct, onBack, onTake }: P
           .filter(isEntry)
           .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
         goals: Array.isArray(goals.data?.data) ? (goals.data.data as Goal[]).filter(isGoal) : [],
+        // Een fout hier (tabel nog niet aangemaakt) houdt de rest niet tegen.
+        drinks: (drinks.data ?? []).map((row) => row.data as Drink).filter(isDrink),
       })
     })
     return () => {
@@ -168,6 +177,7 @@ export function FriendDay({ id, username, shared, onProduct, onBack, onTake }: P
       )}
       {!error && !day && <p className="muted">Laden…</p>}
       {day && !day.shares && <p className="card">{username} deelt het dagboek niet met jou.</p>}
+      {day?.shares && userId && <ReactTo key={`${id}-${date}`} owner={id} userId={userId} date={date} />}
       {day?.shares && (
         <div key={date} className="slide">
           <Overview entries={day.entries} totals={dayTotals(day.entries)} goals={day.goals} />
@@ -209,8 +219,28 @@ export function FriendDay({ id, username, shared, onProduct, onBack, onTake }: P
               </section>
             )
           })}
+          {day.drinks.length > 0 && <FriendDrinks drinks={day.drinks} />}
         </div>
       )}
     </Swipe>
+  )
+}
+
+function FriendDrinks({ drinks }: { drinks: Drink[] }) {
+  const { water, cups, caffeine } = drinkTotals(drinks)
+  return (
+    <section className="card drinks">
+      <div className="drinkhead">
+        <h3>Water</h3>
+        <b>{formatNumber(water)} ml</b>
+      </div>
+      <div className="drinkhead">
+        <h3>Koffie</h3>
+        <span>
+          <b>{cups} ×</b>
+          {cups > 0 && <small> ± {formatNumber(Math.round(caffeine))} mg cafeïne (schatting)</small>}
+        </span>
+      </div>
+    </section>
   )
 }

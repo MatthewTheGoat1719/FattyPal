@@ -14,6 +14,7 @@ import { Icon } from './Icons'
 import { Logo } from './Logo'
 import { totalText } from './NutrientRow'
 import { Overview } from './Overview'
+import { Reactions } from './Reactions'
 import { Thumb } from './photos'
 
 /** Draait de app vanaf het beginscherm? */
@@ -70,6 +71,8 @@ export function DayScreen(props: Props) {
           <b>{props.streak}</b> {props.streak === 1 ? 'dag' : 'dagen'} achter elkaar gelogd
         </p>
       )}
+
+      {props.session.userId && <Reactions key={`reacties-${date}`} userId={props.session.userId} date={date} />}
 
       {!installed() && (
         <div className="warnings">
