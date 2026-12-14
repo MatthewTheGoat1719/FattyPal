@@ -27,6 +27,9 @@ export interface Backup {
   /** Ontbreken in back-ups van vóór versie 3.4. */
   drinks?: Drink[]
   settings?: (DrinkSettings & { key: string })[]
+  /** Ontbreken in back-ups van vóór versie 3.9. */
+  phrases?: { word: string; productId: string }[]
+  weightsPerUnit?: { id: string; grams: number }[]
 }
 
 export async function createBackup(now = new Date()): Promise<Backup> {
@@ -44,6 +47,8 @@ export async function createBackup(now = new Date()): Promise<Backup> {
     photos: await db.photos.toArray(),
     drinks: await db.drinks.toArray(),
     settings: await db.settings.toArray(),
+    phrases: await db.phrases.toArray(),
+    weightsPerUnit: await db.weightsPerUnit.toArray(),
   }))
 }
 
@@ -142,6 +147,13 @@ export function parseBackup(text: string): Backup {
   ) {
     throw new Error('Dit back-upbestand is beschadigd. Er is niets veranderd.')
   }
+  const grams = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > 0
+  if (
+    (data.phrases !== undefined && !valid(data.phrases, { word: isText, productId: isText })) ||
+    (data.weightsPerUnit !== undefined && !valid(data.weightsPerUnit, { id: isText, grams }))
+  ) {
+    throw new Error('Dit back-upbestand is beschadigd. Er is niets veranderd.')
+  }
   return data as unknown as Backup
 }
 
@@ -159,6 +171,8 @@ export async function restoreBackup(backup: Backup): Promise<void> {
     await db.photos.bulkAdd(backup.photos ?? [])
     await db.drinks.bulkAdd(backup.drinks ?? [])
     await db.settings.bulkAdd(backup.settings ?? [])
+    await db.phrases.bulkAdd(backup.phrases ?? [])
+    await db.weightsPerUnit.bulkAdd(backup.weightsPerUnit ?? [])
   })
 }
 

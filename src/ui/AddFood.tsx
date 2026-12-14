@@ -23,6 +23,7 @@ interface Props {
   onOpen: (product: Product) => void
   onScan: () => void
   onNew: () => void
+  onSentence: (text: string) => void
 }
 
 const TABS = { recent: 'Recent', favorites: 'Favorieten', own: 'Eigen', friends: 'Vrienden' } as const
@@ -36,6 +37,7 @@ const EMPTY = {
 /** Het venster om eten toe te voegen. */
 export function AddFood(props: Props) {
   const [query, setQuery] = useState('')
+  const [sentence, setSentence] = useState('')
   const [tab, setTab] = useState<keyof typeof TABS>(props.recent.length ? 'recent' : 'own')
   // Typen blijft vlot: zoeken mag een tel achterlopen.
   const wanted = useDeferredValue(query)
@@ -99,6 +101,27 @@ export function AddFood(props: Props) {
           <Icon name="scan" />
         </button>
       </div>
+
+      {!searching && (
+        <form
+          className="sentencerow"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (sentence.trim()) props.onSentence(sentence.trim())
+          }}
+        >
+          <input
+            aria-label="Typ of spreek in wat je at"
+            placeholder="Of typ/spreek: 2 eieren en 30 g kaas"
+            enterKeyHint="go"
+            value={sentence}
+            onChange={(e) => setSentence(e.target.value)}
+          />
+          <button type="submit" className="primary" disabled={!sentence.trim()}>
+            Lees
+          </button>
+        </form>
+      )}
 
       {searching ? (
         <>

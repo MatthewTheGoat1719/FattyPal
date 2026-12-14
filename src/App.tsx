@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds, listDrinks, getDrinkSettings, saveDrinkSettings, entryDates } from './db'
+import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds, listDrinks, getDrinkSettings, saveDrinkSettings, entryDates, listPhrases, listUnitWeights } from './db'
 import { addDays, today, weekOf } from './domain/dates'
 import { blsToProduct, type BlsFood } from './domain/bls'
 import type { Goal } from './domain/goals'
@@ -28,6 +28,7 @@ import { useSession } from './cloud/useSession'
 import { useSync } from './cloud/useSync'
 import { FriendDay } from './ui/FriendDay'
 import { RecipeScreen } from './ui/RecipeScreen'
+import { SentenceScreen } from './ui/SentenceScreen'
 import { AccountScreen } from './ui/AccountScreen'
 import { WeightScreen } from './ui/WeightScreen'
 import type { Body, Weight } from './domain/body'
@@ -55,6 +56,7 @@ type Screen =
   | { name: 'view'; product: Product; back?: Screen }
   | { name: 'recipe'; product?: Product }
   | { name: 'pick'; target: Target }
+  | { name: 'sentence'; target: Target; text: string }
   | { name: 'amount'; target: Target; product?: Product; entry?: LogEntry; previous?: LogEntry }
 
 export function App() {
@@ -74,6 +76,8 @@ export function App() {
   const [error, setError] = useState('')
   const [logged, setLogged] = useState<string[]>([])
   const [allDates, setAllDates] = useState<string[]>([])
+  const [phrases, setPhrases] = useState<ReadonlyMap<string, string>>(new Map<string, string>())
+  const [unitWeights, setUnitWeights] = useState<ReadonlyMap<string, number>>(new Map<string, number>())
   const [used, setUsed] = useState<ReadonlySet<string>>(new Set<string>())
   const [weights, setWeights] = useState<Weight[]>([])
   const [body, setBody] = useState<Body>({})
@@ -102,8 +106,10 @@ export function App() {
       listDrinks(date),
       getDrinkSettings(),
       entryDates(),
+      listPhrases(),
+      listUnitWeights(),
     ])
-      .then(([p, entries, before, g, latest, f, days, w, b, u, others, pictures, drinks, settings, dates]) => {
+      .then(([p, entries, before, g, latest, f, days, w, b, u, others, pictures, drinks, settings, dates, words, perUnit]) => {
         if (!current) return
         setProducts(p)
         setDay({ date, entries, before, drinks })
@@ -113,6 +119,8 @@ export function App() {
         setFavorites(f)
         setLogged(days)
         setAllDates(dates)
+        setPhrases(words)
+        setUnitWeights(perUnit)
         setWeights(w)
         setBody(b)
         setUsed(u)
@@ -146,7 +154,7 @@ export function App() {
 
   /** Toevoegen gebeurt in een venster boven het dagscherm. */
   const isPopup = (s: Screen) =>
-    s.name === 'pick' || s.name === 'amount' || ((s.name === 'scan' || s.name === 'productForm') && !!s.target)
+    s.name === 'pick' || s.name === 'sentence' || s.name === 'amount' || ((s.name === 'scan' || s.name === 'productForm') && !!s.target)
   const popup = isPopup(screen)
 
   useEffect(() => {
@@ -355,6 +363,33 @@ export function App() {
             onOpen={(product) => go({ name: 'amount', target, product, previous: previousOf(product.id) })}
             onScan={() => go({ name: 'scan', target })}
             onNew={() => go({ name: 'productForm', target })}
+            onSentence={(text) => go({ name: 'sentence', target, text })}
+          />
+        )
+      }
+      case 'sentence': {
+        const { target, text } = screen
+        if (!bls || !products) return <p className="muted">De voedingsdatabase wordt geladen…</p>
+        return (
+          <SentenceScreen
+            text={text}
+            target={target}
+            products={[...products, ...shared, ...bls]}
+            used={used}
+            phrases={phrases}
+            weights={unitWeights}
+            onBack={() => go({ name: 'pick', target })}
+            onSave={(next, learned) =>
+              void store(
+                () =>
+                  db.transaction('rw', db.entries, db.phrases, db.weightsPerUnit, async () => {
+                    await db.entries.bulkAdd(next)
+                    await db.phrases.bulkPut(learned.phrases)
+                    await db.weightsPerUnit.bulkPut(learned.weights)
+                  }),
+                { name: 'day' },
+              )
+            }
           />
         )
       }
@@ -467,7 +502,7 @@ export function App() {
       {/* Onder een venster is het dagscherm niet te bedienen. */}
       <div inert={popup}>{popup ? dayScreen() : content()}</div>
       {popup && (
-        <Popup step={screen.name} handleOnly={screen.name === 'productForm'} onClose={() => go({ name: 'day' })}>
+        <Popup step={screen.name} handleOnly={screen.name === 'productForm' || screen.name === 'sentence'} onClose={() => go({ name: 'day' })}>
           {content()}
         </Popup>
       )}

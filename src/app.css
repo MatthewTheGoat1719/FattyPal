@@ -2066,3 +2066,46 @@ nav button[aria-current]:not(.add) {
 .goal select {
   min-width: 7.4rem;
 }
+
+/* ---------- versie 3.9: typen of inspreken ---------- */
+.sentencerow {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+.sentencerow input {
+  flex: 1;
+  min-width: 0;
+}
+.sentenceitem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.sentencehead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+}
+.sentencehead > span,
+.sentenceitem li button span {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  min-width: 0;
+}
+.sentencehead > button.link {
+  flex: none;
+  width: auto;
+}
+.sentenceitem small {
+  color: var(--muted);
+}
+.sentenceitem li button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+}

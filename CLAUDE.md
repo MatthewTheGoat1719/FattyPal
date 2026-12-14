@@ -114,6 +114,10 @@ Gratis: geen betaalde diensten, geen Mac.
   doel gaat voor. Stoffen zonder waarde in die bron (o.a. natrium) blijven leeg.
   Bronvermelding bij Account onder "Bronnen".
 
+- Versie 3.9: bij toevoegen een zin typen of dicteren; ontleden op het toestel
+  (src/domain/sentence.ts), altijd eerst een controlescherm. Niet zelf kiezen bij
+  twijfel; stukgewichten alleen van het product of door de gebruiker gewogen.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

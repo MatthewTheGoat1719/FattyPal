@@ -169,7 +169,7 @@ Gekozen op 2026-12-14. Elke stap gaat los online.
    het advies, en je kunt terug naar het advies. Eerst bron en
    gebruiksvoorwaarden controleren; onbekend blijft leeg.
 
-## Versie 3.9: typen of inspreken (voorstel, wacht op akkoord)
+## Versie 3.9: typen of inspreken (akkoord 2026-12-14, gebouwd)
 Gekozen op 2026-12-14 (D en E).
 
 1. Bij toevoegen een veld "Typ of spreek in wat je at", bijvoorbeeld

@@ -30,6 +30,10 @@ export class FattyPalDb extends Dexie {
   photos!: Table<Photo, string>
   drinks!: Table<Drink, string>
   settings!: Table<DrinkSettings & { key: string }, string>
+  /** Welk product je koos bij een getypt woord. */
+  phrases!: Table<{ word: string; productId: string }, string>
+  /** Gewicht van één stuk of portie, per product. */
+  weightsPerUnit!: Table<{ id: string; grams: number }, string>
 
   constructor() {
     super('fattypal')
@@ -42,6 +46,7 @@ export class FattyPalDb extends Dexie {
     this.version(6).stores({ shared: 'id' })
     this.version(7).stores({ photos: 'id' })
     this.version(8).stores({ drinks: 'id, date', settings: 'key' })
+    this.version(9).stores({ phrases: 'word', weightsPerUnit: 'id' })
   }
 }
 
@@ -106,6 +111,10 @@ export const saveDrinkSettings = (settings: DrinkSettings) => db.settings.put({ 
 export async function entryDates(): Promise<string[]> {
   return (await db.entries.orderBy('date').uniqueKeys()) as string[]
 }
+
+export const listPhrases = async () => new Map((await db.phrases.toArray()).map((p) => [p.word, p.productId]))
+
+export const listUnitWeights = async () => new Map((await db.weightsPerUnit.toArray()).map((w) => [w.id, w.grams]))
 
 export const listWeights = () => db.weights.orderBy('at').toArray()
 
