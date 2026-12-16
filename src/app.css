@@ -2847,3 +2847,25 @@ nav {
 .datebar.mini .streak.none {
   background: none;
 }
+
+/* ---------- versie 5.4: compacte dagvakjes, dag en datum naast elkaar ---------- */
+.week button,
+.day .week button {
+  flex-direction: row;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.2rem;
+  min-height: 0;
+  padding: 0.4rem 0 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.week button span {
+  font-size: 0.7rem;
+}
+.week button b {
+  font-size: 0.9rem;
+}
+.week .logged::after {
+  bottom: 0.18rem;
+}

@@ -142,6 +142,8 @@ Gratis: geen betaalde diensten, geen Mac.
 - Versie 5.3: zachter donker (keuze van de gebruiker op 2026-12-16): grijze
   achtergrond (#2a2a2e) en kaarten (#37373c) in plaats van blauwzwart. De indeling
   van 5.1/5.2 en de verschillende ringkleuren (amber, groen, blauw) blijven.
+- Versie 5.4: dagvakjes in de weekbalk compact, dag en datum op één regel
+  ("wo 16"), zoals in het voorstel van 5.2.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.

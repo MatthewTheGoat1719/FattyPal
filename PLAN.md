@@ -246,3 +246,7 @@ voegen, rustiger portiescherm.
 
 Alleen kleuren: grijze achtergrond en kaarten, rood #e5383b, lichter rood voor
 tekst. Ringen blijven amber, groen en blauw.
+
+## Versie 5.4: compacte dagvakjes (akkoord 2026-12-16, gebouwd)
+
+In de weekbalk staan dag en datum naast elkaar in een lager vakje.
