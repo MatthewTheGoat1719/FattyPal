@@ -216,3 +216,10 @@ export function matchProduct(
   }
   return { suggestions }
 }
+
+/** Is dit meer een zin ("2 eieren en kaas") dan een zoekwoord? */
+export function looksLikeSentence(text: string): boolean {
+  const t = text.trim().toLowerCase()
+  if (!/\s/.test(t)) return false
+  return /^(\d|een |één |twee |drie |vier |vijf |half |halve )/.test(t) || /, *\S| en | met |\d *(g|gr|gram|ml)\b/.test(t)
+}

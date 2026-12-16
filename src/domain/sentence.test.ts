@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Product } from './product'
-import { matchProduct, parseSentence, splitWith, variants } from './sentence'
+import { matchProduct, parseSentence, splitWith, variants, looksLikeSentence } from './sentence'
 
 const items = (text: string) => parseSentence(text).items
 
@@ -112,5 +112,14 @@ describe('zoals dicteren het schrijft', () => {
     const match = matchProduct('boterhammen', list, new Map(), none)
     expect(match.product).toBeUndefined()
     expect(match.suggestions.map((p) => p.id)).toEqual(['1'])
+  })
+})
+
+describe('zin of zoekwoord', () => {
+  it('herkent een zin', () => {
+    for (const s of ['2 eieren en 30 g kaas', 'een boterham met kaas', 'kwark 250 g', 'appel, banaan']) expect(looksLikeSentence(s)).toBe(true)
+  })
+  it('laat een zoekwoord met rust', () => {
+    for (const s of ['kwark', 'magere kwark', 'kaas 48+', '30', 'eend']) expect(looksLikeSentence(s)).toBe(false)
   })
 })

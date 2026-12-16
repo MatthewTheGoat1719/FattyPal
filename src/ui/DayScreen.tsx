@@ -14,7 +14,6 @@ import { DateNav } from './DateNav'
 import { Drinks } from './Drinks'
 import type { Session } from '../cloud/useSession'
 import { Icon } from './Icons'
-import { Logo } from './Logo'
 import { totalText } from './NutrientRow'
 import { Overview } from './Overview'
 import { Reactions } from './Reactions'
@@ -46,6 +45,20 @@ interface Props {
   onDeleteDrink: (id: string) => void
 }
 
+/** Lege maaltijden na elkaar delen één kaart; de volgorde blijft. */
+function mealGroups(entries: LogEntry[]): Meal[][] {
+  const groups: Meal[][] = []
+  let open: Meal[] | undefined
+  for (const meal of Object.keys(MEALS) as Meal[]) {
+    if (entries.some((e) => e.meal === meal)) {
+      groups.push([meal])
+      open = undefined
+    } else if (open) open.push(meal)
+    else groups.push((open = [meal]))
+  }
+  return groups
+}
+
 export function DayScreen(props: Props) {
   const { date, entries, goals, previousDay } = props
   /** Schuifrichting, alleen voor de dag waar je zelf naartoe ging. */
@@ -60,30 +73,44 @@ export function DayScreen(props: Props) {
   }
   const move = (days: number) => show(addDays(date, days))
 
+  const head = (meal: Meal, total?: string) => (
+    <div className={`mealhead ${meal}`}>
+      <Icon name={meal} />
+      <h3>
+        {MEALS[meal]}
+        {total && <small>{total}</small>}
+      </h3>
+      <button className="round" aria-label={`${MEALS[meal]}: toevoegen`} onClick={() => props.onAdd(meal)}>
+        <Icon name="plus" />
+      </button>
+    </div>
+  )
+
   return (
     <Swipe className="day" onStep={move}>
-      <div className="top">
-        <Logo />
-        {date === today() && props.streak > 0 && (
-          <p className="streak" title="Dagen achter elkaar gelogd">
-            <b>{props.streak}</b> {props.streak === 1 ? 'dag' : 'dagen'}
-          </p>
-        )}
-      </div>
       <DailyPost key={`bericht-${date}`} date={date} session={props.session} />
 
-      <DateNav date={date} logged={props.logged} onDate={show} onStep={move} />
-
+      <DateNav
+        date={date}
+        logged={props.logged}
+        onDate={show}
+        onStep={move}
+        before={<img className="pig" src="/logo.png" alt="FattyPal" />}
+        after={
+          date === today() && props.streak > 0 ? (
+            <p className="streak" title="Dagen achter elkaar gelogd">
+              <b>{props.streak}</b> {props.streak === 1 ? 'dag' : 'dagen'}
+            </p>
+          ) : (
+            <span className="streak none" />
+          )
+        }
+      />
 
       {props.session.userId && <Reactions key={`reacties-${date}`} userId={props.session.userId} date={date} />}
 
       {!installed() && !props.session.userId && (
-        <div className="warnings">
-          <p>
-            <strong>De browser en de app op je beginscherm zijn apart.</strong> Log bij Account in op allebei, dan zie je
-            overal hetzelfde.
-          </p>
-        </div>
+        <p className="note">Browser en beginscherm-app zijn apart: log op allebei in bij Account.</p>
       )}
       {props.session.userId && !noticed && (
         <div className="warnings">
@@ -115,46 +142,47 @@ export function DayScreen(props: Props) {
             <span aria-hidden="true">›</span>
           </button>
 
-          {(Object.keys(MEALS) as Meal[]).map((meal) => {
+          {mealGroups(entries).map((group) => {
+            const meal = group[0]
             const items = entries.filter((e) => e.meal === meal)
-            const before = previousDay.filter((e) => e.meal === meal)
+            if (!items.length)
+              return (
+                <section key={meal} className="card meal empties">
+                  {group.map((empty) => {
+                    const before = previousDay.filter((e) => e.meal === empty)
+                    return (
+                      <div key={empty} className="emptymeal">
+                        {head(empty)}
+                        {before.length > 0 && (
+                          <button className="copychip" onClick={() => props.onCopy(before, empty)}>
+                            Zelfde als {date === today() ? 'gisteren' : 'de dag ervoor'}: {before.map((e) => e.name).join(', ')}
+                          </button>
+                        )}
+                      </div>
+                    )
+                  })}
+                </section>
+              )
             return (
               <section key={meal} className="card meal">
-                <div className={`mealhead ${meal}`}>
-                  <Icon name={meal} />
-                  <h3>
-                    {MEALS[meal]}
-                    <small>{items.length ? totalText('energy', dayTotals(items).energy) : 'nog niets'}</small>
-                  </h3>
-                  <button className="round" aria-label={`${MEALS[meal]}: toevoegen`} onClick={() => props.onAdd(meal)}>
-                    <Icon name="plus" />
-                  </button>
-                </div>
-                {items.length > 0 && (
-                  <ul className="list">
-                    {items.map((entry) => {
-                      const energy = entryNutrients(entry).energy
-                      return (
-                        <SwipeRow key={entry.id} onDelete={() => props.onDelete(entry)}>
-                          <button onClick={() => props.onOpen(entry)}>
-                            <Thumb id={entry.productId} />
-                            <span>
-                              {entry.name}
-                              <small>{quantityText(entry)}</small>
-                            </span>
-                            <small className="kcal">{energy ? valueText('energy', energy) : 'kcal onbekend'}</small>
-                          </button>
-                        </SwipeRow>
-                      )
-                    })}
-                  </ul>
-                )}
-                {items.length === 0 && before.length > 0 && (
-                  <button className="link copy" onClick={() => props.onCopy(before, meal)}>
-                    Kopieer van {date === today() ? 'gisteren' : 'de dag ervoor'}
-                    <small>{before.map((e) => e.name).join(', ')}</small>
-                  </button>
-                )}
+                {head(meal, totalText('energy', dayTotals(items).energy))}
+                <ul className="list">
+                  {items.map((entry) => {
+                    const energy = entryNutrients(entry).energy
+                    return (
+                      <SwipeRow key={entry.id} onDelete={() => props.onDelete(entry)}>
+                        <button onClick={() => props.onOpen(entry)}>
+                          <Thumb id={entry.productId} />
+                          <span>
+                            {entry.name}
+                            <small>{quantityText(entry)}</small>
+                          </span>
+                          <small className="kcal">{energy ? valueText('energy', energy) : 'kcal onbekend'}</small>
+                        </button>
+                      </SwipeRow>
+                    )
+                  })}
+                </ul>
               </section>
             )
           })}

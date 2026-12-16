@@ -23,14 +23,17 @@ interface Props {
   onFavorite: (id: string, favorite: boolean) => void
   /** Waarden kloppen niet: eerst een eigen kopie aanpassen. */
   onCorrect: (product: Product) => void
+  /** Kcal van die dag zonder deze regel, en je doel; alleen met een doel. */
+  budget?: { eaten: number; goal: number }
 }
 
-export function AmountScreen({ target, product, entry, onSave, onDelete, onCancel, onCorrect, previous, favorite, onFavorite }: Props) {
+export function AmountScreen({ target, product, entry, onSave, onDelete, onCancel, onCorrect, previous, favorite, onFavorite, budget }: Props) {
   const [food] = useState(() => entry ?? snapshotOf(product!))
   const units = unitsFor(food)
   // Altijd in gram of ml beginnen; een portie kies je zelf. Alleen een bestaande regel houdt zijn eenheid.
-  const start = entry ?? (previous && previous.unit === food.basis ? previous : undefined)
-  const [unit, setUnit] = useState(start?.unit ?? food.basis)
+  // De vorige portie staat al ingevuld, omgerekend naar g of ml.
+  const start = entry ?? (previous && previous.basis === food.basis ? { quantity: previous.amount, unit: food.basis } : undefined)
+  const [unit, setUnit] = useState<string>(start?.unit ?? food.basis)
   const isUnit = unit === 'g' || unit === 'ml'
   const [text, setText] = useState(() => (start ? String(start.quantity).replace('.', ',') : isUnit ? '' : '1'))
   const [meal, setMeal] = useState(target.meal)
@@ -46,7 +49,10 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
 
   const quantity = parseNumber(text)
   const amount = quantity ? baseAmountFor(food, quantity, unit) : undefined
-  const values = amount === undefined ? undefined : nutrientsFor(food.per100, amount)
+  // Zonder hoeveelheid zie je de waarden per 100 g of ml.
+  const values = nutrientsFor(food.per100, amount ?? 100)
+  const extra = amount === undefined ? undefined : nutrientsFor(food.per100, amount).energy?.amount
+  const left = budget && extra !== undefined ? budget.goal - budget.eaten - extra : undefined
 
   function submit() {
     if (!quantity || amount === undefined) return
@@ -159,22 +165,30 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
         ))}
       </div>
 
+      {budget && left !== undefined && extra !== undefined && (
+        <div className="card budget">
+          <div className="line">
+            <b>{formatNumber(extra, 0)} kcal</b>
+            <span>{left >= 0 ? `je houdt ${formatNumber(left, 0)} over` : `${formatNumber(-left, 0)} boven je doel`}</span>
+          </div>
+          <span className="budgetbar">
+            <i style={{ width: `${Math.min(100, (budget.eaten / budget.goal) * 100)}%` }} />
+            <i className="extra" style={{ width: `${Math.min(100, (extra / budget.goal) * 100)}%` }} />
+          </span>
+        </div>
+      )}
+
       <div className="card">
+        {amount === undefined && <small className="muted">Per 100 {food.basis}</small>}
         {MAIN_KEYS.map((key) => (
           <div key={key} className={key === 'energy' ? 'line energyline' : isSub(key) ? 'line sub' : 'line'}>
             <span>{NUTRIENTS[key].label}</span>
             <span>
-              {!values ? '–' : valueText(key, values[key])}
+              {valueText(key, values[key])}
               {product?.traces?.includes(key) && ' (sporen)'}
             </span>
           </div>
         ))}
-      </div>
-
-      <div className="savebar">
-        <button type="submit" className="primary big" disabled={amount === undefined}>
-          {entry ? 'Bewaar' : `Voeg toe aan ${MEALS[meal].toLowerCase()}`}
-        </button>
       </div>
 
       {product?.note && <p className="warnings">{product.note}</p>}

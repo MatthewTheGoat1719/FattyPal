@@ -236,3 +236,8 @@ Kosten: geen (gratis deel van Supabase, 500 MB).
 
 Eerst ontwerp A, daarna koos de gebruiker C (versie 5.1, kleurrijk). Alleen
 uiterlijk; gegevens en berekeningen gelijk.
+
+## Versie 5.2: compacter (akkoord 2026-12-16, gebouwd)
+
+Vier voorstellen: compacter dagscherm, lege maaltijden klein, één balk om toe te
+voegen, rustiger portiescherm.

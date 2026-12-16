@@ -135,6 +135,11 @@ Gratis: geen betaalde diensten, geen Mac.
   ringen (koolhydraten amber, eiwit groen, vet blauw) om de kcal, koraalrood als
   accent, reeks als label naast het logo. Het app-icoon blijft zwart met rood.
 
+- Versie 5.2 (vier voorstellen, akkoord op 2026-12-16): dagscherm met één
+  kopregel en kleinere ringen; lege maaltijden samen in één kaart; één balk voor
+  zoeken en een zin typen; met + dezelfde portie als vorige keer; bij toevoegen
+  staat de vorige portie in g of ml ingevuld, alleen de knop naast de grammen.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

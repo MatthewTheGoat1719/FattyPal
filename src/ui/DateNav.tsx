@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { dateLabel, today, weekOf } from '../domain/dates'
 import { Swipe } from './Swipe'
 
@@ -9,13 +10,17 @@ interface Props {
   logged: string[]
   onDate: (date: string) => void
   onStep: (days: number) => void
+  /** Op je eigen dagscherm staan logo en reeks op dezelfde regel. */
+  before?: ReactNode
+  after?: ReactNode
 }
 
 /** Datum met pijlen en de week eronder; hetzelfde voor jou en voor vrienden. */
-export function DateNav({ date, logged, onDate, onStep }: Props) {
+export function DateNav({ date, logged, onDate, onStep, before, after }: Props) {
   return (
     <>
-      <div className="datebar">
+      <div className={before ? 'datebar mini' : 'datebar'}>
+        {before}
         <button aria-label="Vorige dag" onClick={() => onStep(-1)}>
           ‹
         </button>
@@ -23,6 +28,7 @@ export function DateNav({ date, logged, onDate, onStep }: Props) {
         <button aria-label="Volgende dag" onClick={() => onStep(1)}>
           ›
         </button>
+        {after}
       </div>
       <Swipe className="week" onStep={(step) => onStep(step * 7)}>
         {weekOf(date).map((day) => (

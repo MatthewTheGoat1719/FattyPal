@@ -1,7 +1,11 @@
 import { useDeferredValue, useState } from 'react'
 import { Skeleton } from './Skeleton'
 import { dateLabel } from '../domain/dates'
-import { MEALS, type Meal } from '../domain/log'
+import { entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
+import { relog } from '../domain/repeat'
+import { looksLikeSentence } from '../domain/sentence'
+import { valueText } from '../lib/amount'
+import { quantityText } from '../lib/quantity'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
 import { FoodName } from './FoodName'
@@ -25,6 +29,10 @@ interface Props {
   onScan: () => void
   onNew: () => void
   onSentence: (text: string) => void
+  /** De vorige keer dat je dit at. */
+  previous: (id: string) => LogEntry | undefined
+  /** Dezelfde portie als vorige keer, zonder tussenscherm. */
+  onQuick: (product: Product) => void
 }
 
 const TABS = { recent: 'Recent', favorites: 'Favorieten', own: 'Eigen', friends: 'Vrienden' } as const
@@ -38,7 +46,6 @@ const EMPTY = {
 /** Het venster om eten toe te voegen. */
 export function AddFood(props: Props) {
   const [query, setQuery] = useState('')
-  const [sentence, setSentence] = useState('')
   const [tab, setTab] = useState<keyof typeof TABS>(props.recent.length ? 'recent' : 'own')
   // Typen blijft vlot: zoeken mag een tel achterlopen.
   const wanted = useDeferredValue(query)
@@ -47,81 +54,98 @@ export function AddFood(props: Props) {
   const theirs = searching ? searchProducts(props.shared, wanted, props.used) : []
   const lists = { recent: props.recent, favorites: props.favorites, own: props.products ?? [], friends: props.shared }
 
+  /** Wat er met de plusknop bij komt, met de waarden van nu. */
+  const again = (p: Product) => {
+    const last = props.previous(p.id)
+    return last && relog(last, p, { id: '', date: props.date, meal: props.meal, createdAt: '' })
+  }
+  const isSentence = looksLikeSentence(query)
+
   const list = (items: Product[]) => (
     <ul className="foods">
-      {items.map((p) => (
-        <li key={p.id}>
-          <button onClick={() => props.onOpen(p)}>
-            <Thumb id={p.id} fallback={p.photo} />
-            <span>
-              <FoodName name={p.name} used={props.used.has(p.id)} />
-              <small>
-                {[p.brand, p.recipe ? 'Recept' : p.state !== 'na' && STATE_LABELS[p.state], p.sharedBy ? `van ${p.sharedBy}` : SOURCE_LABELS[p.source]]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </small>
-            </span>
-            <small className="per">
-              <b>
-                {p.nutrients.energy
-                  ? `${p.nutrients.energy.complete ? '' : '≥ '}${formatNumber(p.nutrients.energy.amount, 0)}`
-                  : '?'}
-              </b>
-              kcal/100 {p.basis}
-            </small>
-          </button>
-        </li>
-      ))}
+      {items.map((p) => {
+        const next = again(p)
+        const energy = next && entryNutrients(next).energy
+        return (
+          <li key={p.id} className={next ? 'quickrow' : undefined}>
+            <button onClick={() => props.onOpen(p)}>
+              <Thumb id={p.id} fallback={p.photo} />
+              <span>
+                <FoodName name={p.name} used={props.used.has(p.id)} />
+                <small>
+                  {[p.brand, p.recipe ? 'Recept' : p.state !== 'na' && STATE_LABELS[p.state], p.sharedBy ? `van ${p.sharedBy}` : SOURCE_LABELS[p.source]]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </small>
+                {next && (
+                  <small className="last">
+                    vorige keer {quantityText(next)} · {energy ? valueText('energy', energy) : 'kcal onbekend'}
+                  </small>
+                )}
+              </span>
+              {!next && (
+                <small className="per">
+                  <b>
+                    {p.nutrients.energy
+                      ? `${p.nutrients.energy.complete ? '' : '≥ '}${formatNumber(p.nutrients.energy.amount, 0)}`
+                      : '?'}
+                  </b>
+                  kcal/100 {p.basis}
+                </small>
+              )}
+            </button>
+            {next && (
+              <button className="round" aria-label={`${p.name}, ${quantityText(next)} toevoegen`} onClick={() => props.onQuick(p)}>
+                <Icon name="plus" />
+              </button>
+            )}
+          </li>
+        )
+      })}
     </ul>
   )
 
   return (
     <>
       <h2 className="popup-title">Toevoegen · {dateLabel(props.date)}</h2>
-      <div className="choices">
-        {(Object.keys(MEALS) as Meal[]).map((key) => (
-          <button key={key} className={key} aria-pressed={key === props.meal} onClick={() => props.onMeal(key)}>
-            <Icon name={key} />
-            {MEALS[key]}
-          </button>
-        ))}
-      </div>
+      <label className="mealpick">
+        Voegt toe aan
+        <select value={props.meal} onChange={(e) => props.onMeal(e.target.value as Meal)}>
+          {(Object.keys(MEALS) as Meal[]).map((key) => (
+            <option key={key} value={key}>
+              {MEALS[key]}
+            </option>
+          ))}
+        </select>
+      </label>
 
-      <div className="searchrow">
+      <form
+        className="searchrow"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (isSentence) props.onSentence(query.trim())
+          else (document.activeElement as HTMLElement | null)?.blur()
+        }}
+      >
         <label>
           <Icon name="search" />
           <input
             type="search"
-            aria-label="Zoek product"
-            placeholder="Zoek eten of drinken"
+            aria-label="Zoek product of typ wat je at"
+            placeholder="Zoek of typ wat je at"
+            enterKeyHint="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <button className="primary" aria-label="Scan barcode" onClick={props.onScan}>
+        <button type="button" className="primary" aria-label="Scan barcode" onClick={props.onScan}>
           <Icon name="scan" />
         </button>
-      </div>
-
-      {!searching && (
-        <form
-          className="sentencerow"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (sentence.trim()) props.onSentence(sentence.trim())
-          }}
-        >
-          <input
-            aria-label="Typ of spreek in wat je at"
-            placeholder="Of typ/spreek: 2 eieren en 30 g kaas"
-            enterKeyHint="go"
-            value={sentence}
-            onChange={(e) => setSentence(e.target.value)}
-          />
-          <button type="submit" className="primary" disabled={!sentence.trim()}>
-            Lees
-          </button>
-        </form>
+      </form>
+      {isSentence && (
+        <button type="button" className="wide readsentence" onClick={() => props.onSentence(query.trim())}>
+          Lees als zin: “{query.trim()}”
+        </button>
       )}
 
       {searching ? (

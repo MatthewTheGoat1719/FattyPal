@@ -5,7 +5,7 @@ import { addDays, today, weekOf } from './domain/dates'
 import { blsToProduct, type BlsFood } from './domain/bls'
 import type { Goal } from './domain/goals'
 import { DEFAULT_SETTINGS, type Drink, type DrinkSettings } from './domain/drinks'
-import type { LogEntry, Meal } from './domain/log'
+import { dayTotals, type LogEntry, type Meal } from './domain/log'
 import type { Product } from './domain/product'
 import { backupDue, LAST_BACKUP_KEY } from './domain/reminder'
 import { recentEntries, relog, takeOver } from './domain/repeat'
@@ -424,6 +424,12 @@ export function App() {
             onScan={() => go({ name: 'scan', target })}
             onNew={() => go({ name: 'productForm', target })}
             onSentence={(text) => go({ name: 'sentence', target, text })}
+            previous={previousOf}
+            onQuick={(product) => {
+              const last = previousOf(product.id)
+              if (!last) return
+              void addEntries([relog(last, product, { id: crypto.randomUUID(), date: target.date, meal: target.meal, createdAt: new Date().toISOString() })])
+            }}
           />
         )
       }
@@ -454,9 +460,15 @@ export function App() {
       case 'amount': {
         const { entry, product, target, previous } = screen
         const id = entry?.productId ?? product!.id
+        const energyGoal = goals?.find((g) => g.key === 'energy')?.value
+        const budget =
+          energyGoal && day?.date === target.date
+            ? { goal: energyGoal, eaten: dayTotals(day.entries.filter((e) => e.id !== entry?.id)).energy.amount ?? 0 }
+            : undefined
         return (
           <AmountScreen
             previous={previous ?? previousOf(id)}
+            budget={budget}
             favorite={favorites.includes(id)}
             onFavorite={toggleFavorite}
             target={target}
