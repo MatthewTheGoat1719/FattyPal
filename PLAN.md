@@ -234,4 +234,5 @@ Kosten: geen (gratis deel van Supabase, 500 MB).
 
 ## Versie 5.0: licht en fris (akkoord 2026-12-16, gebouwd)
 
-Ontwerp A uit drie voorstellen. Alleen uiterlijk; gegevens en berekeningen gelijk.
+Eerst ontwerp A, daarna koos de gebruiker C (versie 5.1, kleurrijk). Alleen
+uiterlijk; gegevens en berekeningen gelijk.

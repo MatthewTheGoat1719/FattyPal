@@ -62,16 +62,18 @@ export function DayScreen(props: Props) {
 
   return (
     <Swipe className="day" onStep={move}>
-      <Logo />
+      <div className="top">
+        <Logo />
+        {date === today() && props.streak > 0 && (
+          <p className="streak" title="Dagen achter elkaar gelogd">
+            <b>{props.streak}</b> {props.streak === 1 ? 'dag' : 'dagen'}
+          </p>
+        )}
+      </div>
       <DailyPost key={`bericht-${date}`} date={date} session={props.session} />
 
       <DateNav date={date} logged={props.logged} onDate={show} onStep={move} />
 
-      {date === today() && props.streak > 0 && (
-        <p className="streak">
-          <b>{props.streak}</b> {props.streak === 1 ? 'dag' : 'dagen'} achter elkaar gelogd
-        </p>
-      )}
 
       {props.session.userId && <Reactions key={`reacties-${date}`} userId={props.session.userId} date={date} />}
 
