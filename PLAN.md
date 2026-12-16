@@ -193,12 +193,12 @@ ongedaan maken, grotere tekst en knoppen, en na toevoegen niet meer omhoog sprin
 
 ## Versie 4.1: dezelfde gegevens in Safari en in de app (voorstel, wacht op akkoord)
 
-Safari en de app op het beginscherm hebben elk een eigen opslag. Wie wil, laat
-ze via het eigen account gelijk lopen (ook bruikbaar op de computer).
+Safari en de app op het beginscherm hebben elk een eigen opslag. Wie is
+ingelogd, ziet overal vanzelf hetzelfde (ook op de computer).
 
 ### Hoe het werkt
-- Account > "Synchroniseren tussen mijn apparaten", standaard uit. Aanzetten en
-  inloggen moet op beide plekken, met hetzelfde account.
+- Geen schakelaar: inloggen is genoeg. Je logt één keer in op elke plek, met
+  hetzelfde account. Zonder account blijft de app werken zoals nu.
 - Alles blijft op het toestel staan en werkt zonder internet. Is er internet, dan
   gaan wijzigingen omhoog en komen die van de andere plek binnen (bij openen, na
   een wijziging en als internet terug is).
@@ -213,19 +213,20 @@ ze via het eigen account gelijk lopen (ook bruikbaar op de computer).
 - Een aparte tabel die volgens row level security alleen jijzelf kunt lezen.
   Vrienden zien niets extra; dagboek delen blijft een aparte keuze.
 - De beheerder van het Supabase-project (de maker) kan de inhoud in het
-  dashboard wel inzien. Dat staat bij de schakelaar vermeld.
-- Uitzetten vraagt of de online kopie gewist moet worden. Account verwijderen
-  wist hem altijd.
+  dashboard wel inzien. Dat geldt voor iedereen met een account, dus de app
+  zegt het bij inloggen en registreren.
+- Account verwijderen wist de online kopie. Uitloggen laat de gegevens op het
+  toestel staan.
 - Vervangt de regels "gewicht en basisgegevens blijven op het toestel" (1.6) en
-  "terughalen gaat via de back-up, niet via de server" (1.5), alleen voor wie dit
-  aanzet. De back-up blijft bestaan.
+  "terughalen gaat via de back-up, niet via de server" (1.5), voor wie is
+  ingelogd. De back-up blijft bestaan.
 
 ### Stappen
 1. Tabel en regels in schema.sql, getest met PGlite (ander account kan niet
    lezen of schrijven). Daarna voer jij schema.sql opnieuw uit in Supabase.
 2. Samenvoegen als losse functie met unit tests: nieuw, gewijzigd, gewist,
    botsing, eerste keer, ander account op hetzelfde toestel (eerst vragen).
-3. Synchroniseren van dagboek, water, doelen en producten; schakelaar bij Account.
+3. Synchroniseren van dagboek, water, doelen en producten; melding over privacy bij inloggen.
 4. De overige gegevens, en testen met twee browsers naast elkaar.
 
 Kosten: geen (gratis deel van Supabase, 500 MB).
