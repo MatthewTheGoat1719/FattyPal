@@ -26,7 +26,8 @@ export function useSync(session: Session, version: number, onShared: () => void)
     let current = true
     /** Eerst de eigen apparaten gelijk maken, dan pas delen. */
     const run = async () => {
-      let message = 'Online bijgewerkt.'
+      // Niet "bijgewerkt" melden zolang het dagboek nog niet wordt bewaard.
+      let message = accepted ? 'Online bijgewerkt.' : 'Nog niet gesynchroniseerd: tik op het dagscherm op Begrepen.'
       try {
         if (accepted) {
           try {
