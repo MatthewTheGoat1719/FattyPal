@@ -127,6 +127,9 @@ Gratis: geen betaalde diensten, geen Mac.
   keer wint de app op het beginscherm. Vervangt voor ingelogden de regels van 1.5
   en 1.6 dat producten, gewicht en basisgegevens op het toestel blijven.
 
+- Versie 4.2: soepeler. Schermen komen zacht binnen (geen view transitions meer:
+  die lieten twee schermen door elkaar zien); een venster schuift weg bij sluiten.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

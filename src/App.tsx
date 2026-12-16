@@ -1,5 +1,4 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
 import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds, listDrinks, getDrinkSettings, saveDrinkSettings, entryDates, listPhrases, listUnitWeights } from './db'
 import { addDays, today, weekOf } from './domain/dates'
 import { blsToProduct, type BlsFood } from './domain/bls'
@@ -176,11 +175,17 @@ export function App() {
   const go = (next: Screen) => {
     setError('')
     if (!popup && isPopup(next)) scrollBefore.current = screen.name === 'day' ? window.scrollY : 0
-    // Vloeiende overgang waar de telefoon dat kan. Niet bij het openen van een
-    // venster: samen met het omhoogschuiven hapert dat.
-    // Ook niet via de navigatie: dan wordt het scherm even doorzichtig.
-    if (document.startViewTransition && !isPopup(next) && !(next.name in TABS)) document.startViewTransition(() => flushSync(() => setScreen(next)))
-    else setScreen(next)
+    // Een venster eerst naar beneden laten schuiven, in plaats van het te laten verdwijnen.
+    const box = document.querySelector<HTMLElement>('.popup')
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (popup && !isPopup(next) && box && !still && !box.style.transform.includes('100%')) {
+      // Niet nog eens op een knop kunnen tikken terwijl het wegschuift.
+      box.style.pointerEvents = 'none'
+      box.style.transition = 'transform 0.22s var(--ease)'
+      box.style.transform = 'translateY(100%)'
+      box.parentElement!.classList.add('closing')
+      setTimeout(() => setScreen(next), 220)
+    } else setScreen(next)
   }
 
   /** Een tweede tik op Vandaag springt naar de dag van vandaag. */
@@ -552,7 +557,10 @@ export function App() {
       )}
       <PhotosContext value={photos}>
       {/* Onder een venster is het dagscherm niet te bedienen. */}
-      <div inert={popup}>{popup ? dayScreen() : content()}</div>
+      {/* De sleutel laat elk ander scherm zacht binnenkomen. */}
+      <div key={popup ? 'day' : screen.name} className="screen" inert={popup}>
+        {popup ? dayScreen() : content()}
+      </div>
       {popup && (
         <Popup step={screen.name} handleOnly={screen.name === 'productForm' || screen.name === 'sentence'} onClose={() => go({ name: 'day' })}>
           {content()}

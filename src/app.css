@@ -700,10 +700,6 @@ button:active {
 .bar i {
   transition: width 0.7s var(--ease);
 }
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.25s;
-}
 @media (prefers-reduced-motion: reduce) {
   .slide,
   .popup,
@@ -2254,4 +2250,50 @@ details.section {
 .linkcard {
   margin-bottom: 0.6rem;
   min-height: 3.5rem;
+}
+
+/* ---------- versie 4.2: soepeler ---------- */
+/* Alleen verschuiven en vervagen: dat doet de telefoon zonder haperen. Niet
+   twee schermen door elkaar, zoals de oude overgang. */
+.screen {
+  animation: screenin 0.28s var(--ease);
+}
+@keyframes screenin {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+.backdrop {
+  transition: opacity 0.22s ease;
+}
+.backdrop.closing {
+  opacity: 0;
+}
+.toast {
+  animation: toastin 0.3s var(--ease);
+}
+@keyframes toastin {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+details.section[open] > .sectionbody {
+  animation: open 0.3s var(--ease);
+}
+.swipefront {
+  transition: transform 0.25s var(--ease);
+}
+button,
+summary,
+a {
+  touch-action: manipulation;
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .toast,
+  details.section[open] > .sectionbody {
+    animation: none;
+  }
 }
