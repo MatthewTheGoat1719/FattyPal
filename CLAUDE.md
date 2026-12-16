@@ -139,6 +139,9 @@ Gratis: geen betaalde diensten, geen Mac.
   kopregel en kleinere ringen; lege maaltijden samen in één kaart; één balk voor
   zoeken en een zin typen; met + dezelfde portie als vorige keer; bij toevoegen
   staat de vorige portie in g of ml ingevuld, alleen de knop naast de grammen.
+- Versie 5.3: zachter donker (keuze van de gebruiker op 2026-12-16): grijze
+  achtergrond (#2a2a2e) en kaarten (#37373c) in plaats van blauwzwart. De indeling
+  van 5.1/5.2 en de verschillende ringkleuren (amber, groen, blauw) blijven.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.

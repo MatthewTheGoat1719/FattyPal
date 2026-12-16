@@ -241,3 +241,8 @@ uiterlijk; gegevens en berekeningen gelijk.
 
 Vier voorstellen: compacter dagscherm, lege maaltijden klein, één balk om toe te
 voegen, rustiger portiescherm.
+
+## Versie 5.3: zachter donker (akkoord 2026-12-16, gebouwd)
+
+Alleen kleuren: grijze achtergrond en kaarten, rood #e5383b, lichter rood voor
+tekst. Ringen blijven amber, groen en blauw.
