@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Skeleton } from './Skeleton'
 import { supabase } from '../cloud/client'
 import { authMessage, loginEmail, signupError, type Signup } from '../cloud/signup'
 import { useSession, type Session } from '../cloud/useSession'
@@ -101,7 +102,7 @@ export default function Account({ session }: { session?: Session }) {
       )}
       {message && <p>{message}</p>}
 
-      {userId === undefined && <p className="muted">Even kijken…</p>}
+      {userId === undefined && <Skeleton rows={1} />}
 
       {userId && (
         <>

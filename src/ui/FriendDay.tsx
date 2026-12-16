@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Skeleton } from './Skeleton'
 import { isDrink, isEntry, isGoal } from '../backup'
 import { loadCards, type Card } from '../cloud/cards'
 import { supabase } from '../cloud/client'
@@ -175,7 +176,7 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
           {error}
         </p>
       )}
-      {!error && !day && <p className="muted">Laden…</p>}
+      {!error && !day && <Skeleton day rows={3} />}
       {day && !day.shares && <p className="card">{username} deelt het dagboek niet met jou.</p>}
       {day?.shares && userId && <ReactTo key={`${id}-${date}`} owner={id} userId={userId} date={date} />}
       {day?.shares && (

@@ -1,4 +1,5 @@
 import { useDeferredValue, useState } from 'react'
+import { Skeleton } from './Skeleton'
 import { dateLabel } from '../domain/dates'
 import { MEALS, type Meal } from '../domain/log'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
@@ -134,7 +135,7 @@ export function AddFood(props: Props) {
           )}
           {found.length > 0 && list(found.slice(0, 60))}
           {found.length > 60 && <p className="muted">{found.length - 60} meer. Typ een extra woord.</p>}
-          {found.length === 0 && theirs.length === 0 && <p className="muted">{props.bls ? 'Niets gevonden.' : 'De voedingsdatabase is nog niet geladen.'}</p>}
+          {found.length === 0 && theirs.length === 0 && (props.bls ? <p className="muted">Niets gevonden.</p> : <Skeleton />)}
         </>
       ) : (
         <>

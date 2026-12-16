@@ -1,4 +1,5 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Skeleton } from './ui/Skeleton'
 import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds, listDrinks, getDrinkSettings, saveDrinkSettings, entryDates, listPhrases, listUnitWeights } from './db'
 import { addDays, today, weekOf } from './domain/dates'
 import { blsToProduct, type BlsFood } from './domain/bls'
@@ -428,7 +429,7 @@ export function App() {
       }
       case 'sentence': {
         const { target, text } = screen
-        if (!bls || !products) return <p className="muted">De voedingsdatabase wordt geladen…</p>
+        if (!bls || !products) return <Skeleton rows={4} label="De voedingsdatabase wordt geladen…" />
         return (
           <SentenceScreen
             text={text}

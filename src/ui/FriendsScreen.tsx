@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { Skeleton } from './Skeleton'
 import { loadCards, type Card } from '../cloud/cards'
 import { supabase } from '../cloud/client'
 import { CLOUD } from '../cloud/config'
@@ -176,6 +177,7 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
           )}
 
           <h3>Mijn vrienden</h3>
+          {!rows && !error && <Skeleton />}
           <ul className="card people list">
             {friends.map((r) => (
               <li key={r.requester + r.addressee}>

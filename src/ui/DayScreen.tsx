@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Skeleton } from './Skeleton'
 import { addDays, today } from '../domain/dates'
 import type { Drink, DrinkSettings } from '../domain/drinks'
 import type { Goal } from '../domain/goals'
@@ -103,6 +104,7 @@ export function DayScreen(props: Props) {
         </div>
       )}
 
+      {!entries && <Skeleton day rows={4} />}
       {totals && entries && (
         <div key={date} className={direction > 0 ? 'slide' : direction < 0 ? 'slide previous' : undefined}>
           <Overview entries={entries} totals={totals} goals={goals} />

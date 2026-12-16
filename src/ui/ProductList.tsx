@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Skeleton } from './Skeleton'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
 import { FoodName } from './FoodName'
@@ -103,7 +104,7 @@ export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, t
       {!searching && products && found.length === 0 && shortcuts.every((g) => g.items.length === 0) && (
         <p className="muted">Typ om te zoeken, of voeg zelf een product toe.</p>
       )}
-      {searching && found.length === 0 && theirs.length === 0 && <p className="muted">{bls ? 'Niets gevonden.' : 'De voedingsdatabase is nog niet geladen.'}</p>}
+      {searching && found.length === 0 && theirs.length === 0 && (bls ? <p className="muted">Niets gevonden.</p> : <Skeleton />)}
       {!onBack && <p className="muted">Versie {__APP_VERSION__}</p>}
     </>
   )

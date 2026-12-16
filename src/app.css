@@ -2297,3 +2297,83 @@ a {
     animation: none;
   }
 }
+
+/* ---------- laadschermen ---------- */
+/* Pas na een tel zichtbaar, zodat het niet flitst als alles snel klaar is. */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  animation: skeletonin 0.3s ease 0.15s backwards;
+}
+.skeleton .card {
+  margin: 0;
+}
+.skeleton i {
+  display: block;
+  height: 0.75rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(100deg, #24242a 30%, #34343c 50%, #24242a 70%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.skeleton i.circle {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+}
+.skeletonrow {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.skeletonrow span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.skeletonrow span i:first-child {
+  width: 55%;
+}
+.skeletonrow span i:last-child {
+  width: 30%;
+}
+.skeletonday {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+.skeletonday i.circle {
+  width: 9rem;
+  height: 9rem;
+}
+.skeletonday span {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+.skeletonday span i {
+  height: 4rem;
+  border-radius: 0.9rem;
+}
+@keyframes skeletonin {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton i {
+    animation: none;
+  }
+}
