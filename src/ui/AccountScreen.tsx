@@ -62,7 +62,11 @@ export function AccountScreen(props: Props) {
         <>
           <Section title="Inloggen en wachtwoord" hint={props.onLink ? 'Niet gesynchroniseerd' : session.userId ? 'Ingelogd' : 'Niet ingelogd'}>
             <Account session={session} />
-            {session.userId && props.syncStatus && <p className="muted">{props.syncStatus}</p>}
+            {session.userId && (
+              <p className="muted">
+                {props.syncStatus} (versie {__APP_VERSION__})
+              </p>
+            )}
             {session.userId && props.onLink && (
               <button type="button" onClick={props.onLink}>
                 Toch koppelen aan dit account

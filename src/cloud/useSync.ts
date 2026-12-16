@@ -22,7 +22,13 @@ export function useSync(session: Session, version: number, onShared: () => void)
   const accepted = localStorage.getItem(SYNC_NOTICE_KEY) === '1'
 
   useEffect(() => {
-    if (!ready) return setStatus('')
+    // Ook als er nog niets kan, staat bij Account waarom.
+    if (!ready) {
+      return setStatus(
+        !userId ? '' : outdated ? 'Voer eerst de nieuwste schema.sql uit in Supabase.' : 'Je account wordt opgehaald. Controleer je internet.',
+      )
+    }
+    setStatus((now) => (now === 'Online bijgewerkt.' ? now : 'Bezig met synchroniseren…'))
     let current = true
     /** Eerst de eigen apparaten gelijk maken, dan pas delen. */
     const run = async () => {
@@ -57,7 +63,7 @@ export function useSync(session: Session, version: number, onShared: () => void)
       window.removeEventListener('online', wake)
       document.removeEventListener('visibilitychange', wake)
     }
-  }, [ready, accepted, userId, diary, goals, foods, version, onShared])
+  }, [ready, outdated, accepted, userId, diary, goals, foods, version, onShared])
 
   return status
 }
