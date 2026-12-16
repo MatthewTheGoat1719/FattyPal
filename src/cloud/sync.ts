@@ -26,7 +26,7 @@ export interface Sharing {
 let running: Promise<unknown> = Promise.resolve()
 
 /** Na elkaar, nooit tegelijk. */
-function queue<T>(action: () => Promise<T>): Promise<T> {
+export function queue<T>(action: () => Promise<T>): Promise<T> {
   const next = running.catch(() => {}).then(action)
   running = next
   return next

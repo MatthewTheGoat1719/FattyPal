@@ -191,7 +191,7 @@ Gekozen op 2026-12-14 (D en E).
 Gekozen door de gebruiker: veeg om te wissen, Account inklappen, melding met
 ongedaan maken, grotere tekst en knoppen, en na toevoegen niet meer omhoog springen.
 
-## Versie 4.1: dezelfde gegevens in Safari en in de app (voorstel, wacht op akkoord)
+## Versie 4.1: dezelfde gegevens in Safari en in de app (akkoord 2026-12-16, gebouwd)
 
 Safari en de app op het beginscherm hebben elk een eigen opslag. Wie is
 ingelogd, ziet overal vanzelf hetzelfde (ook op de computer).
@@ -202,7 +202,8 @@ ingelogd, ziet overal vanzelf hetzelfde (ook op de computer).
 - Alles blijft op het toestel staan en werkt zonder internet. Is er internet, dan
   gaan wijzigingen omhoog en komen die van de andere plek binnen (bij openen, na
   een wijziging en als internet terug is).
-- De eerste keer worden beide verzamelingen samengevoegd; er wordt niets gewist.
+- De eerste keer worden beide verzamelingen samengevoegd. Verschilt iets, dan
+  wint de app op het beginscherm (die is nu het meest bij).
 - Wissen wordt ook doorgegeven. Is hetzelfde op twee plekken gewijzigd, dan wint
   wat het laatst is gesynchroniseerd.
 - Mee: logregels, water en koffie, doelen en glasgrootte, eigen producten en

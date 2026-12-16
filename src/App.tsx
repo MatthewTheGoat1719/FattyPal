@@ -25,7 +25,8 @@ import { PhotosContext } from './ui/photos'
 import { ProductView } from './ui/ProductView'
 import { FriendsScreen } from './ui/FriendsScreen'
 import { useSession } from './cloud/useSession'
-import { useSync } from './cloud/useSync'
+import { OTHER_ACCOUNT, useSync } from './cloud/useSync'
+import { forgetVault } from './cloud/vault'
 import { FriendDay } from './ui/FriendDay'
 import { RecipeScreen } from './ui/RecipeScreen'
 import { SentenceScreen } from './ui/SentenceScreen'
@@ -306,6 +307,7 @@ export function App() {
               now,
             )}
             onSettings={() => go({ name: 'account', section: 'backup' })}
+            onNoticed={reload}
           />
     )
   }
@@ -380,6 +382,14 @@ export function App() {
             section={screen.section}
             session={session}
             syncStatus={syncStatus}
+            onLink={
+              syncStatus === OTHER_ACCOUNT
+                ? () => {
+                    if (!confirm('Alles op dit toestel wordt bij dit account gevoegd. Doorgaan?')) return
+                    void forgetVault().then(reload)
+                  }
+                : undefined
+            }
             goals={goals ?? []}
             weights={weights}
             body={body}

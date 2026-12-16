@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
+import { installed, SYNC_NOTICE_KEY } from '../lib/installed'
 import { authMessage } from './signup'
 import { syncAll } from './sync'
 import type { Session } from './useSession'
+import { syncVault } from './vault'
+
+/** Op dit toestel staan de gegevens van een ander account. */
+export const OTHER_ACCOUNT = 'De gegevens op dit toestel horen bij een ander account.'
 
 /**
  * Werkt online bij zodra je ingelogd bent: bij het openen, na elke wijziging
@@ -14,18 +19,34 @@ export function useSync(session: Session, version: number, onShared: () => void)
   const goals = profile?.share_goals === true
   const foods = profile?.share_foods === true
   const [status, setStatus] = useState('')
+  const accepted = localStorage.getItem(SYNC_NOTICE_KEY) === '1'
 
   useEffect(() => {
     if (!ready) return setStatus('')
     let current = true
-    const run = () =>
-      syncAll({ userId: userId!, diary, goals, foods }).then(
-        (changed) => {
-          if (changed) onShared()
-          if (current) setStatus('Online bijgewerkt.')
-        },
-        (problem: Error) => current && setStatus(`Nog niet online. ${authMessage(problem.message)}`),
-      )
+    /** Eerst de eigen apparaten gelijk maken, dan pas delen. */
+    const run = async () => {
+      let message = 'Online bijgewerkt.'
+      try {
+        if (accepted) {
+          try {
+            const result = await syncVault(userId!, installed())
+            if (result === 'changed') onShared()
+            if (result === 'other-account') message = OTHER_ACCOUNT
+          } catch (problem) {
+            const { code, message: text } = problem as { code?: string; message: string }
+            message =
+              code === 'PGRST205' || code === '42P01'
+                ? 'Voer eerst de nieuwste schema.sql uit in Supabase.'
+                : `Nog niet gesynchroniseerd. ${authMessage(text)}`
+          }
+        }
+        if (await syncAll({ userId: userId!, diary, goals, foods })) onShared()
+      } catch (problem) {
+        message = `Nog niet online. ${authMessage((problem as Error).message)}`
+      }
+      if (current) setStatus(message)
+    }
     void run()
     const wake = () => void (document.visibilityState === 'visible' && run())
     window.addEventListener('online', wake)
@@ -35,7 +56,7 @@ export function useSync(session: Session, version: number, onShared: () => void)
       window.removeEventListener('online', wake)
       document.removeEventListener('visibilitychange', wake)
     }
-  }, [ready, userId, diary, goals, foods, version, onShared])
+  }, [ready, accepted, userId, diary, goals, foods, version, onShared])
 
   return status
 }

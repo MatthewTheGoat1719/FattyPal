@@ -17,6 +17,8 @@ interface Props {
   section?: 'backup' | 'sharing'
   session: Session
   syncStatus: string
+  /** Alleen als de gegevens van een ander account zijn: alsnog koppelen. */
+  onLink?: () => void
   goals: Goal[]
   weights: Weight[]
   body: Body
@@ -58,8 +60,14 @@ export function AccountScreen(props: Props) {
 
       {CLOUD && (
         <>
-          <Section title="Inloggen en wachtwoord" hint={session.userId ? 'Ingelogd' : 'Niet ingelogd'}>
+          <Section title="Inloggen en wachtwoord" hint={props.onLink ? 'Niet gesynchroniseerd' : session.userId ? 'Ingelogd' : 'Niet ingelogd'}>
             <Account session={session} />
+            {session.userId && props.syncStatus && <p className="muted">{props.syncStatus}</p>}
+            {session.userId && props.onLink && (
+              <button type="button" onClick={props.onLink}>
+                Toch koppelen aan dit account
+              </button>
+            )}
           </Section>
           {session.userId && (
             <Section title="Delen met vrienden" hint="Wie ziet je dagboek en doelen" open={props.section === 'sharing'}>

@@ -6,6 +6,7 @@ import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../d
 import { valueText } from '../lib/amount'
 import { quantityText } from '../lib/quantity'
 import { Swipe } from './Swipe'
+import { installed, SYNC_NOTICE, SYNC_NOTICE_KEY } from '../lib/installed'
 import { SwipeRow } from './SwipeRow'
 import { DailyPost } from './DailyPost'
 import { DateNav } from './DateNav'
@@ -17,11 +18,6 @@ import { totalText } from './NutrientRow'
 import { Overview } from './Overview'
 import { Reactions } from './Reactions'
 import { Thumb } from './photos'
-
-/** Draait de app vanaf het beginscherm? */
-const installed = () =>
-  window.matchMedia('(display-mode: standalone)').matches ||
-  (navigator as Navigator & { standalone?: boolean }).standalone === true
 
 interface Props {
   date: string
@@ -39,6 +35,7 @@ interface Props {
   onDetails: () => void
   backupDue: boolean
   onSettings: () => void
+  onNoticed: () => void
   /** Regels van de dag ervoor, om een maaltijd te kopiëren. */
   previousDay: LogEntry[]
   onCopy: (items: LogEntry[], meal: Meal) => void
@@ -54,6 +51,7 @@ export function DayScreen(props: Props) {
   const [slide, setSlide] = useState({ to: date, direction: 0 })
   const direction = slide.to === date ? slide.direction : 0
   const totals = entries && dayTotals(entries)
+  const [noticed, setNoticed] = useState(() => localStorage.getItem(SYNC_NOTICE_KEY) === '1')
 
   const show = (next: string) => {
     setSlide({ to: next, direction: Math.sign(next.localeCompare(date)) })
@@ -76,12 +74,26 @@ export function DayScreen(props: Props) {
 
       {props.session.userId && <Reactions key={`reacties-${date}`} userId={props.session.userId} date={date} />}
 
-      {!installed() && (
+      {!installed() && !props.session.userId && (
         <div className="warnings">
           <p>
-            <strong>Zet FattyPal eerst op je beginscherm.</strong> Tik in Safari op de deelknop (soms achter •••) en kies
-            "Zet op beginscherm". Wat je hier in de browser invoert, staat niet in de app.
+            <strong>De browser en de app op je beginscherm zijn apart.</strong> Log bij Account in op allebei, dan zie je
+            overal hetzelfde.
           </p>
+        </div>
+      )}
+      {props.session.userId && !noticed && (
+        <div className="warnings">
+          <p>{SYNC_NOTICE}</p>
+          <button
+            onClick={() => {
+              localStorage.setItem(SYNC_NOTICE_KEY, '1')
+              setNoticed(true)
+              props.onNoticed()
+            }}
+          >
+            Begrepen
+          </button>
         </div>
       )}
       {props.backupDue && (

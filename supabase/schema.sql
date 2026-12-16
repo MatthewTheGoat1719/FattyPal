@@ -522,3 +522,34 @@ create policy "reactie wijzigen" on public.reactions for update to authenticated
 drop policy if exists "reactie wissen" on public.reactions;
 create policy "reactie wissen" on public.reactions for delete to authenticated
   using ((select auth.uid()) in (owner, author));
+
+-- ---------- Dezelfde gegevens op al je apparaten (versie 4.1) ----------
+
+-- Een kopie van het toestel, alleen voor jezelf. data = null betekent: gewist.
+create table if not exists public.vault (
+  user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  kind text not null check (char_length(kind) <= 32),
+  id text not null check (char_length(id) <= 128),
+  data jsonb check (data is null or pg_column_size(data) <= 400000),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, kind, id)
+);
+create index if not exists vault_changed on public.vault (user_id, updated_at);
+alter table public.vault enable row level security;
+revoke all on public.vault from anon, authenticated;
+grant select, insert, update, delete on public.vault to authenticated;
+drop policy if exists "eigen kopie" on public.vault;
+create policy "eigen kopie" on public.vault for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- De tijd komt van de server, niet van het toestel.
+create or replace function public.vault_touch() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  new.updated_at = now();
+  return new;
+end $$;
+revoke execute on function public.vault_touch() from public, anon, authenticated;
+drop trigger if exists vault_touch on public.vault;
+create trigger vault_touch before insert or update on public.vault
+  for each row execute function public.vault_touch();

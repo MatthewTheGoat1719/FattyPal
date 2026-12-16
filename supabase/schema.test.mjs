@@ -410,3 +410,42 @@ describe('water, koffie en reacties', () => {
     expect(await count(FLO, 'reactions')).toBe(0)
   })
 })
+
+describe('eigen kopie voor al je apparaten', () => {
+  const [HANS, IRIS] = ['1', '2'].map((n) => `00000000-0000-0000-0003-00000000000${n}`)
+  const put = (uid, owner = uid, data = `'{"a":1}'`) =>
+    user(
+      uid,
+      `insert into public.vault (user_id, kind, id, data, updated_at) values ('${owner}', 'entries', 'x', ${data}, '2000-01-01')
+       on conflict (user_id, kind, id) do update set data = excluded.data returning updated_at`,
+    )
+
+  beforeAll(async () => {
+    await db.exec("insert into public.invites values ('kopiecode-123456', 2)")
+    await register(HANS, 'kopie_hans', 'kopiecode-123456')
+    await register(IRIS, 'kopie_iris', 'kopiecode-123456')
+    await user(HANS, "select public.request_friend('kopie_iris')")
+    await user(IRIS, "select public.request_friend('kopie_hans')")
+    await user(HANS, `update public.profiles set share_diary = true where id = '${HANS}'`)
+  })
+
+  it('bewaart met de tijd van de server, en onthoudt wissen', async () => {
+    const [row] = await put(HANS)
+    expect(row.updated_at.getFullYear()).toBeGreaterThan(2020)
+    await put(HANS, HANS, 'null')
+    expect((await user(HANS, 'select data from public.vault'))[0].data).toBeNull()
+  })
+
+  it('is voor niemand anders, ook niet voor een vriend met wie je deelt', async () => {
+    expect(await user(IRIS, 'select * from public.vault')).toHaveLength(0)
+    await expect(put(IRIS, HANS)).rejects.toThrow()
+    await user(IRIS, 'delete from public.vault')
+    expect(await user(HANS, 'select * from public.vault')).toHaveLength(1)
+    await expect(as('anon', '', 'select * from public.vault')).rejects.toThrow(/permission denied/)
+  })
+
+  it('verdwijnt met het account', async () => {
+    await user(HANS, 'select public.delete_account()')
+    expect((await db.query('select * from public.vault')).rows).toHaveLength(0)
+  })
+})

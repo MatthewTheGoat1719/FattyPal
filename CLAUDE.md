@@ -122,6 +122,11 @@ Gratis: geen betaalde diensten, geen Mac.
   melding om ongedaan te maken (ook na wissen). Logregels veeg je naar links om te
   wissen. Account bestaat uit inklapbare onderdelen. Basistekst is 17px.
 
+- Versie 4.1: wie ingelogd is, heeft overal dezelfde gegevens (tabel vault, alleen
+  zelf te lezen; src/cloud/vault.ts en merge.ts), zonder schakelaar. Bij de eerste
+  keer wint de app op het beginscherm. Vervangt voor ingelogden de regels van 1.5
+  en 1.6 dat producten, gewicht en basisgegevens op het toestel blijven.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

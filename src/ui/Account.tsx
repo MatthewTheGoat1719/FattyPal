@@ -3,6 +3,7 @@ import { supabase } from '../cloud/client'
 import { authMessage, loginEmail, signupError, type Signup } from '../cloud/signup'
 import { useSession, type Session } from '../cloud/useSession'
 import { AccountChange } from './AccountChange'
+import { SYNC_NOTICE, SYNC_NOTICE_KEY } from '../lib/installed'
 
 const EMPTY: Signup = { invite: '', username: '', password: '' }
 
@@ -30,6 +31,8 @@ export default function Account({ session }: { session?: Session }) {
 
   async function submit(e: FormEvent) {
     e.preventDefault()
+    // De uitleg staat boven de knop.
+    localStorage.setItem(SYNC_NOTICE_KEY, '1')
     const email = loginEmail(form.username)
     if (mode === 'login') {
       return run(async () => {
@@ -130,6 +133,7 @@ export default function Account({ session }: { session?: Session }) {
               Er is geen "wachtwoord vergeten": bewaar je wachtwoord goed. Verwijderen kan hier altijd.
             </p>
           )}
+          <p className="muted">{SYNC_NOTICE}</p>
           <div className="buttons">
             <button type="submit" className="primary" disabled={busy}>
               {mode === 'login' ? 'Inloggen' : 'Account aanmaken'}

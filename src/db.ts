@@ -17,6 +17,13 @@ export interface Photo {
   data: string
 }
 
+export interface SyncState {
+  key: 'vault'
+  owner: string
+  cursor: string
+  base: Record<string, string>
+}
+
 export class FattyPalDb extends Dexie {
   products!: Table<Product, string>
   /** Kopie van de producten van anderen; komt van de server. */
@@ -34,6 +41,8 @@ export class FattyPalDb extends Dexie {
   phrases!: Table<{ word: string; productId: string }, string>
   /** Gewicht van één stuk of portie, per product. */
   weightsPerUnit!: Table<{ id: string; grams: number }, string>
+  /** Wat als laatste gelijk was met de server; staat bewust bij de gegevens zelf. */
+  syncState!: Table<SyncState, string>
 
   constructor() {
     super('fattypal')
@@ -47,6 +56,7 @@ export class FattyPalDb extends Dexie {
     this.version(7).stores({ photos: 'id' })
     this.version(8).stores({ drinks: 'id, date', settings: 'key' })
     this.version(9).stores({ phrases: 'word', weightsPerUnit: 'id' })
+    this.version(10).stores({ syncState: 'key' })
   }
 }
 
