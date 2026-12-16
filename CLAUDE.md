@@ -130,6 +130,11 @@ Gratis: geen betaalde diensten, geen Mac.
 - Versie 4.2: soepeler. Schermen komen zacht binnen (geen view transitions meer:
   die lieten twee schermen door elkaar zien); een venster schuift weg bij sluiten.
 
+- Versie 5.0: lichte stijl (ontwerp A, door de gebruiker gekozen op 2026-12-16):
+  lichtgrijze achtergrond, witte kaarten, effen rood als accent; dagkaart toont
+  "Nog te eten" met een balk (geen ring). Vervangt de donkere stijl van 3.0. Het
+  app-icoon blijft zwart met rood.
+
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
    Porties ("1 snee") mogen, maar worden altijd omgerekend naar gram (of ml).

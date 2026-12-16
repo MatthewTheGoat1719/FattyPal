@@ -20,22 +20,29 @@ const MACROS = [
   ['fat', 'Vet'],
 ] as const
 
-function Ring({ eaten, goal }: { eaten: number; goal?: Goal }) {
-  const over = goal !== undefined && eaten > goal.value
+/** Wat je nog kunt eten, of zonder doel wat je at. */
+function Energy({ total, goal, open, onToggle }: { total: Total; goal?: Goal; open: boolean; onToggle: () => void }) {
+  const eaten = total.amount ?? 0
+  const over = goal !== undefined && goal.kind !== 'min' && eaten > goal.value
   const share = goal && goal.value > 0 ? Math.min(eaten / goal.value, 1) : 0
-  const length = 2 * Math.PI * 52
-
+  const left = goal ? Math.abs(goal.value - eaten) : eaten
   return (
-    <span className={over ? 'ring over' : 'ring'}>
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r="52" className="track" />
-        {share > 0 && <circle cx="60" cy="60" r="52" className="progress" strokeDasharray={`${share * length} ${length}`} />}
-      </svg>
-      <span>
-        <strong>{formatNumber(goal ? Math.abs(goal.value - eaten) : eaten, 0)}</strong>
-        <small>{!goal ? 'kcal gegeten' : over ? 'kcal te veel' : 'kcal te gaan'}</small>
-      </span>
-    </span>
+    <button className={over ? 'summary left over' : 'summary left'} aria-expanded={open} onClick={onToggle}>
+      <small>{!goal ? 'Gegeten' : over ? 'Te veel gegeten' : eaten > goal.value ? 'Boven je doel' : 'Nog te eten'}</small>
+      <strong>
+        {formatNumber(left, 0)} <span>kcal</span>
+      </strong>
+      {goal && (
+        <>
+          <span className="bar">
+            <i style={{ width: `${share * 100}%` }} />
+          </span>
+          <small>
+            {formatNumber(eaten, 0)} gegeten van {formatAmount('energy', goal.value)}
+          </small>
+        </>
+      )}
+    </button>
   )
 }
 
@@ -74,17 +81,7 @@ export function Overview({ entries, totals, goals }: Props) {
   return (
     <>
       <div className="card hero">
-        <button className="summary" aria-expanded={open === 'energy'} onClick={() => toggle('energy')}>
-          <span className="side">
-            <b>{totalText('energy', totals.energy).replace(' kcal', '')}</b>
-            <small>gegeten</small>
-          </span>
-          <Ring eaten={totals.energy.amount ?? 0} goal={energy} />
-          <span className="side">
-            <b>{energy ? formatAmount('energy', energy.value).replace(' kcal', '') : '–'}</b>
-            <small>doel</small>
-          </span>
-        </button>
+        <Energy total={totals.energy} goal={energy} open={open === 'energy'} onToggle={() => toggle('energy')} />
         {open === 'energy' && <Breakdown nutrient="energy" entries={entries} />}
         <div className="trio">
           {MACROS.map(([key, label]) => (

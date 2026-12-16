@@ -4,7 +4,7 @@ export function Skeleton({ rows = 3, day = false, label = 'Laden…' }: { rows?:
     <div className="skeleton" role="status" aria-label={label}>
       {day && (
         <div className="card skeletonday">
-          <i className="circle" />
+          <i className="block" />
           <span>
             <i />
             <i />

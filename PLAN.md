@@ -231,3 +231,7 @@ ingelogd, ziet overal vanzelf hetzelfde (ook op de computer).
 4. De overige gegevens, en testen met twee browsers naast elkaar.
 
 Kosten: geen (gratis deel van Supabase, 500 MB).
+
+## Versie 5.0: licht en fris (akkoord 2026-12-16, gebouwd)
+
+Ontwerp A uit drie voorstellen. Alleen uiterlijk; gegevens en berekeningen gelijk.
