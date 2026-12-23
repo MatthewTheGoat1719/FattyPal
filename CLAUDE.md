@@ -166,6 +166,12 @@ Gratis: geen betaalde diensten, geen Mac.
   (scan barcode, lees etiket) en per product de drie hoofdwaarden in kleur. De
   camera-app van de iPhone opent nooit vanzelf. Knoppen om toe te voegen
   (maaltijden, water, koffie) zijn vol gekleurd, zodat duidelijk is waar je drukt.
+- Versie 6.3 (verzoek van de gebruiker op 2026-12-23): maaltijden zijn standaard
+  dichtgeklapt en klappen los van elkaar open (meerdere tegelijk mag). Dicht: kcal,
+  koolhydraten, eiwit en vet van de maaltijd; open: hetzelfde per product. Logo met
+  naam staat linksboven op een eigen regel (kop van het varken in een rondje), de
+  reeks is een vlam met een getal. Gegeten staat links en over rechts. De maker
+  heeft bovenaan een kleine knop "+ Bericht". Datum: "Woensdag 23", maand eronder.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.

@@ -5,7 +5,6 @@ import { entryNutrients, type LogEntry, type Meal } from '../domain/log'
 import { relog } from '../domain/repeat'
 import { looksLikeSentence } from '../domain/sentence'
 import { quantityText } from '../lib/quantity'
-import type { Nutrients } from '../domain/product'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
 import { FoodName } from './FoodName'
@@ -13,6 +12,7 @@ import { Thumb } from './photos'
 import { formatNumber } from '../lib/number'
 import { Glide } from './Glide'
 import { Icon } from './Icons'
+import { Macros } from './Macros'
 import { MealMenu } from './MealMenu'
 
 interface Props {
@@ -43,26 +43,6 @@ const EMPTY = {
   favorites: 'Nog geen favorieten. Tik bij een product op het hartje.',
   own: 'Nog geen eigen producten.',
   friends: 'Nog niets van vrienden. Hun eigen producten en recepten verschijnen hier.',
-}
-
-const MACROS = [
-  ['carbs', 'koolhydraten'],
-  ['protein', 'eiwit'],
-  ['fat', 'vet'],
-] as const
-
-/** Koolhydraten, eiwit en vet in hun eigen kleur. */
-function Macros({ values }: { values: Nutrients }) {
-  return (
-    <span className="macrodots">
-      {MACROS.map(([key, label]) => (
-        <span key={key} className={key}>
-          <span className="sr">{label} </span>
-          {values[key] ? `${values[key].complete ? '' : '≥ '}${formatNumber(values[key].amount, 0)} g` : '?'}
-        </span>
-      ))}
-    </span>
-  )
 }
 
 /** Het venster om eten toe te voegen. */

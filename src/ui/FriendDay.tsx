@@ -19,7 +19,8 @@ import { DateNav } from './DateNav'
 import { DetailsScreen } from './DetailsScreen'
 import { GoalChips } from './GoalChips'
 import { Icon } from './Icons'
-import { totalText } from './NutrientRow'
+import { Macros } from './Macros'
+import { MealCard } from './MealCard'
 import { Overview } from './Overview'
 import { Swipe } from './Swipe'
 import { TakeOver } from './TakeOver'
@@ -188,19 +189,23 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
           </button>
           {(Object.keys(MEALS) as Meal[]).map((meal) => {
             const items = day.entries.filter((e) => e.meal === meal)
+            if (!items.length)
+              return (
+                <section key={meal} className="card meal">
+                  <div className={`mealhead ${meal}`}>
+                    <Icon name={meal} />
+                    <h3>
+                      {MEALS[meal]}
+                      <small>niets gelogd</small>
+                    </h3>
+                  </div>
+                </section>
+              )
             return (
-              <section key={meal} className="card meal">
-                <div className={`mealhead ${meal}`}>
-                  <Icon name={meal} />
-                  <h3>
-                    {MEALS[meal]}
-                    <small>{items.length ? totalText('energy', dayTotals(items).energy) : 'niets gelogd'}</small>
-                  </h3>
-                </div>
-                {items.length > 0 && (
+              <MealCard key={meal} meal={meal} items={items}>
                   <ul className="list">
                     {items.map((entry) => {
-                      const energy = entryNutrients(entry).energy
+                      const values = entryNutrients(entry)
                       return (
                         <li key={entry.id}>
                           <div className="readonly">
@@ -208,16 +213,16 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
                             <span>
                               {entry.name}
                               <small>{quantityText(entry)}</small>
+                              <Macros values={values} />
                             </span>
-                            <small className="kcal">{energy ? valueText('energy', energy) : 'kcal onbekend'}</small>
+                            <small className="kcal">{values.energy ? valueText('energy', values.energy) : 'kcal onbekend'}</small>
                           </div>
                         </li>
                       )
                     })}
                   </ul>
-                )}
-                {items.length > 0 && <TakeOver meal={meal} onTake={(to, as) => onTake(items, to, as)} />}
-              </section>
+                <TakeOver meal={meal} onTake={(to, as) => onTake(items, to, as)} />
+              </MealCard>
             )
           })}
           {day.drinks.length > 0 && <FriendDrinks drinks={day.drinks} />}

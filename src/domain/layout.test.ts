@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { weekOf } from './dates'
+import { dateTitle, weekOf } from './dates'
 import { magnet, swipeDirection, tiltFor } from './gestures'
 import { mealForHour } from './meals'
 
@@ -27,6 +27,13 @@ describe('beweging', () => {
   it('kantelt mee met de snelheid, met een grens', () => {
     expect(tiltFor(0.5)).toBe(3)
     expect(tiltFor(-9)).toBe(-7)
+  })
+})
+
+describe('dateTitle', () => {
+  it('toont de dag van de week met het getal, en of het vandaag is', () => {
+    expect(dateTitle('2026-12-23', '2026-12-23')).toEqual({ day: 'Woensdag 23', month: 'december · vandaag' })
+    expect(dateTitle('2027-01-01', '2026-12-23')).toEqual({ day: 'Vrijdag 1', month: 'januari' })
   })
 })
 

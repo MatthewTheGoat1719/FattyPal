@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react'
-import { dateLabel, today, weekOf } from '../domain/dates'
+import { dateLabel, dateTitle, today, weekOf } from '../domain/dates'
 import { Swipe } from './Swipe'
 
 const weekday = new Intl.DateTimeFormat('nl-NL', { weekday: 'short' })
@@ -10,25 +9,24 @@ interface Props {
   logged: string[]
   onDate: (date: string) => void
   onStep: (days: number) => void
-  /** Op je eigen dagscherm staan logo en reeks op dezelfde regel. */
-  before?: ReactNode
-  after?: ReactNode
 }
 
 /** Datum met pijlen en de week eronder; hetzelfde voor jou en voor vrienden. */
-export function DateNav({ date, logged, onDate, onStep, before, after }: Props) {
+export function DateNav({ date, logged, onDate, onStep }: Props) {
+  const title = dateTitle(date)
   return (
     <>
-      <div className={before ? 'datebar mini' : 'datebar'}>
-        {before}
+      <div className="datebar">
         <button aria-label="Vorige dag" onClick={() => onStep(-1)}>
           ‹
         </button>
-        <h2>{dateLabel(date)}</h2>
+        <h2>
+          {title.day}
+          <small>{title.month}</small>
+        </h2>
         <button aria-label="Volgende dag" onClick={() => onStep(1)}>
           ›
         </button>
-        {after}
       </div>
       <Swipe className="week" onStep={(step) => onStep(step * 7)}>
         {weekOf(date).map((day) => (

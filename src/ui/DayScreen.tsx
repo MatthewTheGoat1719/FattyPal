@@ -14,8 +14,10 @@ import { DailyPost } from './DailyPost'
 import { DateNav } from './DateNav'
 import { Drinks } from './Drinks'
 import type { Session } from '../cloud/useSession'
-import { Icon } from './Icons'
-import { totalText } from './NutrientRow'
+import { Flame, Icon } from './Icons'
+import { Logo } from './Logo'
+import { Macros } from './Macros'
+import { MealCard } from './MealCard'
 import { Overview } from './Overview'
 import { Reactions } from './Reactions'
 import { Thumb } from './photos'
@@ -74,38 +76,42 @@ export function DayScreen(props: Props) {
   }
   const move = (days: number) => show(addDays(date, days))
 
-  const head = (meal: Meal, total?: string) => (
+  const add = (meal: Meal) => (
+    <button className="round" aria-label={`${MEALS[meal]}: toevoegen`} onClick={() => props.onAdd(meal)}>
+      <Icon name="plus" />
+    </button>
+  )
+  const head = (meal: Meal) => (
     <div className={`mealhead ${meal}`}>
       <Icon name={meal} />
-      <h3>
-        {MEALS[meal]}
-        {total && <small>{total}</small>}
-      </h3>
-      <button className="round" aria-label={`${MEALS[meal]}: toevoegen`} onClick={() => props.onAdd(meal)}>
-        <Icon name="plus" />
-      </button>
+      <h3>{MEALS[meal]}</h3>
+      {add(meal)}
     </div>
   )
 
   return (
     <Swipe className="day" onStep={move}>
-      <DailyPost key={`bericht-${date}`} date={date} session={props.session} />
+      <DailyPost
+        key={`bericht-${date}`}
+        date={date}
+        session={props.session}
+        left={<Logo />}
+        right={
+          props.streak > 0 && (
+            <p className="flames" title="Dagen achter elkaar gelogd">
+              <Flame />
+              <b>{props.streak}</b>
+              <span className="sr">{props.streak === 1 ? 'dag' : 'dagen'} achter elkaar gelogd</span>
+            </p>
+          )
+        }
+      />
 
       <DateNav
         date={date}
         logged={props.logged}
         onDate={show}
         onStep={move}
-        before={<img className="pig" src="/logo.png" alt="FattyPal" />}
-        after={
-          date === today() && props.streak > 0 ? (
-            <p className="streak" title="Dagen achter elkaar gelogd">
-              <b>{props.streak}</b> {props.streak === 1 ? 'dag' : 'dagen'}
-            </p>
-          ) : (
-            <span className="streak none" />
-          )
-        }
       />
 
       {props.session.userId && <Reactions key={`reacties-${date}`} userId={props.session.userId} date={date} />}
@@ -165,11 +171,10 @@ export function DayScreen(props: Props) {
                 </section>
               )
             return (
-              <section key={meal} className="card meal">
-                {head(meal, totalText('energy', dayTotals(items).energy))}
+              <MealCard key={meal} meal={meal} items={items} action={add(meal)}>
                 <ul className="list">
                   {items.map((entry) => {
-                    const energy = entryNutrients(entry).energy
+                    const values = entryNutrients(entry)
                     return (
                       <SwipeRow key={entry.id} onDelete={() => props.onDelete(entry)}>
                         <button onClick={() => props.onOpen(entry)}>
@@ -177,14 +182,15 @@ export function DayScreen(props: Props) {
                           <span>
                             {entry.name}
                             <small>{quantityText(entry)}</small>
+                            <Macros values={values} />
                           </span>
-                          <small className="kcal">{energy ? valueText('energy', energy) : 'kcal onbekend'}</small>
+                          <small className="kcal">{values.energy ? valueText('energy', values.energy) : 'kcal onbekend'}</small>
                         </button>
                       </SwipeRow>
                     )
                   })}
                 </ul>
-              </section>
+              </MealCard>
             )
           })}
           <Drinks

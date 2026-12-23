@@ -15,6 +15,7 @@ const PATHS = {
   label: 'M6 3h12v18H6zM9 7h6M9 11h6M9 15h3',
   glass: 'M6 3h12l-1.5 18h-9zM6.8 11h10.4',
   cup: 'M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10.5h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2.5M12.5 3v2.5',
+  post: 'M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5',
 }
 
@@ -24,6 +25,26 @@ export function Icon({ name }: { name: IconName }) {
   return (
     <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
       <path d={PATHS[name]} />
+    </svg>
+  )
+}
+
+/** Vlam voor de reeks dagen. */
+export function Flame() {
+  return (
+    <svg className="flame" viewBox="0 0 24 24" aria-hidden="true">
+      <defs>
+        <radialGradient id="vlam" cx="50%" cy="85%" r="85%">
+          <stop offset="0%" stopColor="#ffd34d" />
+          <stop offset="50%" stopColor="#ff8a1f" />
+          <stop offset="100%" stopColor="#f0402f" />
+        </radialGradient>
+      </defs>
+      <path
+        fill="url(#vlam)"
+        d="M12.6 1.8c.6 3.3-.9 5-2.6 7-.5-1-.8-1.9-.8-2.9C6.300 8.200 4.500 11 4.500 14.400a7.500 7.500 0 0 0 15 0c0-4.900-3.100-8.700-6.900-12.600z"
+      />
+      <path fill="#fff1c2" d="M12.200 12.200c.2 1.700-2.700 2.700-2.700 5.200a2.600 2.600 0 0 0 5.200 0c0-2-1.200-3.500-2.500-5.200z" />
     </svg>
   )
 }

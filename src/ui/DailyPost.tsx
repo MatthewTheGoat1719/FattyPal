@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { supabase } from '../cloud/client'
 import { pickPost, type Post } from '../cloud/posts'
 import { authMessage } from '../cloud/signup'
 import type { Session } from '../cloud/useSession'
+import { Icon } from './Icons'
 import { PostComposer } from './PostComposer'
 
 export type StoredPost = Post & { post_recipients: { user_id: string }[] }
@@ -19,8 +20,11 @@ function cached(date: string): Post | undefined {
   }
 }
 
-/** Tekst of foto van de dag, geplaatst door de maker van de app. */
-export function DailyPost({ date, session }: { date: string; session: Session }) {
+/**
+ * De bovenste regel van het dagscherm, met daaronder de tekst of foto van de dag.
+ * De maker krijgt in die regel een kleine knop om iets te plaatsen.
+ */
+export function DailyPost({ date, session, left, right }: { date: string; session: Session; left: ReactNode; right: ReactNode }) {
   const { userId, profile } = session
   const maker = profile?.is_admin === true
   const [posts, setPosts] = useState<StoredPost[]>()
@@ -56,16 +60,21 @@ export function DailyPost({ date, session }: { date: string; session: Session })
 
   return (
     <>
+      <div className="brandbar">
+        {left}
+        {maker && (
+          <button className="composechip" aria-label="Bericht van de dag toevoegen" onClick={() => setComposing(true)}>
+            <Icon name="post" />
+            {post ? 'Bericht' : '+ Bericht'}
+          </button>
+        )}
+        {right}
+      </div>
       {post && (
         <figure className="post">
           {post.photo && <img src={post.photo} alt="Foto van de dag" />}
           {post.body && <p>{post.body}</p>}
         </figure>
-      )}
-      {maker && (
-        <button className="link compose-button" onClick={() => setComposing(true)}>
-          + Bericht voor deze dag
-        </button>
       )}
       {maker && error && <p className="errors">{error}</p>}
       {composing && (

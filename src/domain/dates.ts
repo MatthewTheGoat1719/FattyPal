@@ -22,6 +22,19 @@ export function dateLabel(date: string, now = today()): string {
   )
 }
 
+/** Voor boven de dag: "Woensdag 23" met daaronder "december · vandaag". */
+export function dateTitle(date: string, now = today()): { day: string; month: string } {
+  const [year, month, day] = date.split('-').map(Number)
+  const at = new Date(year, month - 1, day, 12)
+  const weekday = new Intl.DateTimeFormat('nl-NL', { weekday: 'long' }).format(at)
+  const label = dateLabel(date, now)
+  const near = /^(Vandaag|Gisteren|Morgen)$/.test(label) ? ` · ${label.toLowerCase()}` : ''
+  return {
+    day: `${weekday[0].toUpperCase()}${weekday.slice(1)} ${day}`,
+    month: new Intl.DateTimeFormat('nl-NL', { month: 'long' }).format(at) + near,
+  }
+}
+
 /** De zeven datums (maandag t/m zondag) van de week waarin `date` valt. */
 export function weekOf(date: string): string[] {
   const [year, month, day] = date.split('-').map(Number)

@@ -3917,3 +3917,188 @@ button.primary:active {
   min-width: 3.1rem;
   height: 1.85rem;
 }
+
+/* ---------- versie 6.3: maaltijden uitklappen, logo bovenaan, vlam ---------- */
+.brandbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.4rem;
+}
+.brandbar .logo {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.brandbar .logo b {
+  color: var(--accent-text);
+}
+.brandbar .logo img {
+  width: 2.3rem;
+  height: 2.3rem;
+  object-fit: contain;
+}
+.flames {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0;
+}
+.flames .flame {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+.flames b {
+  font-size: 1.3rem;
+  font-weight: 750;
+}
+.day .datebar {
+  justify-content: center;
+  gap: 0.4rem;
+}
+.day .datebar h2 {
+  min-width: 7.5rem;
+  text-align: center;
+  font-size: 1.15rem;
+}
+.mealtoggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.1rem 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+.mealtoggle:active {
+  transform: none;
+}
+.mealname {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+}
+.mealname .chevron {
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: -0.2rem;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.25s var(--ease);
+}
+[aria-expanded='true'] > .mealname .chevron {
+  margin-top: 0.2rem;
+  transform: rotate(225deg);
+}
+.mealsum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.7rem;
+  font-size: 0.85rem;
+}
+.mealsum .macrodots {
+  margin: 0;
+  gap: 0.6rem;
+}
+.macrodots > span {
+  white-space: nowrap;
+}
+.mealbody {
+  animation: open 0.28s var(--ease);
+}
+.meal .list .macrodots {
+  flex-direction: row;
+  gap: 0.7rem;
+  font-size: 0.8rem;
+}
+.meal:not(.open) .mealhead {
+  margin-bottom: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mealbody {
+    animation: none;
+  }
+}
+
+.brandbar {
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+.brandbar .logo {
+  margin-right: auto;
+}
+.logo .face {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background:
+    url('/logo.png') 48% 3% / 145% no-repeat,
+    radial-gradient(circle at 40% 30%, #fff6ea, #ffd9b8);
+  box-shadow: 0 2px 6px rgb(5 12 22 / 45%);
+}
+.composechip {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 0;
+  padding: 0.35rem 0.65rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.composechip .icon {
+  width: 1rem;
+  height: 1rem;
+}
+/* Datum: dag groot, maand klein, met ronde pijlen. */
+.datebar,
+.day .datebar {
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+.datebar h2,
+.day .datebar h2 {
+  min-width: 0;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.datebar h2 small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.datebar button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-height: 0;
+  padding: 0 0 0.2rem;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+/* Gegeten links, over rechts: net als de balk, die van links volloopt. */
+.energyeaten {
+  text-align: left;
+}
+.energymain {
+  text-align: right;
+}

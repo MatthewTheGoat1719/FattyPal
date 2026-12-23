@@ -39,11 +39,11 @@ function Energy({ total, goal, open, onToggle }: { total: Total; goal?: Goal; op
   return (
     <button className={over ? 'energycard over' : 'energycard'} aria-expanded={open} onClick={onToggle}>
       <span className="energyrow">
-        <span className="energymain">
-          <strong>{number(Math.abs(left))}</strong> kcal {left >= 0 ? 'over' : over ? 'te veel' : 'boven doel'}
-        </span>
         <span className="energyeaten">
           <b>{number(eaten)}</b> gegeten
+        </span>
+        <span className="energymain">
+          <strong>{number(Math.abs(left))}</strong> kcal {left >= 0 ? 'over' : over ? 'te veel' : 'boven doel'}
         </span>
       </span>
       <span className="energybar">
