@@ -2869,3 +2869,203 @@ nav {
 .week .logged::after {
   bottom: 0.18rem;
 }
+
+/* ---------- versie 6.0: zakelijker ---------- */
+/* Rood is er alleen voor de belangrijkste knop en wat gekozen is. Tekst is wit of
+   grijs; kleur zit in de ringen en in een stip bij de naam. */
+:root {
+  --radius: 0.85rem;
+  --control: 0.65rem;
+}
+main,
+.popup {
+  font-variant-numeric: tabular-nums;
+}
+h1,
+.logo b,
+button.allnutrients span {
+  color: var(--text);
+}
+h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+h2,
+h3 {
+  letter-spacing: -0.01em;
+}
+.card,
+.foods button,
+.linkcard,
+.toast {
+  border-radius: var(--radius);
+}
+.card,
+.foods li > button:first-child,
+.linkcard {
+  border: 1px solid var(--line);
+}
+.sectionbody .card,
+.card .card {
+  border: 0;
+}
+button.allnutrients span {
+  color: var(--muted);
+}
+
+/* Knoppen: rechthoek met zachte hoek, overal dezelfde. */
+button.primary,
+.filebutton,
+.pills button,
+.copychip,
+.mealpick select,
+header button,
+button.wide,
+.buttons button {
+  border-radius: var(--control);
+}
+button.primary {
+  font-weight: 600;
+}
+.segments,
+.segments button {
+  border-radius: var(--control);
+}
+.segments {
+  background: var(--card);
+}
+.segments button[aria-pressed='true'],
+.pills button[aria-pressed='true'] {
+  background: #5a5a62;
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Plus bij een maaltijd of product: rustig. De rode plus staat in de navigatie. */
+.mealhead .round,
+.empties .mealhead .round,
+.foods li.quickrow > button.round {
+  background: var(--raised);
+  color: var(--text);
+  border-radius: var(--control);
+}
+.mealhead > .icon {
+  border-radius: var(--control);
+}
+
+/* Dagscherm */
+.week button,
+.day .week button {
+  border-radius: var(--control);
+}
+.datebar.mini .streak {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: var(--control);
+}
+.datebar.mini .streak b {
+  color: var(--text);
+}
+.datebar.mini .streak.none {
+  background: none;
+  border: 0;
+}
+.trio .macro.carbs b,
+.trio .macro.protein b,
+.trio .macro.fat b {
+  color: var(--text);
+}
+.trio .macro b.over {
+  color: var(--accent-text);
+}
+.trio .macro.carbs .name,
+.trio .macro.protein .name,
+.trio .macro.fat .name {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+}
+.trio .macro .name::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--carbs);
+}
+.trio .macro.protein .name::before {
+  background: var(--protein);
+}
+.trio .macro.fat .name::before {
+  background: var(--fat);
+}
+
+/* Zoeken: één kader om het hele veld in plaats van een kader erin. */
+.searchrow label,
+.searchrow button,
+.searchrow button.primary {
+  border-radius: var(--control);
+}
+.searchrow label {
+  border: 1px solid var(--line);
+}
+.searchrow label:focus-within {
+  border-color: var(--muted);
+}
+.searchrow input[type='search']:focus,
+.searchrow input[type='search']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.newbuttons {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Lange namen: één regel in de melding, geen losse pijl in de lijst. */
+.toast span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.row .name::after {
+  content: '\2060\00a0›';
+  display: inline;
+  margin-left: 0;
+}
+
+/* Barcode met een foto */
+.scanphoto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.75rem 1rem;
+  text-align: center;
+}
+.scanphoto p {
+  margin: 0;
+}
+.scanphoto > .icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--muted);
+}
+.filebutton.primaryfile {
+  align-self: stretch;
+  justify-content: center;
+  text-align: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.scanswitch {
+  display: block;
+  margin: 0.25rem auto 0.75rem;
+}

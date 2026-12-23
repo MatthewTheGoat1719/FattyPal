@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseLabel } from './label'
 
-const answer = (values: object) => JSON.stringify({ per_100: 'g', ...values })
+const answer = (values: object) => JSON.stringify({ column: 'per_100', unit: 'g', ...values })
 
 describe('parseLabel', () => {
   it('neemt de waarden over met een komma, ook uit tekst eromheen', () => {
@@ -34,11 +34,36 @@ describe('parseLabel', () => {
     expect(parseLabel(answer({ energy_kj: '1555', energy_kcal: '172' })).notes).toHaveLength(1)
   })
 
-  it('vult niets in zonder kolom per 100', () => {
-    const result = parseLabel(JSON.stringify({ per_100: null, fat: '3' }))
-    expect(result.values).toEqual({})
+  it('gooit niets weg als de kop van de kolom onleesbaar is, maar meldt het', () => {
+    const result = parseLabel(answer({ column: 'unknown', unit: null, fat: '3' }))
+    expect(result.values).toEqual({ fat: '3' })
     expect(result.basis).toBeUndefined()
     expect(result.notes).toHaveLength(1)
+  })
+
+  it('herkent de eenheid ook als "100 ml"', () => {
+    const result = parseLabel(answer({ unit: '100 ml', fat: '3' }))
+    expect(result).toEqual({ basis: 'ml', values: { fat: '3' }, notes: [] })
+  })
+
+  it('rekent een portie met bekend gewicht om naar 100 g', () => {
+    const result = parseLabel(answer({ column: 'per_portion', portion_size: '30 g', energy_kcal: '120', fat: '4,5' }))
+    expect(result.values).toEqual({ energy: '400', fat: '15' })
+    expect(result.basis).toBe('g')
+    expect(result.notes).toHaveLength(1)
+  })
+
+  it('vult niets in bij een portie zonder gewicht', () => {
+    const result = parseLabel(answer({ column: 'per_portion', portion_size: null, fat: '3' }))
+    expect(result.values).toEqual({})
+    expect(result.notes).toHaveLength(1)
+  })
+
+  it('leest gecombineerde energie, duizendtallen en percentages', () => {
+    const result = parseLabel(
+      answer({ energy_kj: '1.555 kJ / 372 kcal', energy_kcal: '1.555 kJ / 372 kcal', fat: '7,0 g (10 %)', salt: '0,5 g 8%' }),
+    )
+    expect(result).toEqual({ basis: 'g', values: { energy: '372', fat: '7', salt: '0,5' }, notes: [] })
   })
 
   it('geeft niets bij een antwoord zonder JSON', () => {

@@ -5,6 +5,9 @@ import { today } from '../domain/dates'
 import { fetchOffProduct } from '../domain/off'
 import type { Product } from '../domain/product'
 import { decodeBarcode, setupDecoder } from '../lib/decode'
+import { saveScanMode, scanMode, type ScanMode } from '../lib/installed'
+import { decodePhoto } from '../lib/photo'
+import { Icon } from './Icons'
 
 setupDecoder({
   overrides: { locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? wasmUrl : prefix + path) },
@@ -26,6 +29,10 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
   const [state, setState] = useState<State>({ name: 'scanning' })
   const [manual, setManual] = useState('')
   const [cameraError, setCameraError] = useState('')
+  const [mode, setMode] = useState(scanMode)
+  const [photo, setPhoto] = useState<'reading' | 'failed'>()
+  const picker = useRef<HTMLInputElement>(null)
+  const opened = useRef(false)
   // Pas tonen als het beeld er staat, anders verspringt het op de iPhone.
   const [live, setLive] = useState(false)
   const video = useRef<HTMLVideoElement>(null)
@@ -55,13 +62,14 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
   }
 
   const scanning = state.name === 'scanning'
+  const streaming = scanning && mode === 'live'
   const lookUpRef = useRef(lookUp)
   useEffect(() => {
     lookUpRef.current = lookUp
   })
 
   useEffect(() => {
-    if (!scanning) return
+    if (!streaming) return
     let stopped = false
     let stream: MediaStream | undefined
     let timer = 0
@@ -98,7 +106,7 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
         await video.current!.play()
         void frame()
       } catch {
-        if (!stopped) setCameraError('De camera is niet beschikbaar. Geef toestemming of typ de barcode hieronder.')
+        if (!stopped) setCameraError('De camera is niet beschikbaar. Maak een foto van de barcode of typ de cijfers.')
       }
     }
 
@@ -110,7 +118,35 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
       clearTimeout(timer)
       stream?.getTracks().forEach((t) => t.stop())
     }
-  }, [scanning])
+  }, [streaming])
+
+  // Meteen de camera openen. Lukt dat niet (iOS wil een tik), dan staat de knop er.
+  useEffect(() => {
+    if (mode !== 'photo' || opened.current) return
+    opened.current = true
+    picker.current?.click()
+  }, [mode])
+
+  function choose(next: ScanMode) {
+    saveScanMode(next)
+    opened.current = true
+    setPhoto(undefined)
+    setMode(next)
+    setState({ name: 'scanning' })
+  }
+
+  async function readPhoto(file: File) {
+    setPhoto('reading')
+    let code: string | undefined
+    try {
+      code = await decodePhoto(file)
+    } catch {
+      code = undefined
+    }
+    if (!active.current) return
+    setPhoto(code ? undefined : 'failed')
+    if (code) void lookUp(code)
+  }
 
   const manualCode = manual.replace(/\s/g, '')
 
@@ -121,7 +157,32 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
       </header>
       <h2>Scan de barcode</h2>
 
-      {scanning && !cameraError && (
+      {scanning && mode === 'photo' && (
+        <div className="card scanphoto">
+          <Icon name="scan" />
+          {photo === 'failed' ? (
+            <p role="alert">Geen barcode gevonden. Zorg dat de streepjes scherp en helemaal in beeld zijn.</p>
+          ) : (
+            <p>Maak een foto van de streepjescode.</p>
+          )}
+          <label className="filebutton primaryfile" aria-busy={photo === 'reading'}>
+            {photo === 'reading' ? 'Barcode lezen…' : photo === 'failed' ? 'Nieuwe foto' : 'Open camera'}
+            <input
+              ref={picker}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              disabled={photo === 'reading'}
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                e.target.value = ''
+                if (file) void readPhoto(file)
+              }}
+            />
+          </label>
+        </div>
+      )}
+      {streaming && !cameraError && (
         <>
           <div className={live ? 'viewfinder live' : 'viewfinder'}>
             <video ref={video} playsInline muted onPlaying={() => setTimeout(() => setLive(true), 250)} />
@@ -129,7 +190,13 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
           <p className="muted">Houd de streepjescode recht voor de camera, op ongeveer 15 cm.</p>
         </>
       )}
-      {cameraError && <p className="warnings">{cameraError}</p>}
+      {streaming && cameraError && <p className="warnings">{cameraError}</p>}
+
+      {scanning && photo !== 'reading' && (
+        <button type="button" className="link scanswitch" onClick={() => choose(mode === 'photo' ? 'live' : 'photo')}>
+          {mode === 'photo' ? 'Liever live scannen (vraagt om toestemming)' : 'Liever een foto maken (zonder toestemming)'}
+        </button>
+      )}
 
       {state.name === 'loading' && <p>Zoeken naar {state.code}…</p>}
       {(state.name === 'missing' || state.name === 'error') && (

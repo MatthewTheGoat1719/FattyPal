@@ -110,7 +110,7 @@ export function DayScreen(props: Props) {
       {props.session.userId && <Reactions key={`reacties-${date}`} userId={props.session.userId} date={date} />}
 
       {!installed() && !props.session.userId && (
-        <p className="note">Browser en beginscherm-app zijn apart: log op allebei in bij Account.</p>
+        <p className="note">Niet ingelogd: je dagboek staat alleen in deze browser.</p>
       )}
       {props.session.userId && !noticed && (
         <div className="warnings">

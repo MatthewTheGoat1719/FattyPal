@@ -371,6 +371,7 @@ export function App() {
             onSave={(next, settings) =>
               store(() => Promise.all([saveGoals(next), saveDrinkSettings(settings)]), { name: 'account' })
             }
+            onBack={() => go({ name: 'account' })}
           />
         ) : null
       case 'weight':

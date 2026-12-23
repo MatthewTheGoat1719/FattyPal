@@ -10,11 +10,12 @@ interface Props {
   drinks: DrinkSettings
   advice: Advices
   onSave: (goals: Goal[], drinks: DrinkSettings) => void
+  onBack: () => void
 }
 
 type Rows = Partial<Record<NutrientKey, { kind?: GoalKind; value?: string }>>
 
-export function GoalsScreen({ goals, drinks, advice, onSave }: Props) {
+export function GoalsScreen({ goals, drinks, advice, onSave, onBack }: Props) {
   const [glass, setGlass] = useState(() => String(drinks.glass).replace('.', ','))
   const [water, setWater] = useState(() => (drinks.goal === undefined ? '' : String(drinks.goal).replace('.', ',')))
   const [rows, setRows] = useState<Rows>(() =>
@@ -75,11 +76,14 @@ export function GoalsScreen({ goals, drinks, advice, onSave }: Props) {
       }}
     >
       <header>
-        <h2>Doelen per dag</h2>
+        <button type="button" onClick={onBack}>
+          ‹ Terug
+        </button>
         <button type="submit" className="primary">
           Bewaar
         </button>
       </header>
+      <h2>Doelen per dag</h2>
       {errors.length > 0 && (
         <ul className="errors" role="alert">
           {errors.map((error) => (

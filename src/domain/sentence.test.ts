@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Product } from './product'
-import { matchProduct, parseSentence, splitWith, variants, looksLikeSentence } from './sentence'
+import { matchProduct, parseSentence, splitWith, looksLikeSentence } from './sentence'
+import { variants } from './words'
 
 const items = (text: string) => parseSentence(text).items
 

@@ -250,3 +250,10 @@ tekst. Ringen blijven amber, groen en blauw.
 ## Versie 5.4: compacte dagvakjes (akkoord 2026-12-16, gebouwd)
 
 In de weekbalk staan dag en datum naast elkaar in een lager vakje.
+
+## Versie 6.0: zakelijker, zoeken, camera en etiket (verzoek 2026-12-23, gebouwd)
+
+- Barcode met de gewone camera (foto), zonder toestemmingsvraag; live blijft mogelijk.
+- Zoeken: het product zelf eerst, enkelvoud bij meervoud, gewone namen (gouda, spaghetti).
+- Etiket: waarden niet meer weggooien als de kolomkop niet leesbaar is.
+- Stijl: minder rood, vaste hoeken, zoekbalk bij Producten bovenaan, terugknop bij doelen.

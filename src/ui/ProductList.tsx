@@ -3,6 +3,7 @@ import { Skeleton } from './Skeleton'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
 import { FoodName } from './FoodName'
+import { Icon } from './Icons'
 import { Thumb } from './photos'
 import { formatNumber } from '../lib/number'
 
@@ -65,20 +66,27 @@ export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, t
         </header>
       )}
       <h1>{title}</h1>
-      <div className="buttons">
-        <button className="primary" onClick={onScan}>
-          Scan barcode
+      <div className="searchrow">
+        <label>
+          <Icon name="search" />
+          <input
+            type="search"
+            aria-label="Zoek product"
+            placeholder="Zoek in alle producten"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+        <button type="button" className="primary" aria-label="Scan barcode" onClick={onScan}>
+          <Icon name="scan" />
         </button>
-        <button onClick={onAdd}>+ Nieuw product</button>
-        {onAddRecipe && <button onClick={onAddRecipe}>+ Nieuw recept</button>}
       </div>
-      <input
-        type="search"
-        aria-label="Zoek product"
-        placeholder="Zoek in alle producten"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      {!searching && (
+        <div className="buttons newbuttons">
+          <button onClick={onAdd}>Nieuw product</button>
+          {onAddRecipe && <button onClick={onAddRecipe}>Nieuw recept</button>}
+        </div>
+      )}
       {!query.trim() &&
         shortcuts
           .filter((group) => group.items.length > 0)
@@ -102,10 +110,9 @@ export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, t
         </>
       )}
       {!searching && products && found.length === 0 && shortcuts.every((g) => g.items.length === 0) && (
-        <p className="muted">Typ om te zoeken, of voeg zelf een product toe.</p>
+        <p className="muted">Je eigen producten en recepten komen hier te staan.</p>
       )}
       {searching && found.length === 0 && theirs.length === 0 && (bls ? <p className="muted">Niets gevonden.</p> : <Skeleton />)}
-      {!onBack && <p className="muted">Versie {__APP_VERSION__}</p>}
     </>
   )
 }

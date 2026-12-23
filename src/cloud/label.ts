@@ -4,7 +4,7 @@ import { supabase } from './client'
 /** Klein genoeg om te versturen, groot genoeg voor de kleine lettertjes. */
 async function shrink(file: File): Promise<string> {
   const image = await createImageBitmap(file)
-  const scale = Math.min(1, 1600 / Math.max(image.width, image.height))
+  const scale = Math.min(1, 2000 / Math.max(image.width, image.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.round(image.width * scale)
   canvas.height = Math.round(image.height * scale)

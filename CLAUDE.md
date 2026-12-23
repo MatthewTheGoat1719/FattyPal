@@ -144,6 +144,13 @@ Gratis: geen betaalde diensten, geen Mac.
   van 5.1/5.2 en de verschillende ringkleuren (amber, groen, blauw) blijven.
 - Versie 5.4: dagvakjes in de weekbalk compact, dag en datum op één regel
   ("wo 16"), zoals in het voorstel van 5.2.
+- Versie 6.0 (verzoek van de gebruiker op 2026-12-23): zakelijker. Rood alleen
+  voor de belangrijkste knop en de gekozen dag; titels wit, plusknoppen bij
+  maaltijden grijs, kleur in de ringen en in stippen. Kleuren van 5.3 blijven.
+  Barcode op het beginscherm via een foto (iOS onthoudt cameratoestemming niet,
+  WebKit-bug 327237); live scannen blijft een keuze. Zoeken zet het product zelf
+  boven gerechten en gebak. Etiket: ook zonder leesbare kolomkop invullen (met
+  melding); een portie met bekend gewicht wordt omgerekend naar 100 g.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.

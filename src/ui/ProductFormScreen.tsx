@@ -45,7 +45,7 @@ export function ProductFormScreen({ product, barcode, onSave, onDelete, onCancel
     const nutrients = { ...form.nutrients }
     for (const key of LABEL_KEYS) nutrients[key] = values[key] ?? ''
     change({ nutrients, basis: basis ?? form.basis })
-    setRead(['Ingevuld vanaf de foto. Controleer elke waarde met het etiket; lege velden zijn niet gelezen.', ...notes])
+    setRead(['Ingevuld vanaf de foto. Controleer de waarden; lege velden waren niet te lezen.', ...notes])
   }
 
   const changePortion = (index: number, changes: Partial<ProductForm['portions'][number]>) =>

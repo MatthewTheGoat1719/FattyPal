@@ -10,9 +10,10 @@ import { Section } from './Section'
 interface Props {
   onRestored: () => void
   openBackup?: boolean
+  signedIn: boolean
 }
 
-export function SettingsScreen({ onRestored, openBackup }: Props) {
+export function SettingsScreen({ onRestored, openBackup, signedIn }: Props) {
   // Vooraf klaarzetten: iOS staat delen alleen direct na een tik toe.
   const [prepared, setPrepared] = useState<{ file: File; backup: Backup }>()
   const [last, setLast] = useState(() => localStorage.getItem(LAST_BACKUP_KEY))
@@ -104,7 +105,10 @@ export function SettingsScreen({ onRestored, openBackup }: Props) {
 
       <Section title="Back-up" hint={`Laatste: ${last ?? 'nog nooit'}`} open={openBackup}>
         <p>
-          Je dagboek staat alleen op dit toestel. Bewaar af en toe een back-up, bijvoorbeeld in iCloud Drive via
+          {signedIn
+            ? 'Je dagboek wordt bij je account bewaard. Een eigen kopie is extra zekerheid.'
+            : 'Je dagboek staat alleen op dit toestel.'}{' '}
+          Bewaar af en toe een back-up, bijvoorbeeld in iCloud Drive via
           "Bewaar in Bestanden".
         </p>
         {prepared && <p className="muted">Nu op dit toestel: {describeBackup(prepared.backup)}.</p>}

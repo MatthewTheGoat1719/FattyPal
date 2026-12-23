@@ -85,7 +85,7 @@ export function AccountScreen(props: Props) {
         </>
       )}
 
-      <SettingsScreen onRestored={props.onRestored} openBackup={props.section === 'backup'} />
+      <SettingsScreen signedIn={Boolean(session.userId)} onRestored={props.onRestored} openBackup={props.section === 'backup'} />
     </>
   )
 }
