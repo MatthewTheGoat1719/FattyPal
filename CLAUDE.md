@@ -147,8 +147,9 @@ Gratis: geen betaalde diensten, geen Mac.
 - Versie 6.0 (verzoek van de gebruiker op 2026-12-23): zakelijker. Rood alleen
   voor de belangrijkste knop en de gekozen dag; titels wit, plusknoppen bij
   maaltijden grijs, kleur in de ringen en in stippen. Kleuren van 5.3 blijven.
-  Barcode op het beginscherm via een foto (iOS onthoudt cameratoestemming niet,
-  WebKit-bug 327237); live scannen blijft een keuze. Zoeken zet het product zelf
+  Barcode scannen gebeurt met de camera in de app (keuze van de gebruiker, 6.0.2);
+  een foto is het alternatief. iOS onthoudt de toestemming niet (WebKit-bug
+  327237), dus de camera blijft na een scan twee minuten klaarstaan. Zoeken zet het product zelf
   boven gerechten en gebak. Etiket: ook zonder leesbare kolomkop invullen (met
   melding); een portie met bekend gewicht wordt omgerekend naar 100 g.
 

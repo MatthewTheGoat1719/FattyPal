@@ -5,6 +5,7 @@ import { today } from '../domain/dates'
 import { fetchOffProduct } from '../domain/off'
 import type { Product } from '../domain/product'
 import { decodeBarcode, setupDecoder } from '../lib/decode'
+import { openCamera, releaseCamera } from '../lib/camera'
 import { saveScanMode, scanMode, type ScanMode } from '../lib/installed'
 import { decodePhoto } from '../lib/photo'
 import { Icon } from './Icons'
@@ -96,11 +97,8 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
 
     async function start() {
       try {
-        const media = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
-          audio: false,
-        })
-        if (stopped) return media.getTracks().forEach((t) => t.stop())
+        const media = await openCamera()
+        if (stopped) return releaseCamera(media)
         stream = media
         video.current!.srcObject = media
         await video.current!.play()
@@ -116,7 +114,7 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
       stopped = true
       setLive(false)
       clearTimeout(timer)
-      stream?.getTracks().forEach((t) => t.stop())
+      if (stream) releaseCamera(stream)
     }
   }, [streaming])
 
@@ -194,7 +192,7 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
 
       {scanning && photo !== 'reading' && (
         <button type="button" className="link scanswitch" onClick={() => choose(mode === 'photo' ? 'live' : 'photo')}>
-          {mode === 'photo' ? 'Liever live scannen (vraagt om toestemming)' : 'Liever een foto maken (zonder toestemming)'}
+          {mode === 'photo' ? 'Scan met de camera in de app' : 'Vraagt iOS steeds toestemming? Maak een foto'}
         </button>
       )}
 
