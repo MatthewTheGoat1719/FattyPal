@@ -4033,16 +4033,6 @@ button.primary:active {
 .brandbar .logo {
   margin-right: auto;
 }
-.logo .face {
-  flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  background:
-    url('/logo.png') 48% 3% / 145% no-repeat,
-    radial-gradient(circle at 40% 30%, #fff6ea, #ffd9b8);
-  box-shadow: 0 2px 6px rgb(5 12 22 / 45%);
-}
 .composechip {
   display: flex;
   align-items: center;

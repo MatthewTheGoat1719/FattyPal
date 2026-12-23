@@ -1,4 +1,4 @@
-/** Het varken (public/logo.png) met de naam. */
+/** Het vlamvarken (public/logo.png, getekend in scripts/logo/logo.svg) met de naam. */
 export function Logo() {
   return (
     <div className="logo">

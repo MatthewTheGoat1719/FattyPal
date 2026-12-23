@@ -195,6 +195,10 @@ Gratis: geen betaalde diensten, geen Mac.
   alleen op het beginscherm en met een account. iOS toont de eigen vraag pas na een
   tik. Niet meer vragen na een weigering, na "Vraag dit niet meer" of na zelf uitzetten.
   Welke meldingen je krijgt, kies je daarna zelf; die staan nog steeds standaard uit.
+- Versie 7.3 (keuze van de gebruiker op 2026-12-23 uit vier ontwerpen): logo is het
+  "vlamvarken", een varkenskop in de vorm van een vlam, ook als app-icoon (op zwart met
+  rood). Vervangt het zittende varken. De tekeningen staan in scripts/logo/*.svg; de
+  PNG's in public/ zijn daarvan gemaakt.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
