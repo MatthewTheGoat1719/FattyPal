@@ -3179,3 +3179,741 @@ button.primary {
 .datebar.mini .streak b {
   color: var(--carbs);
 }
+
+/* ---------- versie 6.2: groot getal met balk, beweging, ronde verlopen ---------- */
+/* Verlopen zijn altijd rond (radiaal), nooit lineair. */
+:root {
+  --glow-red: radial-gradient(circle at 30% 20%, #ff6a5c, #e5383b 55%, #c4262e);
+}
+.hero {
+  background: radial-gradient(120% 90% at 0% 0%, #5a3338, transparent 70%), var(--card);
+}
+button.primary,
+nav button.add,
+.searchrow button.primary,
+.filebutton.primaryfile {
+  background: var(--glow-red);
+}
+.avatar {
+  background: radial-gradient(circle at 30% 25%, #ff6a5c, #8a1a22);
+}
+.mealhead.breakfast > .icon,
+.mealhead.lunch > .icon,
+.mealhead.dinner > .icon,
+.mealhead.snack > .icon {
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--tint) 70%, #fff), var(--tint) 70%);
+}
+.bar i,
+.row .bar i {
+  background: var(--accent);
+}
+.row.carbs .bar i {
+  background: var(--carbs);
+}
+.row.protein .bar i {
+  background: var(--protein);
+}
+.row.fat .bar i {
+  background: var(--fat);
+}
+.savebar {
+  background: var(--bg);
+}
+
+/* Dagoverzicht: één groot getal, één balk. */
+.hero > button.energycard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.2rem 0.3rem 0.4rem;
+  border: 0;
+  border-radius: var(--control);
+  background: none;
+  box-shadow: none;
+  text-align: left;
+}
+.energymain {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.energymain strong {
+  margin-right: 0.15rem;
+  font-size: 3rem;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.energycard.over .energymain {
+  color: var(--accent-text);
+}
+.energybar {
+  height: 0.9rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 13%);
+}
+.energybar i,
+.macrobar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.7s var(--ease);
+}
+.energybar i {
+  background: var(--glow-red);
+}
+.energyfoot {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.energyfoot b {
+  color: var(--text);
+}
+.macrobar {
+  width: 78%;
+  height: 0.35rem;
+  margin: 0.1rem 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--tint) 25%, transparent);
+}
+.macrobar i {
+  background: var(--tint);
+}
+
+/* 1. Schakelaar die even platgedrukt wordt. */
+.switch input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 3.1rem;
+  height: 1.85rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: #5a5a62;
+  transition: background-color 0.25s;
+}
+.switch input[type='checkbox']::before {
+  content: '';
+  position: absolute;
+  top: 0.175rem;
+  left: 0.175rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 1rem;
+  background: #fff;
+  transition:
+    left 0.32s var(--ease),
+    width 0.2s ease;
+}
+.switch input[type='checkbox']:checked {
+  background: var(--protein);
+}
+.switch input[type='checkbox']:checked::before {
+  left: 1.425rem;
+}
+.switch input[type='checkbox']:active::before {
+  width: 1.95rem;
+}
+.switch input[type='checkbox']:checked:active::before {
+  left: 0.975rem;
+}
+
+/* 2. Ingedrukt houden om te wissen. */
+button.hold {
+  position: relative;
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+button.hold::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease;
+}
+button.hold.holding::before {
+  transform: scaleX(1);
+  transition: transform 0.9s linear;
+}
+button.hold.holding {
+  color: #fff;
+}
+button.hold > span {
+  position: relative;
+}
+
+/* 3. De plusknop trekt naar je vinger. */
+nav button.add {
+  touch-action: none;
+  transition:
+    translate 0.25s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+/* 4. Het gekozen vlak glijdt mee. */
+.glide:not(nav) {
+  position: relative;
+}
+.glidepill {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: var(--gw);
+  height: var(--gh);
+  border-radius: var(--control);
+  background: var(--accent);
+  transform: translate(var(--gx), var(--gy));
+  pointer-events: none;
+}
+.glide.ready > .glidepill {
+  transition:
+    transform 0.36s var(--ease),
+    width 0.36s var(--ease);
+}
+.glide.none > .glidepill {
+  opacity: 0;
+}
+nav.glide > .glidepill {
+  border-radius: 1.6rem;
+  background: var(--raised);
+}
+.glide > button {
+  position: relative;
+  z-index: 1;
+}
+.segments.glide button[aria-pressed='true'],
+.pills.glide button[aria-pressed='true'],
+nav.glide button[aria-current]:not(.add) {
+  background: none;
+}
+
+/* 5. Laadscherm vloeit over in de inhoud. */
+.handoff {
+  position: relative;
+}
+.handout {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  animation: handout 0.3s ease forwards;
+}
+.handout .skeleton,
+.handout .skeleton i {
+  animation: none;
+}
+.handin {
+  animation: handin 0.3s ease;
+}
+@keyframes handout {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes handin {
+  from {
+    opacity: 0;
+  }
+}
+.skeleton i {
+  background: #505057;
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* 6. Knop die zelf voortgang toont. Hoe lang de AI doet is niet bekend, dus de
+   balk loopt steeds trager en is pas vol als het klaar is. */
+.progressbutton {
+  position: relative;
+  overflow: hidden;
+}
+.progressbutton > span {
+  position: relative;
+}
+.progressbutton > .fill {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 22%);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.progressbutton.busy > .fill {
+  transform: scaleX(0.92);
+  transition: transform 14s cubic-bezier(0.1, 0.7, 0.2, 1);
+}
+.progressbutton.done > .fill {
+  background: color-mix(in srgb, var(--protein) 45%, transparent);
+  transform: scaleX(1);
+  transition: transform 0.25s ease;
+}
+
+/* 7. Menu dat uit de knop groeit. */
+.mealmenu {
+  position: relative;
+}
+.mealbutton,
+.mealmenu .menu button {
+  --tint: var(--carbs);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  font-size: 1rem;
+}
+.mealmenu .lunch {
+  --tint: var(--protein);
+}
+.mealmenu .dinner {
+  --tint: var(--fat);
+}
+.mealmenu .snack {
+  --tint: var(--snack);
+}
+.mealmenu .icon {
+  width: 1.3rem;
+  height: 1.3rem;
+  color: var(--tint);
+}
+.mealbutton {
+  border: 0;
+  border-radius: var(--control);
+  background: var(--raised);
+}
+.mealbutton .chevron {
+  color: var(--muted);
+  transform: rotate(90deg);
+  transition: transform 0.25s var(--ease);
+}
+.mealbutton[aria-expanded='true'] .chevron {
+  transform: rotate(-90deg);
+}
+.mealmenu .menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  min-width: 12rem;
+  padding: 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+  transform-origin: 2.5rem 0;
+  animation: menuin 0.24s var(--ease);
+}
+.mealmenu .menu button {
+  width: 100%;
+  border: 0;
+  background: none;
+}
+.mealmenu .menu button[aria-checked='true'] {
+  background: color-mix(in srgb, var(--tint) 20%, transparent);
+}
+@keyframes menuin {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* 8. Zoekveld wordt breder zodra je typt. */
+.searchrow button.primary {
+  overflow: hidden;
+  transition:
+    width 0.3s var(--ease),
+    margin 0.3s var(--ease),
+    opacity 0.2s ease,
+    visibility 0.3s;
+}
+.searchrow:has(input:not(:placeholder-shown)) button.primary {
+  width: 0;
+  margin-left: -0.5rem;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* 9. Kaarten kantelen mee met de snelheid van je veeg. */
+.day .card.hero,
+.day .card.meal,
+.week {
+  transition: transform 0.35s var(--ease);
+}
+.day.tilting .card.hero,
+.day.tilting .card.meal,
+.week.tilting {
+  transform: perspective(900px) rotateY(var(--tilt, 0deg));
+  transition-duration: 0.12s;
+}
+
+/* 10. Hartje dat volloopt. */
+.star {
+  display: grid;
+  place-items: center;
+  padding: 0.3rem 0.5rem;
+}
+.heart {
+  width: 1.7rem;
+  height: 1.7rem;
+  overflow: visible;
+}
+.heart .outline {
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.heart .wave {
+  fill: #ff4d5a;
+}
+.heart .level {
+  transform: translateY(24px);
+  transition: transform 0.7s var(--ease);
+}
+.heart.on .level {
+  transform: translateY(-3px);
+}
+.heart.on .wave {
+  animation: wave 0.7s linear;
+}
+@keyframes wave {
+  from {
+    transform: translateX(12px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.favorite {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.favorite .heart {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glide.ready > .glidepill,
+  .heart .level,
+  .day .card.hero,
+  .day .card.meal,
+  .week,
+  .searchrow button.primary,
+  .energybar i,
+  .macrobar i {
+    transition: none;
+  }
+  .day.tilting .card.hero,
+  .day.tilting .card.meal,
+  .week.tilting {
+    transform: none;
+  }
+  .mealmenu .menu,
+  .heart.on .wave,
+  .skeleton i,
+  .handin,
+  .handout {
+    animation: none;
+  }
+}
+
+/* ---------- versie 6.2: achtergrond en toevoegscherm ---------- */
+/* Diep blauw in plaats van grijs: rood, amber en groen komen er beter op uit. */
+:root {
+  --bg: #1f2b3a;
+  --card: #2b394b;
+  --raised: #3a4a5f;
+  --line: #41526a;
+  --muted: #bcc7d6;
+}
+.hero {
+  background: radial-gradient(120% 90% at 0% 0%, #5a3a4c, transparent 70%), var(--card);
+}
+.skeleton i {
+  background: #44556c;
+}
+.switch input[type='checkbox'] {
+  background: #56677f;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.addhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+.addhead h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.addhead h2 small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.addhead .mealbutton {
+  background: color-mix(in srgb, var(--tint) 22%, var(--card));
+  font-weight: 600;
+}
+.addhead .menu {
+  right: 0;
+  left: auto;
+  transform-origin: calc(100% - 2.5rem) 0;
+}
+.addways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+.addways button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  color: #fff;
+  font-weight: 600;
+}
+.addways .scan {
+  background: var(--glow-red);
+}
+.addways .label {
+  background: radial-gradient(circle at 30% 20%, #4d8fe8, #2f6cc4 60%, #2659a8);
+}
+.macrodots {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+}
+.macrodots > span {
+  position: relative;
+  color: var(--text);
+}
+.macrodots > span::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+  background: var(--carbs);
+}
+.macrodots .protein::before {
+  background: var(--protein);
+}
+.macrodots .fat::before {
+  background: var(--fat);
+}
+.foods .per > span {
+  display: block;
+}
+.foods li.quickrow > button.round {
+  background: var(--glow-red);
+  color: #fff;
+}
+
+/* Knoppen waar je op drukt zijn vol gekleurd; wat alleen informatie is, niet. */
+.mealhead .round,
+.empties .mealhead .round {
+  background: var(--tint);
+  color: #1c2633;
+}
+.mealhead .round .icon {
+  stroke-width: 2.8;
+}
+.mealhead.breakfast > .icon,
+.mealhead.lunch > .icon,
+.mealhead.dinner > .icon,
+.mealhead.snack > .icon {
+  background: color-mix(in srgb, var(--tint) 20%, var(--card));
+  color: var(--tint);
+}
+.drinkbuttons {
+  --tint: var(--water);
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.1rem 0 0.5rem;
+}
+.drinkbuttons.coffee {
+  --tint: var(--coffee);
+}
+.drinkbuttons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid color-mix(in srgb, var(--tint) 60%, transparent);
+  border-radius: var(--control);
+  background: none;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.drinkbuttons .pour {
+  flex: 1;
+  border-color: transparent;
+  background: var(--tint);
+  color: #1c2633;
+}
+.drinkbuttons .icon {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.drinkbuttons .icon:last-child {
+  stroke-width: 2.8;
+}
+.drinks .drinkhead h3 {
+  font-size: 1.1rem;
+}
+
+.energyrow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.energyeaten {
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-align: right;
+}
+.energyeaten b {
+  display: block;
+  color: var(--text);
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+.energyfoot {
+  justify-content: flex-end;
+}
+.foods .macrodots {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.8rem;
+}
+.foods .macrodots > span {
+  display: block;
+  white-space: nowrap;
+}
+.foods .macrodots .sr {
+  position: absolute;
+}
+nav {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+}
+.drinkbuttons.coffee button {
+  gap: 0.25rem;
+  padding-inline: 0.5rem;
+  font-size: 0.88rem;
+}
+.mealmenu .menu button.lunch {
+  --tint: var(--protein);
+}
+.mealmenu .menu button.dinner {
+  --tint: var(--fat);
+}
+.mealmenu .menu button.snack {
+  --tint: var(--snack);
+}
+.bignumber input:focus-visible {
+  outline: 2px solid var(--line);
+}
+
+/* Icoon van een maaltijd: helder en rond, zodat het geen knop lijkt. Eigen
+   kleuren in plaats van mengen met de kaart, want dat werd grijzig. */
+.mealhead {
+  --vivid: #f5871f;
+}
+.mealhead.lunch {
+  --vivid: #14a870;
+}
+.mealhead.dinner {
+  --vivid: #3a78e6;
+}
+.mealhead.snack {
+  --vivid: #9657ea;
+}
+.mealhead.breakfast > .icon,
+.mealhead.lunch > .icon,
+.mealhead.dinner > .icon,
+.mealhead.snack > .icon {
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--vivid) 72%, #fff), var(--vivid) 68%);
+  color: #fff;
+  stroke-width: 2.1;
+}
+.hero .trio .macro {
+  background: #54421a;
+}
+.hero .trio .macro.protein {
+  background: #124c3f;
+}
+.hero .trio .macro.fat {
+  background: #20467a;
+}
+.datebar.mini .streak:not(.none) {
+  background: #54421a;
+}
+
+/* Knoppen liggen iets boven de kaart; ingedrukt zakken ze in. */
+.mealhead .round,
+.empties .mealhead .round,
+.drinkbuttons .pour,
+.addways button,
+.foods li.quickrow > button.round,
+button.primary:not(:disabled),
+.filebutton.primaryfile {
+  box-shadow:
+    0 4px 10px rgb(5 12 22 / 45%),
+    0 1px 2px rgb(5 12 22 / 40%),
+    inset 0 1px 0 rgb(255 255 255 / 28%);
+}
+.mealhead .round:active,
+.empties .mealhead .round:active,
+.drinkbuttons .pour:active,
+.addways button:active,
+.foods li.quickrow > button.round:active,
+button.primary:active {
+  box-shadow: 0 1px 2px rgb(5 12 22 / 50%);
+}
+.row.switch input[type='checkbox'] {
+  box-sizing: border-box;
+  width: 3.1rem;
+  min-width: 3.1rem;
+  height: 1.85rem;
+}

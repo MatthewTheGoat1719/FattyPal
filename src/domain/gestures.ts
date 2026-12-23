@@ -15,3 +15,15 @@ export function rowOffset(dx: number, dy: number, dragging: boolean): number {
 
 /** Ver genoeg geveegd om de regel te wissen. */
 export const deletesRow = (offset: number) => offset <= -110
+
+/** Hoe ver een knop meetrekt met een vinger op (dx, dy) van zijn midden. */
+export function magnet(dx: number, dy: number, reach = 90, max = 8): { x: number; y: number } {
+  const distance = Math.hypot(dx, dy)
+  if (distance === 0 || distance >= reach) return { x: 0, y: 0 }
+  // Sterker naarmate je dichterbij bent, maar vlak bij het midden weer rustig.
+  const pull = Math.min(distance * 0.35, max) * (1 - distance / reach)
+  return { x: (dx / distance) * pull, y: (dy / distance) * pull }
+}
+
+/** Kanteling in graden bij een veegsnelheid in pixels per milliseconde. */
+export const tiltFor = (velocity: number) => Math.max(-7, Math.min(7, velocity * 6))

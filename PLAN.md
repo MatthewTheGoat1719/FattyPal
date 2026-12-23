@@ -258,6 +258,11 @@ In de weekbalk staan dag en datum naast elkaar in een lager vakje.
 - Etiket: waarden niet meer weggooien als de kolomkop niet leesbaar is.
 - Stijl: minder rood, vaste hoeken, zoekbalk bij Producten bovenaan, terugknop bij doelen.
 
+## Versie 6.1 en 6.2 (2026-12-23)
+- 6.1: elke hoofdwaarde en maaltijd een eigen volle kleur.
+- 6.2: dagscherm met één groot getal en een balk in plaats van ringen, diepblauwe
+  achtergrond, nieuw toevoegscherm, animaties, alleen ronde verlopen.
+
 ## Versie 7: winkelproducten (VOORSTEL 2026-12-23, wacht op akkoord)
 
 Doel: producten van Albert Heijn, Jumbo, Plus, Lidl, Makro en merken vinden door

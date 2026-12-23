@@ -4,6 +4,7 @@ import { SOURCE_LABELS, STATE_LABELS, type PrepState, type Product } from '../do
 import { emptyForm, formFromProduct, productFromForm, type ProductForm } from '../domain/productForm'
 
 import { PhotoField, usePhotos } from './photos'
+import { HoldButton } from './HoldButton'
 import { LabelReader } from './LabelReader'
 import { CLOUD } from '../cloud/config'
 import { LABEL_KEYS, type LabelResult } from '../domain/label'
@@ -206,15 +207,9 @@ export function ProductFormScreen({ product, barcode, onSave, onDelete, onCancel
       </button>
 
       {existing && (
-        <button
-          type="button"
-          className="danger"
-          onClick={() => {
-            if (confirm(`"${existing.name}" verwijderen?`)) onDelete(existing.id)
-          }}
-        >
+        <HoldButton question={`"${existing.name}" verwijderen?`} onConfirm={() => onDelete(existing.id)}>
           Verwijder product
-        </button>
+        </HoldButton>
       )}
     </form>
   )

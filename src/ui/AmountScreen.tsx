@@ -6,6 +6,9 @@ import { isSub, MAIN_KEYS, NUTRIENTS } from '../domain/nutrients'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { valueText } from '../lib/amount'
 import { formatNumber, parseNumber } from '../lib/number'
+import { Glide } from './Glide'
+import { Heart } from './Heart'
+import { HoldButton } from './HoldButton'
 import { Thumb } from './photos'
 
 interface Props {
@@ -86,7 +89,7 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
           aria-label={favorite ? 'Favoriet verwijderen' : 'Maak favoriet'}
           onClick={() => onFavorite(food.productId, !favorite)}
         >
-          {favorite ? '★' : '☆'}
+          <Heart on={favorite} />
         </button>
       </div>
       <Thumb id={food.productId} fallback={product?.photo} big />
@@ -157,13 +160,13 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
         {text.trim() !== '' && !quantity && <small className="invalid">Vul een getal boven 0 in.</small>}
       </div>
 
-      <div className="pills meals">
+      <Glide className="pills meals">
         {Object.entries(MEALS).map(([value, label]) => (
           <button type="button" key={value} aria-pressed={meal === value} onClick={() => setMeal(value as Meal)}>
             {label}
           </button>
         ))}
-      </div>
+      </Glide>
 
       {budget && left !== undefined && extra !== undefined && (
         <div className="card budget">
@@ -199,15 +202,9 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
       )}
 
       {entry && (
-        <button
-          type="button"
-          className="danger"
-          onClick={() => {
-            if (confirm(`"${entry.name}" uit deze dag verwijderen?`)) onDelete(entry.id)
-          }}
-        >
+        <HoldButton question={`"${entry.name}" uit deze dag verwijderen?`} onConfirm={() => onDelete(entry.id)}>
           Verwijder uit dagboek
-        </button>
+        </HoldButton>
       )}
     </form>
   )

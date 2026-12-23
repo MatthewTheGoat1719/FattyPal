@@ -17,6 +17,8 @@ import { AmountScreen } from './ui/AmountScreen'
 import { DayScreen } from './ui/DayScreen'
 import { DetailsScreen } from './ui/DetailsScreen'
 import { GoalsScreen } from './ui/GoalsScreen'
+import { Glide } from './ui/Glide'
+import { MagneticButton } from './ui/MagneticButton'
 import { Icon, type IconName } from './ui/Icons'
 import { ProductFormScreen } from './ui/ProductFormScreen'
 import { ProductList } from './ui/ProductList'
@@ -583,13 +585,13 @@ export function App() {
       </PhotosContext>
       {notice && !popup && <Toast notice={notice} onClose={closeNotice} />}
       {tabs && (
-        <nav>
+        <Glide as="nav">
           {(Object.keys(TABS) as Tab[]).map((tab, index) => (
             <Fragment key={tab}>
               {index === 2 && (
-                <button className="add" aria-label="Eten toevoegen" onClick={() => go({ name: 'pick', target: { date, meal: mealForHour(new Date().getHours()) } })}>
+                <MagneticButton className="add" label="Eten toevoegen" onClick={() => go({ name: 'pick', target: { date, meal: mealForHour(new Date().getHours()) } })}>
                   <Icon name="plus" />
-                </button>
+                </MagneticButton>
               )}
               <button aria-current={current === tab ? 'page' : undefined} onClick={() => openTab(tab)}>
                 <Icon name={TAB_ICONS[tab]} />
@@ -597,7 +599,7 @@ export function App() {
               </button>
             </Fragment>
           ))}
-        </nav>
+        </Glide>
       )}
     </main>
   )

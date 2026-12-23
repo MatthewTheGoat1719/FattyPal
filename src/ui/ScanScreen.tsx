@@ -32,8 +32,6 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
   const [cameraError, setCameraError] = useState('')
   const [mode, setMode] = useState(scanMode)
   const [photo, setPhoto] = useState<'reading' | 'failed'>()
-  const picker = useRef<HTMLInputElement>(null)
-  const opened = useRef(false)
   // Pas tonen als het beeld er staat, anders verspringt het op de iPhone.
   const [live, setLive] = useState(false)
   const video = useRef<HTMLVideoElement>(null)
@@ -118,16 +116,8 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
     }
   }, [streaming])
 
-  // Meteen de camera openen. Lukt dat niet (iOS wil een tik), dan staat de knop er.
-  useEffect(() => {
-    if (mode !== 'photo' || opened.current) return
-    opened.current = true
-    picker.current?.click()
-  }, [mode])
-
   function choose(next: ScanMode) {
     saveScanMode(next)
-    opened.current = true
     setPhoto(undefined)
     setMode(next)
     setState({ name: 'scanning' })
@@ -163,10 +153,10 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
           ) : (
             <p>Maak een foto van de streepjescode.</p>
           )}
-          <label className="filebutton primaryfile" aria-busy={photo === 'reading'}>
-            {photo === 'reading' ? 'Barcode lezen…' : photo === 'failed' ? 'Nieuwe foto' : 'Open camera'}
+          <label className={`filebutton primaryfile progressbutton ${photo === 'reading' ? 'busy' : ''}`} aria-busy={photo === 'reading'}>
+            <i className="fill" aria-hidden="true" />
+            <span>{photo === 'reading' ? 'Barcode lezen…' : photo === 'failed' ? 'Nieuwe foto' : 'Maak een foto'}</span>
             <input
-              ref={picker}
               type="file"
               accept="image/*"
               capture="environment"

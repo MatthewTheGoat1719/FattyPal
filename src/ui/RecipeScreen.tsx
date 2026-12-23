@@ -7,6 +7,7 @@ import { recipeToProduct, recipeTotals, servingWeight, type Ingredient } from '.
 import { valueText } from '../lib/amount'
 import { formatNumber, parseNumber } from '../lib/number'
 import { ProductFormScreen } from './ProductFormScreen'
+import { HoldButton } from './HoldButton'
 import { ProductList } from './ProductList'
 import { PhotoField, usePhotos } from './photos'
 
@@ -268,15 +269,9 @@ export function RecipeScreen({ used, product, products, bls, onSaveProduct, onSa
       )}
 
       {product && (
-        <button
-          type="button"
-          className="danger"
-          onClick={() => {
-            if (confirm(`Recept "${product.name}" verwijderen?`)) onDelete(product.id)
-          }}
-        >
+        <HoldButton question={`Recept "${product.name}" verwijderen?`} onConfirm={() => onDelete(product.id)}>
           Verwijder recept
-        </button>
+        </HoldButton>
       )}
     </form>
   )

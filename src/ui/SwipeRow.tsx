@@ -20,6 +20,8 @@ export function SwipeRow({ onDelete, children }: { onDelete: () => void; childre
         if (!start.current) return
         const next = rowOffset(e.touches[0].clientX - start.current.x, e.touches[0].clientY - start.current.y, dragged.current)
         if (next < 0) dragged.current = true
+        // De dag kantelt niet mee.
+        if (dragged.current) e.stopPropagation()
         setOffset(next)
       }}
       onTouchEnd={(e: TouchEvent) => {

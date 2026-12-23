@@ -4,7 +4,8 @@ import type { LabelResult } from '../domain/label'
 
 /** Foto van de voedingswaardetabel; de waarden worden alleen vooraf ingevuld. */
 export function LabelReader({ onRead }: { onRead: (result: LabelResult) => void }) {
-  const [busy, setBusy] = useState(false)
+  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle')
+  const busy = state === 'busy'
   const [error, setError] = useState('')
 
   async function pick(e: ChangeEvent<HTMLInputElement>) {
@@ -12,19 +13,23 @@ export function LabelReader({ onRead }: { onRead: (result: LabelResult) => void 
     e.target.value = ''
     if (!file) return
     setError('')
-    setBusy(true)
+    setState('busy')
     try {
-      onRead(await readLabelPhoto(file))
+      const result = await readLabelPhoto(file)
+      setState('done')
+      setTimeout(() => setState((now) => (now === 'done' ? 'idle' : now)), 1200)
+      onRead(result)
     } catch (problem) {
+      setState('idle')
       setError((problem as Error).message)
     }
-    setBusy(false)
   }
 
   return (
     <div className="card labelreader">
-      <label className="filebutton" aria-busy={busy}>
-        {busy ? 'Etiket lezen…' : 'Foto van het etiket'}
+      <label className={`filebutton progressbutton ${state}`} aria-busy={busy}>
+        <i className="fill" aria-hidden="true" />
+        <span>{busy ? 'Etiket lezen…' : state === 'done' ? 'Gelezen ✓' : 'Foto van het etiket'}</span>
         <input type="file" accept="image/*" disabled={busy} onChange={(e) => void pick(e)} />
       </label>
       <p className="muted">AI vult de voedingswaarden vast in. De foto gaat daarvoor naar Cloudflare en wordt niet bewaard.</p>

@@ -1,17 +1,19 @@
 import { useDeferredValue, useState } from 'react'
 import { Skeleton } from './Skeleton'
 import { dateLabel } from '../domain/dates'
-import { entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
+import { entryNutrients, type LogEntry, type Meal } from '../domain/log'
 import { relog } from '../domain/repeat'
 import { looksLikeSentence } from '../domain/sentence'
-import { valueText } from '../lib/amount'
 import { quantityText } from '../lib/quantity'
+import type { Nutrients } from '../domain/product'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
 import { FoodName } from './FoodName'
 import { Thumb } from './photos'
 import { formatNumber } from '../lib/number'
+import { Glide } from './Glide'
 import { Icon } from './Icons'
+import { MealMenu } from './MealMenu'
 
 interface Props {
   date: string
@@ -38,9 +40,29 @@ interface Props {
 const TABS = { recent: 'Recent', favorites: 'Favorieten', own: 'Eigen', friends: 'Vrienden' } as const
 const EMPTY = {
   recent: 'Nog niets gegeten. Zoek hierboven of scan een barcode.',
-  favorites: 'Nog geen favorieten. Tik bij een product op de ster.',
+  favorites: 'Nog geen favorieten. Tik bij een product op het hartje.',
   own: 'Nog geen eigen producten.',
   friends: 'Nog niets van vrienden. Hun eigen producten en recepten verschijnen hier.',
+}
+
+const MACROS = [
+  ['carbs', 'koolhydraten'],
+  ['protein', 'eiwit'],
+  ['fat', 'vet'],
+] as const
+
+/** Koolhydraten, eiwit en vet in hun eigen kleur. */
+function Macros({ values }: { values: Nutrients }) {
+  return (
+    <span className="macrodots">
+      {MACROS.map(([key, label]) => (
+        <span key={key} className={key}>
+          <span className="sr">{label} </span>
+          {values[key] ? `${values[key].complete ? '' : '≥ '}${formatNumber(values[key].amount, 0)} g` : '?'}
+        </span>
+      ))}
+    </span>
+  )
 }
 
 /** Het venster om eten toe te voegen. */
@@ -65,7 +87,8 @@ export function AddFood(props: Props) {
     <ul className="foods">
       {items.map((p) => {
         const next = again(p)
-        const energy = next && entryNutrients(next).energy
+        const values = next ? entryNutrients(next) : p.nutrients
+        const energy = values.energy
         return (
           <li key={p.id} className={next ? 'quickrow' : undefined}>
             <button onClick={() => props.onOpen(p)}>
@@ -77,22 +100,13 @@ export function AddFood(props: Props) {
                     .filter(Boolean)
                     .join(' · ')}
                 </small>
-                {next && (
-                  <small className="last">
-                    vorige keer {quantityText(next)} · {energy ? valueText('energy', energy) : 'kcal onbekend'}
-                  </small>
-                )}
+                <Macros values={values} />
               </span>
-              {!next && (
-                <small className="per">
-                  <b>
-                    {p.nutrients.energy
-                      ? `${p.nutrients.energy.complete ? '' : '≥ '}${formatNumber(p.nutrients.energy.amount, 0)}`
-                      : '?'}
-                  </b>
-                  kcal/100 {p.basis}
-                </small>
-              )}
+              <small className="per">
+                <b>{energy ? `${energy.complete ? '' : '≥ '}${formatNumber(energy.amount, 0)}` : '?'}</b>
+                kcal
+                <span>{next ? quantityText(next) : `100 ${p.basis}`}</span>
+              </small>
             </button>
             {next && (
               <button className="round" aria-label={`${p.name}, ${quantityText(next)} toevoegen`} onClick={() => props.onQuick(p)}>
@@ -107,17 +121,13 @@ export function AddFood(props: Props) {
 
   return (
     <>
-      <h2 className="popup-title">Toevoegen · {dateLabel(props.date)}</h2>
-      <label className="mealpick">
-        Voegt toe aan
-        <select value={props.meal} onChange={(e) => props.onMeal(e.target.value as Meal)}>
-          {(Object.keys(MEALS) as Meal[]).map((key) => (
-            <option key={key} value={key}>
-              {MEALS[key]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="addhead">
+        <h2>
+          Toevoegen
+          <small>{dateLabel(props.date)}</small>
+        </h2>
+        <MealMenu meal={props.meal} onMeal={props.onMeal} />
+      </div>
 
       <form
         className="searchrow"
@@ -138,10 +148,19 @@ export function AddFood(props: Props) {
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <button type="button" className="primary" aria-label="Scan barcode" onClick={props.onScan}>
-          <Icon name="scan" />
-        </button>
       </form>
+      {!searching && (
+        <div className="addways">
+          <button type="button" className="scan" onClick={props.onScan}>
+            <Icon name="scan" />
+            Scan barcode
+          </button>
+          <button type="button" className="label" onClick={props.onNew}>
+            <Icon name="label" />
+            Lees etiket
+          </button>
+        </div>
+      )}
       {isSentence && (
         <button type="button" className="wide readsentence" onClick={() => props.onSentence(query.trim())}>
           Lees als zin: “{query.trim()}”
@@ -163,20 +182,22 @@ export function AddFood(props: Props) {
         </>
       ) : (
         <>
-          <div className="segments four">
+          <Glide className="segments four">
             {(Object.keys(TABS) as (keyof typeof TABS)[]).map((key) => (
               <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)}>
                 {TABS[key]}
               </button>
             ))}
-          </div>
+          </Glide>
           {lists[tab].length > 0 ? list(lists[tab]) : <p className="muted">{EMPTY[tab]}</p>}
         </>
       )}
 
-      <button className="wide" onClick={props.onNew}>
-        Nieuw product van een etiket
-      </button>
+      {searching && (
+        <button className="wide" onClick={props.onNew}>
+          Staat het er niet bij? Nieuw product
+        </button>
+      )}
     </>
   )
 }

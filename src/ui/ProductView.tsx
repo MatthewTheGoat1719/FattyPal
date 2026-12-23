@@ -1,6 +1,8 @@
 import { isSub, MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { valueText } from '../lib/amount'
+import { Heart } from './Heart'
+import { HoldButton } from './HoldButton'
 import { PhotoField, Thumb, usePhotos } from './photos'
 
 interface Props {
@@ -47,8 +49,9 @@ export function ProductView({ product, onBack, onCopy, onDelete, onPhoto, favori
           .filter(Boolean)
           .join(' · ')}
       </p>
-      <button aria-pressed={favorite} onClick={() => onFavorite(product.id, !favorite)}>
-        {favorite ? '★ Favoriet' : '☆ Maak favoriet'}
+      <button className="favorite" aria-pressed={favorite} onClick={() => onFavorite(product.id, !favorite)}>
+        <Heart on={favorite} />
+        {favorite ? 'Favoriet' : 'Maak favoriet'}
       </button>
       {product.note && <p className="warnings">{product.note}</p>}
       {!product.sharedBy && <PhotoField photo={photos.get(product.id)} onChange={(photo) => onPhoto(product.id, photo)} />}
@@ -62,9 +65,9 @@ export function ProductView({ product, onBack, onCopy, onDelete, onPhoto, favori
         {product.sharedBy ? 'Kopieer naar mijn producten' : 'Maak eigen kopie om aan te passen'}
       </button>
       {!product.sharedBy && product.source !== 'bls' && (
-        <button className="danger" onClick={() => onDelete(product.id)}>
+        <HoldButton question={`"${product.name}" verwijderen?`} onConfirm={() => onDelete(product.id)}>
           Verwijder uit mijn producten
-        </button>
+        </HoldButton>
       )}
     </>
   )

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { weekOf } from './dates'
-import { swipeDirection } from './gestures'
+import { magnet, swipeDirection, tiltFor } from './gestures'
 import { mealForHour } from './meals'
 
 describe('vegen', () => {
@@ -12,6 +12,21 @@ describe('vegen', () => {
   it('negeert korte en schuine bewegingen', () => {
     expect(swipeDirection(40, 0)).toBe(0)
     expect(swipeDirection(100, 90)).toBe(0)
+  })
+})
+
+describe('beweging', () => {
+  it('trekt de knop naar de vinger, maar alleen dichtbij en nooit ver', () => {
+    expect(magnet(200, 0)).toEqual({ x: 0, y: 0 })
+    expect(magnet(0, 0)).toEqual({ x: 0, y: 0 })
+    expect(magnet(30, 0).x).toBeGreaterThan(0)
+    expect(magnet(-30, 0).x).toBeLessThan(0)
+    expect(Math.abs(magnet(40, 40).x)).toBeLessThan(8)
+  })
+
+  it('kantelt mee met de snelheid, met een grens', () => {
+    expect(tiltFor(0.5)).toBe(3)
+    expect(tiltFor(-9)).toBe(-7)
   })
 })
 

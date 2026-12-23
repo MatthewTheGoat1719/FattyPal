@@ -155,6 +155,17 @@ Gratis: geen betaalde diensten, geen Mac.
 - Versie 6.1: levendiger (verzoek van de gebruiker op 2026-12-23). Elke hoofdwaarde
   en maaltijd heeft een eigen volle kleur (vakje, icoon en plusknop), water blauw,
   koffie bruin, gekozen knoppen rood. Vervangt de grijze plusknoppen van 6.0.
+- Versie 6.2 (verzoek van de gebruiker op 2026-12-23): geen ringen meer op het
+  dagscherm, die vond de gebruiker onoverzichtelijk. Eén groot getal (kcal over)
+  met een balk; koolhydraten, eiwit en vet met een balkje in hun vakje. Vervangt
+  de ringen van 5.1 t/m 6.1. Verlopen mogen, maar alleen rond, nooit lineair.
+  Animaties: schakelaar, ingedrukt houden om te wissen, meetrekkende plusknop,
+  glijdende keuze, overvloeiend laadscherm, voortgang in de knop, maaltijdmenu,
+  breder zoekveld, kantelen bij vegen, hartje voor favorieten. Achtergrond is
+  diepblauw (#1f2b3a; vervangt het grijs van 5.3). Bij toevoegen: twee knoppen
+  (scan barcode, lees etiket) en per product de drie hoofdwaarden in kleur. De
+  camera-app van de iPhone opent nooit vanzelf. Knoppen om toe te voegen
+  (maaltijden, water, koffie) zijn vol gekleurd, zodat duidelijk is waar je drukt.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.

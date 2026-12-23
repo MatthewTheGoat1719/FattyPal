@@ -9,6 +9,7 @@ import {
   type DrinkSettings,
 } from '../domain/drinks'
 import { formatNumber, parseNumber } from '../lib/number'
+import { Icon } from './Icons'
 
 interface Props {
   date: string
@@ -86,9 +87,11 @@ export function Drinks({ date, drinks, settings, onAdd, onDelete }: Props) {
           <i style={{ width: `${Math.min(100, (totals.water / settings.goal) * 100)}%` }} />
         </span>
       )}
-      <div className="pills">
-        <button type="button" onClick={() => add('water', settings.glass)}>
-          + Glas {formatNumber(settings.glass)} ml
+      <div className="drinkbuttons water">
+        <button type="button" className="pour" onClick={() => add('water', settings.glass)}>
+          <Icon name="glass" />
+          Glas {formatNumber(settings.glass)} ml
+          <Icon name="plus" />
         </button>
         <button type="button" aria-expanded={form === 'water'} onClick={() => toggle('water')}>
           Anders
@@ -103,10 +106,11 @@ export function Drinks({ date, drinks, settings, onAdd, onDelete }: Props) {
           {totals.cups > 0 && <small> ± {formatNumber(Math.round(totals.caffeine))} mg cafeïne (schatting)</small>}
         </span>
       </div>
-      <div className="pills">
+      <div className="drinkbuttons coffee">
         {COFFEES.map((c) => (
-          <button type="button" key={c.name} onClick={() => add('coffee', c.ml, c.caffeine, c.name)}>
-            + {c.name}
+          <button type="button" key={c.name} className="pour" onClick={() => add('coffee', c.ml, c.caffeine, c.name)}>
+            {c.name}
+            <Icon name="plus" />
           </button>
         ))}
         <button type="button" aria-expanded={form === 'coffee'} onClick={() => toggle('coffee')}>

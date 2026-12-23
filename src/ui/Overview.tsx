@@ -20,40 +20,37 @@ const MACROS = [
   ['fat', 'Vet'],
 ] as const
 
-/** Van buiten naar binnen: koolhydraten, eiwit, vet. */
-const RADII = [90, 72, 54]
-
-/** Drie ringen voor de macro's (hoe ver je bij je doel bent), met de kcal erin. */
-function Rings(props: {
-  totals: Record<NutrientKey, Total>
-  goals: Goal[]
-  open: boolean
-  onToggle: () => void
-}) {
-  const goal = props.goals.find((g) => g.key === 'energy')
-  const eaten = props.totals.energy.amount ?? 0
-  const over = goal !== undefined && goal.kind !== 'min' && eaten > goal.value
-  const label = !goal ? 'kcal gegeten' : over ? 'kcal te veel' : eaten > goal.value ? 'kcal boven doel' : 'kcal te gaan'
+/** Eén groot getal met een balk: in één keer te lezen. */
+function Energy({ total, goal, open, onToggle }: { total: Total; goal?: Goal; open: boolean; onToggle: () => void }) {
+  const eaten = total.amount ?? 0
+  const number = (n: number) => formatNumber(n, 0)
+  if (!goal) {
+    return (
+      <button className="energycard" aria-expanded={open} onClick={onToggle}>
+        <span className="energymain">
+          <strong>{number(eaten)}</strong> kcal gegeten
+        </span>
+      </button>
+    )
+  }
+  const left = goal.value - eaten
+  // Boven een minimum uitkomen is goed.
+  const over = left < 0 && goal.kind !== 'min'
   return (
-    <button className={over ? 'macrorings over' : 'macrorings'} aria-expanded={props.open} onClick={props.onToggle}>
-      <svg viewBox="0 0 200 200" aria-hidden="true">
-        {MACROS.map(([key], index) => {
-          const target = props.goals.find((g) => g.key === key)
-          const share = target && target.value > 0 ? Math.min((props.totals[key].amount ?? 0) / target.value, 1) : 0
-          const length = 2 * Math.PI * RADII[index]
-          return (
-            <g key={key}>
-              <circle cx="100" cy="100" r={RADII[index]} />
-              {share > 0 && (
-                <circle cx="100" cy="100" r={RADII[index]} className={`value ${key}`} strokeDasharray={`${share * length} ${length}`} />
-              )}
-            </g>
-          )
-        })}
-      </svg>
-      <span>
-        <strong>{formatNumber(goal ? Math.abs(goal.value - eaten) : eaten, 0)}</strong>
-        <small>{label}</small>
+    <button className={over ? 'energycard over' : 'energycard'} aria-expanded={open} onClick={onToggle}>
+      <span className="energyrow">
+        <span className="energymain">
+          <strong>{number(Math.abs(left))}</strong> kcal {left >= 0 ? 'over' : over ? 'te veel' : 'boven doel'}
+        </span>
+        <span className="energyeaten">
+          <b>{number(eaten)}</b> gegeten
+        </span>
+      </span>
+      <span className="energybar">
+        <i style={{ width: `${goal.value > 0 ? Math.min(100, (eaten / goal.value) * 100) : 0}%` }} />
+      </span>
+      <span className="energyfoot">
+        {KIND[goal.kind]} {number(goal.value)} kcal
       </span>
     </button>
   )
@@ -76,6 +73,11 @@ function Macro(props: {
     <button className={`macro ${nutrient}`} aria-expanded={props.open} onClick={props.onToggle}>
       <span className="name">{props.label}</span>
       <b className={over ? 'over' : undefined}>{totalText(nutrient, total)}</b>
+      {goal && goal.value > 0 && (
+        <span className="macrobar">
+          <i style={{ width: `${Math.min(100, (amount / goal.value) * 100)}%` }} />
+        </span>
+      )}
       <small>{goal ? `${KIND[goal.kind]} ${formatAmount(nutrient, goal.value)}` : 'geen doel'}</small>
     </button>
   )
@@ -89,7 +91,7 @@ export function Overview({ entries, totals, goals }: Props) {
   return (
     <>
       <div className="card hero">
-        <Rings totals={totals} goals={goals} open={open === 'energy'} onToggle={() => toggle('energy')} />
+        <Energy total={totals.energy} goal={goalFor('energy')} open={open === 'energy'} onToggle={() => toggle('energy')} />
         {open === 'energy' && <Breakdown nutrient="energy" entries={entries} />}
         <div className="trio">
           {MACROS.map(([key, label]) => (

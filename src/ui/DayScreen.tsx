@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Handoff } from './Handoff'
 import { Skeleton } from './Skeleton'
 import { addDays, today } from '../domain/dates'
 import type { Drink, DrinkSettings } from '../domain/drinks'
@@ -133,7 +134,7 @@ export function DayScreen(props: Props) {
         </div>
       )}
 
-      {!entries && <Skeleton day rows={4} />}
+      <Handoff loading={!entries} skeleton={<Skeleton day rows={4} />}>
       {totals && entries && (
         <div key={date} className={direction > 0 ? 'slide' : direction < 0 ? 'slide previous' : undefined}>
           <Overview entries={entries} totals={totals} goals={goals} />
@@ -195,6 +196,7 @@ export function DayScreen(props: Props) {
           />
         </div>
       )}
+      </Handoff>
     </Swipe>
   )
 }
