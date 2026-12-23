@@ -13,6 +13,15 @@ export const notYet = (error: { code?: string } | null) => ['PGRST205', 'PGRST20
 /** Op de iPhone alleen vanaf het beginscherm. */
 export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 
+const DECLINED_KEY = 'fattypal-push-nee'
+/** Op dit toestel bewust uitgezet, of gevraagd om niet meer te vragen. */
+export const pushDeclined = () => localStorage.getItem(DECLINED_KEY) === '1'
+export const declinePush = () => localStorage.setItem(DECLINED_KEY, '1')
+
+/** Heeft vragen zin? Na een weigering toont iOS de vraag niet meer; dan kan het alleen via Instellingen. */
+export const mayAskPush = (at: { installed: boolean; supported: boolean; permission?: NotificationPermission; declined: boolean }) =>
+  at.installed && at.supported && at.permission !== 'denied' && !at.declined
+
 const subscription = async () => (pushSupported() ? ((await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription() ?? null) : null)
 
 async function register(sub: PushSubscription) {
@@ -36,10 +45,12 @@ export async function enablePush(): Promise<'on' | 'denied'> {
   const registration = await navigator.serviceWorker.ready
   const options = { userVisibleOnly: true, applicationServerKey: VAPID_PUBLIC_KEY }
   await register((await registration.pushManager.getSubscription()) ?? (await registration.pushManager.subscribe(options)))
+  localStorage.removeItem(DECLINED_KEY)
   return 'on'
 }
 
 export async function disablePush(): Promise<void> {
+  declinePush()
   const sub = await subscription()
   if (!sub) return
   await supabase().from('push_devices').delete().eq('endpoint', sub.endpoint)

@@ -4486,3 +4486,16 @@ nav button.add {
   margin: 0;
   padding: 0.3rem 0.6rem;
 }
+
+/* ---- vraag om meldingen ---- */
+.popup:has(.pushprompt) {
+  height: auto;
+  max-height: calc(100dvh - env(safe-area-inset-top) - 2.5rem);
+}
+.pushprompt h2 {
+  margin-top: 0;
+}
+.pushprompt > .primary.big + .buttons,
+.pushprompt > .warnings + .buttons {
+  margin-top: 0.75rem;
+}

@@ -25,6 +25,7 @@ import { Icon, type IconName } from './ui/Icons'
 import { ProductFormScreen } from './ui/ProductFormScreen'
 import { ProductList } from './ui/ProductList'
 import { Popup } from './ui/Popup'
+import { PushPrompt } from './ui/PushPrompt'
 import { PhotosContext } from './ui/photos'
 import { ProductView } from './ui/ProductView'
 import { FriendsScreen } from './ui/FriendsScreen'
@@ -616,6 +617,7 @@ export function App() {
       )}
       </PhotosContext>
       </ShopContext>
+      {session.userId && <PushPrompt key={session.userId} userId={session.userId} quiet={popup || screen.name !== 'day'} />}
       {notice && !popup && <Toast notice={notice} onClose={closeNotice} />}
       {tabs && (
         <Glide as="nav">

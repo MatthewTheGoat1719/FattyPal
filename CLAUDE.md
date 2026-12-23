@@ -190,6 +190,11 @@ Gratis: geen betaalde diensten, geen Mac.
   (src/worker/push.ts); de wachtrij staat in Supabase (push_queue). De geheime sleutel
   staat alleen bij Cloudflare als VAPID_PRIVATE_KEY, nooit in de repository; in
   schema.sql staat de vingerafdruk (push_allowed).
+- Versie 7.2 (verzoek van de gebruiker op 2026-12-23): staan meldingen op dit toestel
+  nog niet aan, dan vraagt de app dat bij elke keer openen in een venster (src/ui/PushPrompt.tsx),
+  alleen op het beginscherm en met een account. iOS toont de eigen vraag pas na een
+  tik. Niet meer vragen na een weigering, na "Vraag dit niet meer" of na zelf uitzetten.
+  Welke meldingen je krijgt, kies je daarna zelf; die staan nog steeds standaard uit.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
