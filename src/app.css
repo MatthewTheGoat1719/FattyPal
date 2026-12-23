@@ -4489,3 +4489,879 @@ nav button.add {
 .pushprompt > .warnings + .buttons {
   margin-top: 0.75rem;
 }
+
+/* ---------- versie 8.0: drukwerk ---------- */
+/* Eén lichtbron, linksboven. Wat je indrukt ligt hoog (toets met een harde onderrand), wat je
+   invult of afleest ligt diep. Schaduwen bestaan uit lagen in de tint van de achtergrond.
+   Koppen en getallen hebben een verschoven drukschaduw, de kopkaart heeft rasterstippen,
+   en tussen naam en getal loopt een stippellijn zoals op een menukaart. */
+:root {
+  --ink-shade: 6 13 24;
+  --lift-1:
+    0.5px 1px 1px rgb(var(--ink-shade) / 34%),
+    1px 2px 3px rgb(var(--ink-shade) / 26%);
+  --lift-2:
+    0.5px 1px 1px rgb(var(--ink-shade) / 30%),
+    1px 2px 2px rgb(var(--ink-shade) / 24%),
+    2px 4px 4px rgb(var(--ink-shade) / 20%),
+    4px 8px 9px rgb(var(--ink-shade) / 17%);
+  --lift-3:
+    1px 2px 2px rgb(var(--ink-shade) / 28%),
+    2px 4px 4px rgb(var(--ink-shade) / 24%),
+    4px 8px 8px rgb(var(--ink-shade) / 20%),
+    8px 16px 16px rgb(var(--ink-shade) / 17%),
+    14px 28px 30px rgb(var(--ink-shade) / 14%);
+  --rim: inset 0 1px 0 rgb(255 255 255 / 11%), inset 1px 0 0 rgb(255 255 255 / 4%);
+  --sunk:
+    inset 1px 2px 3px rgb(var(--ink-shade) / 55%),
+    inset 0 0 0 1px rgb(var(--ink-shade) / 22%),
+    0 1px 0 rgb(255 255 255 / 8%);
+  --print: 1px 1px 0 rgb(var(--ink-shade) / 65%), 2px 2px 0 rgb(var(--ink-shade) / 38%);
+  --engrave: 0 1px 1px rgb(var(--ink-shade) / 45%);
+  --round-type: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
+  /* Hoeken verschillen per soort: kaart, toets, veld. */
+  --radius: 1.15rem;
+  --control: 0.8rem;
+  --field: 0.6rem;
+  accent-color: var(--accent);
+}
+::selection {
+  background: #ffbf3f;
+  color: #1c2633;
+  text-shadow: none;
+}
+input,
+textarea {
+  caret-color: #ffbf3f;
+}
+
+/* Letters: rond voor koppen, getallen en knoppen, gewoon voor de rest. */
+h1,
+h2,
+h3,
+button,
+.filebutton,
+.logo,
+.energycard,
+.mealname,
+.value b,
+.per b {
+  font-family: var(--round-type);
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+h1,
+.datebar h2,
+.day .datebar h2,
+.addhead h2 {
+  font-weight: 800;
+  text-shadow: var(--print);
+}
+.datebar h2 small,
+.addhead h2 small {
+  text-shadow: none;
+}
+.logo span {
+  font-weight: 850;
+  text-shadow: var(--print);
+}
+.logo img {
+  filter: drop-shadow(1px 2px 1px rgb(var(--ink-shade) / 50%)) drop-shadow(3px 6px 5px rgb(var(--ink-shade) / 35%));
+}
+
+/* Kaarten: geen lijntje rondom, maar licht op de rand en schaduw eronder. */
+.card,
+.foods li > button:first-child,
+.linkcard,
+button.allnutrients {
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--rim), var(--lift-2);
+}
+.card .card,
+.sectionbody .card,
+.screenhead .card {
+  box-shadow: none;
+}
+
+/* Kopkaart met rasterstippen in de hoek. */
+.hero,
+.screenhead {
+  position: relative;
+  isolation: isolate;
+  border-radius: 1.5rem;
+  box-shadow: var(--rim), var(--lift-3);
+}
+.hero::before,
+.screenhead::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 17rem;
+  max-width: 100%;
+  border-radius: inherit;
+  background: var(--dots, #ff8a7a);
+  opacity: 0.17;
+  -webkit-mask: url('./raster.svg') top right / 17rem auto no-repeat;
+  mask: url('./raster.svg') top right / 17rem auto no-repeat;
+  pointer-events: none;
+}
+
+/* Het grote getal: gestapelde drukinkt. */
+.energymain strong {
+  font-weight: 850;
+  text-shadow:
+    1px 1px 0 #b3303a,
+    2px 2px 0 #a32934,
+    3px 3px 0 #8d222d,
+    5px 7px 9px rgb(var(--ink-shade) / 55%);
+}
+.energycard.over .energymain strong {
+  text-shadow:
+    1px 1px 0 #6d1a24,
+    2px 2px 0 #5f1620,
+    3px 3px 0 #50121b,
+    5px 7px 9px rgb(var(--ink-shade) / 55%);
+}
+.energyeaten b {
+  text-shadow: var(--print);
+}
+
+/* Balken liggen in een gleuf; de vulling ligt er bol in. */
+.energybar,
+.macrobar,
+.waterbar,
+.budgetbar,
+.row .bar {
+  overflow: hidden;
+  background: rgb(var(--ink-shade) / 38%);
+  box-shadow: var(--sunk);
+}
+.energybar i,
+.macrobar i,
+.waterbar i,
+.row .bar i {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 42%),
+    inset 0 -2px 2px rgb(var(--ink-shade) / 28%),
+    1px 0 3px rgb(var(--ink-shade) / 60%);
+}
+
+/* Hoofdwaarden als drie kaartjes op de kopkaart. */
+.hero .trio .macro {
+  border-radius: 0.95rem;
+  box-shadow: var(--rim), var(--lift-1);
+}
+.hero .trio .macro b {
+  font-weight: 800;
+  text-shadow: 1px 1px 0 rgb(var(--ink-shade) / 70%), 2px 2px 0 rgb(var(--ink-shade) / 35%);
+}
+.hero .trio .macro[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 2px var(--tint), var(--lift-1);
+}
+
+/* Toetsen: een harde onderrand in de donkere tint van de knop zelf. Ingedrukt zakt hij erin. */
+button.primary,
+button.blue,
+button.green,
+button.wide,
+.filebutton,
+.filebutton.primaryfile,
+.addways button,
+.bignumber .quickadd:not(:disabled),
+.mealhead .round,
+.empties .mealhead .round,
+.foods li.quickrow > button.round,
+.drinkbuttons button,
+.drinkbuttons .pour {
+  --key: #8f1a23;
+  --press: 0px;
+  border: 0;
+  border-radius: var(--control);
+  font-weight: 700;
+  text-shadow: var(--engrave);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 34%),
+    0 calc(3px - var(--press)) 0 var(--key),
+    1px calc(5px - var(--press)) 3px rgb(var(--ink-shade) / 45%),
+    3px calc(9px - var(--press)) 9px rgb(var(--ink-shade) / 28%);
+  transform: translateY(var(--press));
+  transition:
+    transform 0.09s ease-out,
+    box-shadow 0.09s ease-out;
+}
+button.primary:active,
+button.blue:active,
+button.green:active,
+button.wide:active,
+.filebutton:active,
+.addways button:active,
+.bignumber .quickadd:not(:disabled):active,
+.mealhead .round:active,
+.empties .mealhead .round:active,
+.foods li.quickrow > button.round:active,
+.drinkbuttons button:active,
+.drinkbuttons .pour:active {
+  --press: 3px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 20%),
+    0 0 0 var(--key),
+    1px 1px 2px rgb(var(--ink-shade) / 50%);
+}
+button.blue,
+button.wide,
+.filebutton:not(.primaryfile),
+.addways .label {
+  --key: #1b417c;
+}
+button.green {
+  --key: #0a5537;
+}
+.mealhead .round,
+.empties .mealhead .round,
+.drinkbuttons .pour {
+  --key: color-mix(in srgb, var(--tint) 58%, #101b2a);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 35%);
+}
+.drinkbuttons button:not(.pour) {
+  --key: #22303f;
+  background: var(--raised);
+}
+
+/* Rustige toetsen: terug, weiger, verwijder, vorige en volgende dag. */
+header button:not(.primary),
+.buttons button:not(.primary, .blue, .green, .danger),
+.people li button:not(.friend, .green, .blue),
+.sectionbody button:not(.primary, .blue, .green, .danger, .link, .wide),
+.screenhead > button:not(.primary, .blue, .green, .wide),
+.amount-top button.link,
+.sentencehead button.link,
+.takeover > button.link,
+.warnings button,
+.portion button,
+.ingredient button,
+.datebar button,
+.composechip,
+.favorite {
+  --press: 0px;
+  min-height: 0;
+  padding: 0.5rem 0.85rem;
+  border: 0;
+  border-radius: var(--control);
+  background: var(--raised);
+  color: var(--text);
+  font-weight: 650;
+  text-shadow: var(--engrave);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 16%),
+    0 calc(2px - var(--press)) 0 #202d3c,
+    1px calc(4px - var(--press)) 3px rgb(var(--ink-shade) / 38%);
+  transform: translateY(var(--press));
+  transition:
+    transform 0.09s ease-out,
+    box-shadow 0.09s ease-out;
+}
+header button:not(.primary):active,
+.buttons button:not(.primary, .blue, .green, .danger):active,
+.people li button:not(.friend, .green, .blue):active,
+.sectionbody button:not(.primary, .blue, .green, .danger, .link, .wide):active,
+.screenhead > button:not(.primary, .blue, .green, .wide):active,
+.amount-top button.link:active,
+.sentencehead button.link:active,
+.takeover > button.link:active,
+.datebar button:active,
+.composechip:active,
+.favorite:active {
+  --press: 2px;
+}
+.datebar button {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0 0.2rem;
+  border-radius: 50%;
+}
+.composechip {
+  padding: 0.35rem 0.7rem;
+}
+button.danger {
+  border: 0;
+  border-radius: var(--control);
+  text-shadow: var(--engrave);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 14%),
+    0 2px 0 #2c121b,
+    1px 4px 3px rgb(var(--ink-shade) / 38%);
+}
+
+/* Week, reeks en navigatie. */
+.week button,
+.day .week button {
+  border-radius: 0.7rem;
+}
+.week [aria-current] {
+  background: var(--glow-red);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 32%),
+    0 2px 0 #8f1a23,
+    1px 5px 6px rgb(var(--ink-shade) / 40%);
+}
+.week [aria-current] b {
+  text-shadow: var(--engrave);
+}
+.flames {
+  transform: rotate(-3deg);
+}
+.flames b {
+  font-family: var(--round-type);
+  font-weight: 850;
+  text-shadow: var(--print);
+}
+.flames .flame {
+  filter: drop-shadow(1px 2px 1px rgb(var(--ink-shade) / 55%));
+}
+nav {
+  border: 0;
+  box-shadow: var(--rim), var(--lift-3);
+}
+nav button[aria-current]:not(.add) {
+  text-shadow: var(--engrave);
+}
+nav button .icon {
+  filter: drop-shadow(0 1px 1px rgb(var(--ink-shade) / 55%));
+}
+nav.glide > .glidepill {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 30%),
+    1px 2px 2px rgb(var(--ink-shade) / 40%),
+    2px 5px 6px rgb(var(--ink-shade) / 30%);
+}
+nav button.add {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 38%),
+    0 3px 0 #8f1a23,
+    1px 6px 5px rgb(var(--ink-shade) / 45%);
+}
+
+/* Iconen en plaatjes: stickers. De plaatjes liggen niet allemaal even recht. */
+.mealhead > .icon,
+.sectionicon,
+.foodtile,
+.avatar,
+img.thumb {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 34%),
+    1px 1px 1px rgb(var(--ink-shade) / 38%),
+    2px 3px 4px rgb(var(--ink-shade) / 32%);
+}
+.foodtile {
+  border-radius: 0.9rem 0.75rem 0.95rem 0.7rem;
+  rotate: -2.5deg;
+  text-shadow: 1px 2px 2px rgb(var(--ink-shade) / 45%);
+}
+.foods li:nth-child(3n + 2) .foodtile {
+  rotate: 2deg;
+}
+.foods li:nth-child(3n) .foodtile {
+  rotate: -1deg;
+}
+.avatar {
+  text-shadow: var(--print);
+}
+
+/* Invullen gebeurt in een verdiept veld. */
+input:not([type='checkbox'], [type='radio'], [type='file']),
+select,
+textarea,
+.searchrow label {
+  border: 0;
+  border-radius: var(--field);
+  background-color: rgb(var(--ink-shade) / 32%);
+  box-shadow: var(--sunk);
+}
+.searchrow label {
+  border-radius: var(--control);
+}
+.searchrow label input[type='search'],
+.bignumber input {
+  background: none;
+  box-shadow: none;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.searchrow label:focus-within {
+  outline: 2px solid #ffbf3f;
+  outline-offset: 1px;
+}
+.searchrow input[type='search']:focus-visible {
+  outline: none;
+}
+.switch input[type='checkbox'] {
+  box-shadow: var(--sunk);
+}
+.switch input[type='checkbox']::before {
+  box-shadow:
+    inset 0 -2px 2px rgb(var(--ink-shade) / 14%),
+    1px 2px 3px rgb(var(--ink-shade) / 55%);
+}
+
+/* Keuzes: een gleuf met een schuivende toets. */
+.segments,
+.segments.four {
+  border-radius: 0.95rem;
+  background: rgb(var(--ink-shade) / 32%);
+  box-shadow: var(--sunk);
+}
+.glide:not(nav) > .glidepill,
+.segments:not(.glide) button[aria-pressed='true'],
+.pills:not(.glide) button[aria-pressed='true'] {
+  background: var(--glow-red);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 30%),
+    1px 2px 2px rgb(var(--ink-shade) / 42%),
+    2px 4px 5px rgb(var(--ink-shade) / 28%);
+}
+.segments button[aria-pressed='true'],
+.pills button[aria-pressed='true'] {
+  text-shadow: var(--engrave);
+}
+.pills:not(.glide) button:not([aria-pressed='true']),
+.copychip,
+.shopfilter button {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), var(--lift-1);
+}
+
+/* Koppen tussen de kaarten. */
+h3 {
+  font-weight: 750;
+  text-shadow: 1px 1px 0 rgb(var(--ink-shade) / 60%);
+}
+main .screen > h3,
+form > h3,
+.popup-body > h3 {
+  margin: 1.4rem 0 0.6rem 0.25rem;
+}
+
+/* Stippellijn van naam naar getal. */
+.line > span:first-child,
+.breakdown li > span:first-child {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+.line > span:first-child::after,
+.breakdown li > span:first-child::after {
+  content: '';
+  flex: 1;
+  min-width: 0.75rem;
+  margin-left: 0.5rem;
+  border-bottom: 2px dotted rgb(255 255 255 / 20%);
+}
+.line > span:last-child {
+  flex: none;
+  font-weight: 650;
+}
+.line,
+.breakdown li {
+  gap: 0.5rem;
+}
+
+/* Overzicht van alle voedingsstoffen: namen in de eigen kleur, balken zoals op het dagscherm. */
+.row + .row {
+  border-top: 0;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 20%) 98%, transparent) 0 0 / 7px 2px repeat-x;
+}
+.row .bar {
+  height: 0.5rem;
+  border-radius: 1rem;
+}
+.row .bar i {
+  border-radius: inherit;
+}
+.row.carbs .name,
+.row.protein .name,
+.row.fat .name,
+.row.energy .name {
+  font-weight: 750;
+}
+.row.carbs .name {
+  color: var(--carbs);
+}
+.row.protein .name {
+  color: var(--protein);
+}
+.row.fat .name {
+  color: var(--fat);
+}
+.breakdown {
+  border-radius: 0.9rem;
+  background: rgb(var(--ink-shade) / 24%);
+  box-shadow: var(--sunk);
+}
+.breakdown ul {
+  padding: 0;
+  border: 0;
+}
+
+/* Regels in een kaart: gestippeld gescheiden. */
+.list li + li,
+label.row + label.row,
+.pushrow {
+  border: 0;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 20%) 98%, transparent) 0 0 / 7px 2px repeat-x;
+}
+.list .swiperow.dragging .swipefront {
+  background: var(--card);
+}
+
+/* Uitklappen: dezelfde balk als "Alle voedingsstoffen" op het dagscherm. */
+details:not(.section) > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+  font-family: var(--round-type);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+  box-shadow: var(--rim), var(--lift-2);
+}
+details:not(.section) > summary::-webkit-details-marker {
+  display: none;
+}
+details:not(.section) > summary::after {
+  content: '\203a';
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+details[open]:not(.section) > summary::after {
+  transform: rotate(90deg);
+}
+.card details:not(.section) > summary {
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--control);
+  background: var(--raised);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%), var(--lift-1);
+}
+
+/* Kopkaart: kleur en stippen per scherm. */
+.screenhead {
+  margin-bottom: 0.9rem;
+  padding: 1.1rem 1rem 1.15rem;
+}
+.screenhead h1 {
+  margin: 0 0 0.6rem;
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+.screenhead > p {
+  margin: 0 0 0.75rem;
+}
+.screenhead.products {
+  --dots: #5fe0ad;
+}
+.screenhead.friends {
+  --dots: #b792ff;
+}
+.screenhead.account,
+.screenhead.goals,
+.screenhead.today {
+  --dots: #ff8a7a;
+}
+.screenhead.weight {
+  --glow: #1b6650;
+  --dots: #5fe0ad;
+}
+.screenhead.recipe {
+  --glow: #1f6650;
+  --dots: #5fe0ad;
+}
+.screenhead.message {
+  --glow: #2a4f8c;
+  --dots: #7fb2ff;
+}
+.screenhead.food {
+  --glow: color-mix(in srgb, var(--kind) 48%, var(--card));
+  --dots: var(--kind);
+}
+.screenhead .tiletitle {
+  text-align: left;
+}
+.screenhead .photofield {
+  margin: 0;
+}
+.screenhead .favorite + .photofield {
+  margin-top: 0.9rem;
+}
+.screenhead .photofield .buttons {
+  justify-content: flex-start;
+}
+.addcard {
+  z-index: 2;
+}
+.addcard .addhead {
+  margin-bottom: 0;
+}
+.addcard .searchrow {
+  margin: 0.8rem 0 0;
+}
+.addcard .addways {
+  margin: 0.8rem 0 0.2rem;
+}
+.addcard .mealbutton {
+  background: color-mix(in srgb, var(--tint) 26%, var(--card));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), var(--lift-1);
+}
+.mealmenu .menu,
+.toast {
+  border: 0;
+  box-shadow: var(--rim), var(--lift-3);
+}
+.popup {
+  border-radius: 1.7rem 1.7rem 0 0;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 16%),
+    0 -4px 10px rgb(var(--ink-shade) / 35%),
+    0 -14px 34px rgb(var(--ink-shade) / 40%);
+}
+
+/* Hoeveelheid: het getal staat in de kopkaart, zoals de kcal op het dagscherm. */
+.screenhead.amount .popup-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin: 0 0 0.4rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-shadow: var(--print);
+}
+.screenhead.amount .popup-title > span:last-child {
+  flex: 0 1 auto;
+}
+.bignumber input {
+  font-family: var(--round-type);
+  font-weight: 850;
+  text-shadow:
+    1px 1px 0 #b3303a,
+    2px 2px 0 #a32934,
+    3px 3px 0 #8d222d,
+    5px 7px 9px rgb(var(--ink-shade) / 55%);
+}
+.hero-number strong {
+  font-family: var(--round-type);
+  font-size: 2.6rem;
+  font-weight: 850;
+  line-height: 1.1;
+  text-shadow:
+    1px 1px 0 #1c8a63,
+    2px 2px 0 #187a57,
+    3px 3px 0 #14694b,
+    5px 7px 9px rgb(var(--ink-shade) / 55%);
+}
+.chart .line-series {
+  stroke: #ffbf3f;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  filter: drop-shadow(1px 3px 2px rgb(var(--ink-shade) / 60%));
+}
+.chart .dot {
+  fill: #ffbf3f;
+}
+.chart .grid {
+  stroke-dasharray: 0.1 5;
+  stroke-linecap: round;
+  stroke-width: 1.6;
+  stroke: rgb(255 255 255 / 28%);
+}
+
+/* Blokjes in de kleur van hun voedingsstof, zoals op het dagscherm. */
+.goalchips div,
+.weekstats span {
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.95rem;
+  background: var(--raised);
+  box-shadow: var(--rim), var(--lift-1);
+}
+.goalchips dt {
+  color: #dfe6ef;
+}
+.goalchips dd,
+.weekstats b {
+  font-family: var(--round-type);
+  font-weight: 800;
+  text-shadow: 1px 1px 0 rgb(var(--ink-shade) / 70%);
+}
+.goalchips small {
+  display: inline;
+  color: #dfe6ef;
+  text-shadow: none;
+}
+.goalchips .energy,
+.weekstats span:nth-child(2) {
+  background: #64303a;
+}
+.goalchips .carbs {
+  background: #54421a;
+}
+.goalchips .protein,
+.weekstats span:nth-child(3) {
+  background: #124c3f;
+}
+.goalchips .fat {
+  background: #20467a;
+}
+.weekstats span:nth-child(1) {
+  background: #46346f;
+}
+.goalchips .carbs dd {
+  color: var(--carbs);
+}
+.goalchips .protein dd {
+  color: var(--protein);
+}
+.goalchips .fat dd {
+  color: var(--fat);
+}
+.card.weekstats {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.weekstats span {
+  padding-inline: 0.4rem;
+}
+.weekstats small {
+  color: #dfe6ef;
+}
+
+/* Losse punten. */
+.waterbar i {
+  border-radius: inherit;
+}
+.hero .trio .macro b {
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+.list button.addrow {
+  justify-content: center;
+  width: 100%;
+  margin: 0.75rem 0;
+  padding: 0.7rem;
+  background: var(--glow-blue);
+}
+.people li .buttons {
+  flex-wrap: nowrap;
+}
+.people li button:not(.friend) {
+  padding: 0.5rem 0.8rem;
+}
+.people li small.muted {
+  display: block;
+}
+.warnings,
+.errors {
+  box-shadow: var(--rim), var(--lift-1);
+}
+table.card {
+  overflow: hidden;
+  border-spacing: 0;
+}
+
+.addways button {
+  gap: 0.4rem;
+  padding: 0.8rem 0.3rem;
+  white-space: nowrap;
+}
+.amount-top {
+  margin-bottom: 0.6rem;
+}
+.bignumber .quickadd {
+  border-radius: var(--control);
+}
+.drinks .own {
+  align-items: flex-end;
+}
+.drinks .own label,
+.drinks .own button {
+  margin-block: 0;
+}
+.drinks .own input {
+  margin-bottom: 0;
+}
+.list li:has(> .addrow) {
+  display: flow-root;
+}
+
+/* Superellips-hoeken, zoals de iconen van iOS zelf. Safari kent dit vanaf 27.3; daarvoor blijft het een gewone ronding. */
+@supports (corner-shape: squircle) {
+  .card,
+  .linkcard,
+  .foods li > button:first-child,
+  button.allnutrients,
+  .hero .trio .macro,
+  .goalchips div,
+  .weekstats span,
+  .foodtile,
+  button.primary,
+  button.blue,
+  button.green,
+  button.wide,
+  .filebutton,
+  .addways button,
+  .bignumber .quickadd,
+  .mealhead .round,
+  .drinkbuttons button,
+  .drinkbuttons .pour,
+  .week button,
+  header button,
+  .buttons button,
+  .people li button,
+  .sectionbody button,
+  .favorite,
+  .amount-top button.link,
+  details:not(.section) > summary,
+  .segments,
+  .segments button,
+  .glide:not(nav) > .glidepill {
+    corner-shape: squircle;
+  }
+  :root {
+    --radius: 1.5rem;
+    --control: 1.05rem;
+  }
+  .hero,
+  .screenhead {
+    border-radius: 2rem;
+  }
+  .hero .trio .macro,
+  .goalchips div,
+  .weekstats span,
+  .foodtile {
+    border-radius: 1.3rem;
+  }
+  .week button,
+  .day .week button {
+    border-radius: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .filebutton {
+    transition: none;
+  }
+}

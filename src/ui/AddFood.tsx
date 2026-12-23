@@ -102,46 +102,48 @@ export function AddFood(props: Props) {
 
   return (
     <>
-      <div className="addhead">
-        <h2>
-          Toevoegen
-          <small>{dateLabel(props.date)}</small>
-        </h2>
-        <MealMenu meal={props.meal} onMeal={props.onMeal} />
-      </div>
-
-      <form
-        className="searchrow"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (isSentence) props.onSentence(query.trim())
-          else (document.activeElement as HTMLElement | null)?.blur()
-        }}
-      >
-        <label>
-          <Icon name="search" />
-          <input
-            type="search"
-            aria-label="Zoek product of typ wat je at"
-            placeholder="Zoek of typ wat je at"
-            enterKeyHint="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-      </form>
-      {!searching && (
-        <div className="addways">
-          <button type="button" className="scan" onClick={props.onScan}>
-            <Icon name="scan" />
-            Scan barcode
-          </button>
-          <button type="button" className="label" onClick={props.onNew}>
-            <Icon name="label" />
-            Lees etiket
-          </button>
+      <div className="card screenhead today addcard">
+        <div className="addhead">
+          <h2>
+            Toevoegen
+            <small>{dateLabel(props.date)}</small>
+          </h2>
+          <MealMenu meal={props.meal} onMeal={props.onMeal} />
         </div>
-      )}
+
+        <form
+          className="searchrow"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (isSentence) props.onSentence(query.trim())
+            else (document.activeElement as HTMLElement | null)?.blur()
+          }}
+        >
+          <label>
+            <Icon name="search" />
+            <input
+              type="search"
+              aria-label="Zoek product of typ wat je at"
+              placeholder="Zoek of typ wat je at"
+              enterKeyHint="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+        </form>
+        {!searching && (
+          <div className="addways">
+            <button type="button" className="scan" onClick={props.onScan}>
+              <Icon name="scan" />
+              Scan barcode
+            </button>
+            <button type="button" className="label" onClick={props.onNew}>
+              <Icon name="label" />
+              Lees etiket
+            </button>
+          </div>
+        )}
+      </div>
       {isSentence && (
         <button type="button" className="wide readsentence" onClick={() => props.onSentence(query.trim())}>
           Lees als zin: “{query.trim()}”

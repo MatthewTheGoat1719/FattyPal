@@ -6,6 +6,7 @@ import { emptyForm, formFromProduct, productFromForm, type ProductForm } from '.
 import { PhotoField, usePhotos } from './photos'
 import { HoldButton } from './HoldButton'
 import { LabelReader } from './LabelReader'
+import { ScreenHead } from './ScreenHead'
 import { CLOUD } from '../cloud/config'
 import { LABEL_KEYS, type LabelResult } from '../domain/label'
 
@@ -96,11 +97,11 @@ export function ProductFormScreen({ product, barcode, onSave, onDelete, onCancel
           Bewaar
         </button>
       </header>
-      <h2>{existing ? 'Product bewerken' : 'Nieuw product'}</h2>
-      {existing && <p className="muted">Bron: {SOURCE_LABELS[existing.source]}</p>}
-      {product && !existing && (
-        <p className="muted">Kopie van {SOURCE_LABELS[product.source]}. Na bewaren is de bron eigen invoer.</p>
-      )}
+      <ScreenHead tone="products" title={existing ? 'Product bewerken' : 'Nieuw product'}>
+        {existing && <p>Bron: {SOURCE_LABELS[existing.source]}</p>}
+        {product && !existing && <p>Kopie van {SOURCE_LABELS[product.source]}. Na bewaren is de bron eigen invoer.</p>}
+        <PhotoField photo={photo} onChange={setPhoto} />
+      </ScreenHead>
       {errors.length > 0 && (
         <ul className="errors" role="alert">
           {errors.map((error) => (
@@ -116,8 +117,6 @@ export function ProductFormScreen({ product, barcode, onSave, onDelete, onCancel
           <p>Controleer het etiket. Klopt het toch, tik dan nog eens op Bewaar.</p>
         </div>
       )}
-
-      <PhotoField photo={photo} onChange={setPhoto} />
 
       <div className="card">
         <label>

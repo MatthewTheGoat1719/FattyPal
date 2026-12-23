@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { chartScale, isWeightValue, nowLocal, type Weight } from '../domain/body'
 import { formatNumber, parseNumber } from '../lib/number'
+import { ScreenHead } from './ScreenHead'
 
 interface Props {
   /** Oudste eerst. */
@@ -96,9 +97,7 @@ export function WeightScreen({ weights, onSave, onDelete, onBack }: Props) {
       <header>
         <button onClick={onBack}>‹ Account</button>
       </header>
-      <h1>Gewicht</h1>
-
-      <div className="card">
+      <ScreenHead tone="weight" title="Gewicht">
         <div className="segments four">
           {(Object.keys(RANGES).map(Number) as (keyof typeof RANGES)[])
             .sort((a, b) => (a || 9999) - (b || 9999))
@@ -113,7 +112,7 @@ export function WeightScreen({ weights, onSave, onDelete, onBack }: Props) {
         ) : (
           <p className="muted">{weights.length ? 'Geen metingen in deze periode.' : 'Vul hieronder je eerste gewicht in.'}</p>
         )}
-      </div>
+      </ScreenHead>
 
       <form className="card" onSubmit={submit} noValidate>
         <label className="row">
@@ -138,7 +137,7 @@ export function WeightScreen({ weights, onSave, onDelete, onBack }: Props) {
               <li key={w.id}>
                 <span>
                   {formatNumber(w.kg, 1)} kg
-                  <small className="muted"> · {momentText(w.at)}</small>
+                  <small className="muted">{momentText(w.at)}</small>
                 </span>
                 <button
                   onClick={() => {

@@ -199,6 +199,16 @@ Gratis: geen betaalde diensten, geen Mac.
   "vlamvarken", een varkenskop in de vorm van een vlam, ook als app-icoon (op zwart met
   rood). Vervangt het zittende varken. De tekeningen staan in scripts/logo/*.svg; de
   PNG's in public/ zijn daarvan gemaakt.
+- Versie 8.0 (verzoek van de gebruiker op 2026-12-23): schaduwen op vakken en tekst, en
+  opmaak die er minder "AI" uitziet ("drukwerk", onderaan src/app.css). Eén lichtbron
+  linksboven, schaduwen in lagen in de tint van de achtergrond (--lift-1/2/3). Knoppen zijn
+  toetsen met een harde onderrand die indrukken; invulvelden en balken liggen verdiept
+  (--sunk). Titels en grote getallen hebben een verschoven drukschaduw. Rasterstippen
+  (src/raster.svg) in de kopkaart, stippellijn tussen naam en getal, ronde letters van
+  iOS voor koppen, getallen en knoppen, productplaatjes iets scheef. Elk scherm begint
+  met dezelfde kopkaart als het dagscherm (src/ui/ScreenHead.tsx); Producten, Vrienden
+  en Account hebben ook het logo bovenaan. Nieuwe schermen dus ook met ScreenHead.
+  Vloeiende hoeken (corner-shape) werken pas vanaf iOS 27.3; daarvoor gewoon rond.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.

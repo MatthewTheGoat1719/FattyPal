@@ -3,7 +3,8 @@ import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { valueText } from '../lib/amount'
 import { Heart } from './Heart'
 import { HoldButton } from './HoldButton'
-import { FoodTile, PhotoField, Thumb, usePhotos } from './photos'
+import { FoodTile, kindStyle, PhotoField, Thumb, usePhotos } from './photos'
+import { ScreenHead } from './ScreenHead'
 
 interface Props {
   product: Product
@@ -37,27 +38,34 @@ export function ProductView({ product, onBack, onCopy, onDelete, onPhoto, favori
         <button onClick={onBack}>‹ Terug</button>
       </header>
       {product.sharedBy && <Thumb id={product.id} fallback={product.photo} big />}
-      <h2 className="tiletitle">
-        {!product.sharedBy && !photos.get(product.id) && <FoodTile product={product} />}
-        {product.name}
-      </h2>
-      <p className="muted">
-        {[
-          product.brand,
-          product.state !== 'na' && STATE_LABELS[product.state],
-          product.sharedBy ? `Toegevoegd door ${product.sharedBy}` : `Bron: ${SOURCE_LABELS[product.source]}`,
-          product.source === 'off' && product.sourceVersion,
-          product.barcode,
-        ]
-          .filter(Boolean)
-          .join(' · ')}
-      </p>
-      <button className="favorite" aria-pressed={favorite} onClick={() => onFavorite(product.id, !favorite)}>
-        <Heart on={favorite} />
-        {favorite ? 'Favoriet' : 'Maak favoriet'}
-      </button>
+      <ScreenHead
+        tone="food"
+        style={kindStyle(product)}
+        title={
+          <span className="tiletitle">
+            {!product.sharedBy && !photos.get(product.id) && <FoodTile product={product} />}
+            <span>{product.name}</span>
+          </span>
+        }
+      >
+        <p>
+          {[
+            product.brand,
+            product.state !== 'na' && STATE_LABELS[product.state],
+            product.sharedBy ? `Toegevoegd door ${product.sharedBy}` : `Bron: ${SOURCE_LABELS[product.source]}`,
+            product.source === 'off' && product.sourceVersion,
+            product.barcode,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+        <button className="favorite" aria-pressed={favorite} onClick={() => onFavorite(product.id, !favorite)}>
+          <Heart on={favorite} />
+          {favorite ? 'Favoriet' : 'Maak favoriet'}
+        </button>
+        {!product.sharedBy && <PhotoField photo={photos.get(product.id)} onChange={(photo) => onPhoto(product.id, photo)} />}
+      </ScreenHead>
       {product.note && <p className="warnings">{product.note}</p>}
-      {!product.sharedBy && <PhotoField photo={photos.get(product.id)} onChange={(photo) => onPhoto(product.id, photo)} />}
       <h3>Per 100 {product.basis}</h3>
       <div className="card">{MAIN_KEYS.map(row)}</div>
       <details>

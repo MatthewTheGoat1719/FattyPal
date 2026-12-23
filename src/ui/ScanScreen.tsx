@@ -10,6 +10,7 @@ import { saveScanMode, scanMode, type ScanMode } from '../lib/installed'
 import { decodePhoto } from '../lib/photo'
 import { Icon } from './Icons'
 import { ShopContext } from './shop'
+import { ScreenHead } from './ScreenHead'
 
 setupDecoder({
   overrides: { locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? wasmUrl : prefix + path) },
@@ -148,7 +149,9 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
       <header>
         <button onClick={onBack}>‹ Terug</button>
       </header>
-      <h2>Scan de barcode</h2>
+      <ScreenHead tone="today" title="Scan de barcode">
+        {streaming && !cameraError && <p>Houd de streepjescode recht voor de camera, op ongeveer 15 cm.</p>}
+      </ScreenHead>
 
       {scanning && mode === 'photo' && (
         <div className="card scanphoto">
@@ -180,7 +183,6 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
           <div className={live ? 'viewfinder live' : 'viewfinder'}>
             <video ref={video} playsInline muted onPlaying={() => setTimeout(() => setLive(true), 250)} />
           </div>
-          <p className="muted">Houd de streepjescode recht voor de camera, op ongeveer 15 cm.</p>
         </>
       )}
       {streaming && cameraError && <p className="warnings">{cameraError}</p>}

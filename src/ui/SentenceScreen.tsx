@@ -8,6 +8,7 @@ import { matchProduct, parseSentence, splitWith, type SentenceItem } from '../do
 import { variants } from '../domain/words'
 import { valueText } from '../lib/amount'
 import { formatNumber, parseNumber } from '../lib/number'
+import { ScreenHead } from './ScreenHead'
 
 export interface Learned {
   phrases: { word: string; productId: string }[]
@@ -109,10 +110,11 @@ export function SentenceScreen(props: Props) {
           ‹ Terug
         </button>
       </div>
-      <h2 className="popup-title">Klopt dit?</h2>
-      <p className="muted center">
-        "{props.text}" · {dateLabel(props.target.date)}
-      </p>
+      <ScreenHead tone="today" title="Klopt dit?">
+        <p>
+          "{props.text}" · {dateLabel(props.target.date)}
+        </p>
+      </ScreenHead>
       {rows.length === 0 && <p className="card">Ik haal hier niets uit. Probeer bijvoorbeeld "2 eieren en 30 g kaas".</p>}
 
       {rows.map((row, index) => {

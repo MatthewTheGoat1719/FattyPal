@@ -5,6 +5,7 @@ import { authMessage } from '../cloud/signup'
 import { dateLabel } from '../domain/dates'
 import type { StoredPost } from './DailyPost'
 import { Popup } from './Popup'
+import { ScreenHead } from './ScreenHead'
 
 interface Props {
   date: string
@@ -81,7 +82,9 @@ export function PostComposer({ date, posts, onChange, onClose }: Props) {
   return createPortal(
     <div onTouchStart={(e) => e.stopPropagation()} onTouchEnd={(e) => e.stopPropagation()}>
       <Popup step="bericht" onClose={onClose}>
-        <h1>Bericht · {dateLabel(date)}</h1>
+        <ScreenHead tone="message" title="Bericht">
+          <p>{dateLabel(date)}</p>
+        </ScreenHead>
         {error && (
           <p className="errors" role="alert">
             {error}
@@ -96,8 +99,8 @@ export function PostComposer({ date, posts, onChange, onClose }: Props) {
             value={body}
             onChange={(e) => setBody(e.target.value)}
           />
-          <label>
-            Foto (mag leeg)
+          <label className="filebutton">
+            {photo ? 'Andere foto' : 'Foto toevoegen'}
             <input
               type="file"
               accept="image/*"

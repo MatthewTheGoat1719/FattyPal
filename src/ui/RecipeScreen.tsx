@@ -9,6 +9,7 @@ import { formatNumber, parseNumber } from '../lib/number'
 import { ProductFormScreen } from './ProductFormScreen'
 import { HoldButton } from './HoldButton'
 import { ProductList } from './ProductList'
+import { ScreenHead } from './ScreenHead'
 import { PhotoField, usePhotos } from './photos'
 
 const ScanScreen = lazy(() => import('./ScanScreen'))
@@ -166,7 +167,15 @@ export function RecipeScreen({ used, product, products, bls, onSaveProduct, onSa
           Bewaar
         </button>
       </header>
-      <h2>{product ? 'Recept bewerken' : 'Nieuw recept'}</h2>
+      <ScreenHead tone="recipe" title={product ? 'Recept bewerken' : 'Nieuw recept'}>
+        <PhotoField
+          photo={photo}
+          onChange={(next) => {
+            setPhoto(next)
+            setChanged(true)
+          }}
+        />
+      </ScreenHead>
       {errors.length > 0 && (
         <ul className="errors" role="alert">
           {errors.map((error) => (
@@ -174,14 +183,6 @@ export function RecipeScreen({ used, product, products, bls, onSaveProduct, onSa
           ))}
         </ul>
       )}
-
-      <PhotoField
-        photo={photo}
-        onChange={(next) => {
-          setPhoto(next)
-          setChanged(true)
-        }}
-      />
 
       <div className="card">
         <label>
@@ -221,7 +222,7 @@ export function RecipeScreen({ used, product, products, bls, onSaveProduct, onSa
           </li>
         ))}
         <li>
-          <button type="button" className="blue" onClick={() => go({ name: 'pick' })}>
+          <button type="button" className="blue addrow" onClick={() => go({ name: 'pick' })}>
             + Ingrediënt
           </button>
         </li>
@@ -310,7 +311,7 @@ function IngredientAmount({
           Voeg toe
         </button>
       </header>
-      <h2>{food.name}</h2>
+      <ScreenHead tone="recipe" title={food.name} />
       <div className="card">
         <label className="row">
           <span>Hoeveelheid</span>

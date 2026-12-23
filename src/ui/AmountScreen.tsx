@@ -9,7 +9,7 @@ import { formatNumber, parseNumber } from '../lib/number'
 import { Glide } from './Glide'
 import { Heart } from './Heart'
 import { HoldButton } from './HoldButton'
-import { Thumb } from './photos'
+import { FoodTile, kindStyle, Thumb, usePhotos } from './photos'
 
 interface Props {
   target: { date: string; meal: Meal }
@@ -50,6 +50,9 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
     field.current?.select()
   }, [entry])
 
+  // Genoeg om de kleur en het plaatje van het soort eten te kiezen, ook bij een oude logregel.
+  const like = product ?? ({ id: food.productId, name: food.name, source: food.source } as Product)
+  const hasPhoto = Boolean(usePhotos().get(food.productId) ?? product?.photo)
   const quantity = parseNumber(text)
   const amount = quantity ? baseAmountFor(food, quantity, unit) : undefined
   // Zonder hoeveelheid zie je de waarden per 100 g of ml.
@@ -92,20 +95,22 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
           <Heart on={favorite} />
         </button>
       </div>
-      <Thumb id={food.productId} fallback={product?.photo} big />
-      <h2 className="popup-title">{food.name}</h2>
-      <p className="muted center">
-        {[
-          food.brand,
-          product && product.state !== 'na' && STATE_LABELS[product.state],
-          product?.sharedBy ? `Toegevoegd door ${product.sharedBy}` : `Bron: ${SOURCE_LABELS[food.source]}`,
-          dateLabel(target.date),
-        ]
-          .filter(Boolean)
-          .join(' · ')}
-      </p>
-
-      <div className="card amount">
+      <div className="card screenhead food amount" style={kindStyle(like)}>
+        <Thumb id={food.productId} fallback={product?.photo} big />
+        <h2 className="popup-title">
+          {!hasPhoto && <FoodTile product={like} />}
+          <span>{food.name}</span>
+        </h2>
+        <p>
+          {[
+            food.brand,
+            product && product.state !== 'na' && STATE_LABELS[product.state],
+            product?.sharedBy ? `Toegevoegd door ${product.sharedBy}` : `Bron: ${SOURCE_LABELS[food.source]}`,
+            dateLabel(target.date),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
         <div className="bignumber">
           <input
             ref={field}

@@ -5,6 +5,7 @@ import { searchProducts } from '../domain/search'
 import { FoodName } from './FoodName'
 import { Icon } from './Icons'
 import { Macros } from './Macros'
+import { BrandBar, ScreenHead } from './ScreenHead'
 import { ShopResults } from './shop'
 import { FoodTile, kindStyle } from './photos'
 import { formatNumber } from '../lib/number'
@@ -66,43 +67,44 @@ export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, t
 
   return (
     <>
-      {onBack && (
+      {onBack ? (
         <header>
           <button onClick={onBack}>‹ Terug</button>
         </header>
+      ) : (
+        <BrandBar />
       )}
-      <div className="card screenhead products">
-      <h1>{title}</h1>
-      <div className="searchrow">
-        <label>
-          <Icon name="search" />
-          <input
-            type="search"
-            aria-label="Zoek product"
-            placeholder="Zoek in alle producten"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        <button type="button" className="primary" aria-label="Scan barcode" onClick={onScan}>
-          <Icon name="scan" />
-        </button>
-      </div>
-      {!searching && (
-        <div className="buttons newbuttons">
-          {onAddRecipe && (
-            <button className="green" onClick={onAddRecipe}>
-              <Icon name="plus" />
-              Nieuw recept
-            </button>
-          )}
-          <button className="blue" onClick={onAdd}>
-            <Icon name="plus" />
-            Nieuw product
+      <ScreenHead tone="products" title={title}>
+        <div className="searchrow">
+          <label>
+            <Icon name="search" />
+            <input
+              type="search"
+              aria-label="Zoek product"
+              placeholder="Zoek in alle producten"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <button type="button" className="primary" aria-label="Scan barcode" onClick={onScan}>
+            <Icon name="scan" />
           </button>
         </div>
-      )}
-      </div>
+        {!searching && (
+          <div className="buttons newbuttons">
+            {onAddRecipe && (
+              <button className="green" onClick={onAddRecipe}>
+                <Icon name="plus" />
+                Nieuw recept
+              </button>
+            )}
+            <button className="blue" onClick={onAdd}>
+              <Icon name="plus" />
+              Nieuw product
+            </button>
+          </div>
+        )}
+      </ScreenHead>
       {!query.trim() &&
         shortcuts
           .filter((group) => group.items.length > 0)

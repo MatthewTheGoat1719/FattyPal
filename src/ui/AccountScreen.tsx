@@ -8,6 +8,7 @@ import { BodyCard } from './BodyCard'
 import { GoalChips } from './GoalChips'
 import { ProfileCard } from './ProfileCard'
 import { PushSettings } from './PushSettings'
+import { BrandBar, ScreenHead } from './ScreenHead'
 import { Section, SectionIcon, sectionStyle } from './Section'
 import { SettingsScreen } from './SettingsScreen'
 import { Sharing } from './Sharing'
@@ -35,14 +36,14 @@ export function AccountScreen(props: Props) {
 
   return (
     <>
-      <div className="card screenhead account">
-        <h1>{session.profile?.username ?? 'Account'}</h1>
+      <BrandBar />
+      <ScreenHead tone="account" title={session.profile?.username ?? 'Account'}>
         {CLOUD && session.userId && session.profile ? (
           <ProfileCard userId={session.userId} username={session.profile.username} />
         ) : (
           <p>Je doelen, gewicht, inloggen en back-up.</p>
         )}
-      </div>
+      </ScreenHead>
 
       <Section icon="goals" title="Mijn doelen" hint={goals.length ? `${goals.length} ingesteld` : 'Nog niet ingesteld'}>
         {goals.length === 0 && <p className="muted">Nog geen doelen ingesteld.</p>}

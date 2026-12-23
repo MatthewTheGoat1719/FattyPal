@@ -4,6 +4,7 @@ import { isVolume, type DrinkSettings } from '../domain/drinks'
 import { defaultKind, GOAL_KINDS, type Goal, type GoalKind } from '../domain/goals'
 import { isSub, MAIN_KEYS, NUTRIENTS, OTHER_KEYS, type NutrientKey } from '../domain/nutrients'
 import { formatNumber, parseNumber } from '../lib/number'
+import { ScreenHead } from './ScreenHead'
 
 interface Props {
   goals: Goal[]
@@ -83,7 +84,9 @@ export function GoalsScreen({ goals, drinks, advice, onSave, onBack }: Props) {
           Bewaar
         </button>
       </header>
-      <h2>Doelen per dag</h2>
+      <ScreenHead tone="goals" title="Doelen per dag">
+        <p>Laat leeg waar je geen doel voor wilt.</p>
+      </ScreenHead>
       {errors.length > 0 && (
         <ul className="errors" role="alert">
           {errors.map((error) => (

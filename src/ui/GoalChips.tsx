@@ -10,7 +10,7 @@ export function GoalChips({ goals }: { goals: Goal[] }) {
       {[...MAIN_KEYS, ...OTHER_KEYS]
         .flatMap((key) => goals.filter((g) => g.key === key))
         .map((goal) => (
-          <div key={goal.key}>
+          <div key={goal.key} className={goal.key}>
             <dt>{NUTRIENTS[goal.key].label}</dt>
             <dd>
               {formatAmount(goal.key, goal.value)} <small>{KIND[goal.kind]}</small>

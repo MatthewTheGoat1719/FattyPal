@@ -12,6 +12,7 @@ import { totalText } from './NutrientRow'
 import type { Session } from '../cloud/useSession'
 import Account from './Account'
 import { Avatar } from './Avatar'
+import { BrandBar, ScreenHead } from './ScreenHead'
 
 interface Friendship {
   requester: string
@@ -119,8 +120,8 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
 
   return (
     <>
-      <div className="card screenhead friends">
-        <h1>Vrienden</h1>
+      <BrandBar />
+      <ScreenHead tone="friends" title="Vrienden">
         {CLOUD && userId ? (
           <form onSubmit={add}>
             <label>
@@ -142,7 +143,7 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
         ) : (
           <p>Zie wat je vrienden eten en reageer op hun dag.</p>
         )}
-      </div>
+      </ScreenHead>
       {!CLOUD && <p className="card">Vrienden werkt zodra de accounts zijn aangezet.</p>}
       {CLOUD && !userId && <Account />}
       {CLOUD && userId && (
