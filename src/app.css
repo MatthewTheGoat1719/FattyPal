@@ -3069,3 +3069,113 @@ button.primary {
   display: block;
   margin: 0.25rem auto 0.75rem;
 }
+
+/* ---------- versie 6.1: levendiger ---------- */
+/* Elke voedingsstof en elke maaltijd heeft een eigen, vollere kleur. De
+   achtergrond en de indeling blijven rustig. */
+:root {
+  --carbs: #ffbf3f;
+  --protein: #3ddc97;
+  --fat: #6cacff;
+  --snack: #c79bff;
+  --water: #4cc9f0;
+  --coffee: #e0a070;
+}
+
+/* Ringen: ook het lege deel heeft de kleur van de ring. */
+.macrorings g:nth-of-type(1) circle:first-child {
+  stroke: color-mix(in srgb, var(--carbs) 20%, var(--card));
+}
+.macrorings g:nth-of-type(2) circle:first-child {
+  stroke: color-mix(in srgb, var(--protein) 20%, var(--card));
+}
+.macrorings g:nth-of-type(3) circle:first-child {
+  stroke: color-mix(in srgb, var(--fat) 20%, var(--card));
+}
+
+/* Hoofdwaarden: vakje en getal in de eigen kleur. */
+.hero .trio .macro {
+  --tint: var(--carbs);
+  padding: 0.55rem 0.3rem;
+  border-radius: var(--control);
+  background: color-mix(in srgb, var(--tint) 14%, var(--card));
+}
+.hero .trio .macro.protein {
+  --tint: var(--protein);
+}
+.hero .trio .macro.fat {
+  --tint: var(--fat);
+}
+.hero .trio .macro b:not(.over) {
+  color: var(--tint);
+}
+.hero .trio .macro .name {
+  color: var(--text);
+}
+.hero .trio .macro[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--tint);
+}
+
+/* Maaltijden: vol gekleurd icoon, plus in dezelfde kleur. */
+.mealhead {
+  --tint: var(--carbs);
+}
+.mealhead.lunch {
+  --tint: var(--protein);
+}
+.mealhead.dinner {
+  --tint: var(--fat);
+}
+.mealhead.snack {
+  --tint: var(--snack);
+}
+.mealhead.breakfast > .icon,
+.mealhead.lunch > .icon,
+.mealhead.dinner > .icon,
+.mealhead.snack > .icon {
+  background: var(--tint);
+  color: #232327;
+}
+.mealhead .round,
+.empties .mealhead .round {
+  background: color-mix(in srgb, var(--tint) 18%, var(--card));
+  color: var(--tint);
+}
+.choices .snack .icon {
+  color: var(--snack);
+}
+.meal .copychip {
+  color: var(--text);
+}
+
+/* Water blauw, koffie bruin. */
+.drinks > .pills button {
+  background: color-mix(in srgb, var(--water) 18%, var(--card));
+  color: var(--water);
+}
+.drinks > .pills:nth-of-type(4) button {
+  background: color-mix(in srgb, var(--coffee) 18%, var(--card));
+  color: var(--coffee);
+}
+.waterbar i {
+  background: var(--water);
+}
+
+/* Wat gekozen is, is weer rood. */
+.segments button[aria-pressed='true'],
+.pills button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.foods li.quickrow > button.round {
+  background: color-mix(in srgb, var(--accent) 22%, var(--card));
+  color: var(--accent-text);
+}
+.datebar.mini .streak:not(.none) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--carbs) 18%, var(--card));
+  color: var(--carbs);
+}
+.datebar.mini .streak b {
+  color: var(--carbs);
+}

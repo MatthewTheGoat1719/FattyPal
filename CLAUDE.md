@@ -152,6 +152,9 @@ Gratis: geen betaalde diensten, geen Mac.
   327237), dus de camera blijft na een scan twee minuten klaarstaan. Zoeken zet het product zelf
   boven gerechten en gebak. Etiket: ook zonder leesbare kolomkop invullen (met
   melding); een portie met bekend gewicht wordt omgerekend naar 100 g.
+- Versie 6.1: levendiger (verzoek van de gebruiker op 2026-12-23). Elke hoofdwaarde
+  en maaltijd heeft een eigen volle kleur (vakje, icoon en plusknop), water blauw,
+  koffie bruin, gekozen knoppen rood. Vervangt de grijze plusknoppen van 6.0.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
