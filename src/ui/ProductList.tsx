@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { Skeleton } from './Skeleton'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
 import { FoodName } from './FoodName'
 import { Icon } from './Icons'
 import { Macros } from './Macros'
+import { ShopResults } from './shop'
 import { FoodTile, kindStyle } from './photos'
 import { formatNumber } from '../lib/number'
 
@@ -27,10 +28,12 @@ interface Props {
 
 export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, title = 'Producten', onBack, onScan, onAddRecipe, shortcuts = [] }: Props) {
   const [query, setQuery] = useState('')
-  const searching = query.trim() !== ''
-  const theirs = searching ? searchProducts(shared, query, used) : shared
+  // Typen blijft vlot: zoeken mag een tel achterlopen.
+  const wanted = useDeferredValue(query)
+  const searching = wanted.trim() !== ''
+  const theirs = searching ? searchProducts(shared, wanted, used) : shared
   const found = searching
-    ? searchProducts([...(products ?? []), ...(bls ?? [])], query, used)
+    ? searchProducts([...(products ?? []), ...(bls ?? [])], wanted, used)
     : searchProducts(products ?? [], '')
 
   const list = (items: Product[]) => (
@@ -109,11 +112,11 @@ export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, t
               {list(group.items)}
             </section>
           ))}
-      {found.length > 0 && (
+      {searching && (bls ? <ShopResults query={wanted} products={products ?? []} used={used} found={found} list={list} /> : <Skeleton />)}
+      {!searching && found.length > 0 && (
         <>
-          <h3>{searching ? 'Gevonden' : 'Mijn producten'}</h3>
-          {list(searching ? found.slice(0, 60) : found)}
-          {searching && found.length > 60 && <p className="muted">{found.length - 60} meer. Typ een extra woord.</p>}
+          <h3>Mijn producten</h3>
+          {list(found)}
         </>
       )}
       {theirs.length > 0 && (
@@ -125,7 +128,6 @@ export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, t
       {!searching && products && found.length === 0 && shortcuts.every((g) => g.items.length === 0) && (
         <p className="muted">Je eigen producten en recepten komen hier te staan.</p>
       )}
-      {searching && found.length === 0 && theirs.length === 0 && (bls ? <p className="muted">Niets gevonden.</p> : <Skeleton />)}
     </>
   )
 }

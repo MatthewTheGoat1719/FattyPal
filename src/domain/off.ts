@@ -4,7 +4,8 @@ import { NUTRIENTS } from './nutrients'
 import type { BaseUnit, Nutrients, Product } from './product'
 
 export const OFF_REFERENCE =
-  'Gegevens van Open Food Facts (openfoodfacts.org), beschikbaar onder de Open Database License (ODbL).'
+  'Winkelproducten en barcodes: © bijdragers van Open Food Facts (openfoodfacts.org), beschikbaar onder de Open Database License (ODbL) 1.0. ' +
+  'De lijst in de app (/winkel.txt) is daaruit gemaakt, zonder producten met ontbrekende of tegenstrijdige waarden, en valt onder dezelfde licentie.'
 
 /** Voedingsstof in de app -> naam bij Open Food Facts. */
 const OFF_NAMES: Partial<Record<NutrientKey, string>> = {

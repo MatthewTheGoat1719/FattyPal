@@ -1,7 +1,8 @@
 import type { Product } from './product'
 import { variants } from './words'
 
-const plain = (text: string) => text.toLocaleLowerCase('nl').normalize('NFD').replace(/\p{M}/gu, '')
+/** Kleine letters zonder accenten; "Lay's" is ook te vinden als "lays". */
+export const plain = (text: string) => text.toLocaleLowerCase('nl').normalize('NFD').replace(/[\p{M}'’‘`´]/gu, '')
 
 /** Namen die iedereen gebruikt, maar die zo niet in BLS staan. */
 const ALIASES: Record<string, string> = {

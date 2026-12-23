@@ -3,6 +3,8 @@ import { Skeleton } from './ui/Skeleton'
 import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds, listDrinks, getDrinkSettings, saveDrinkSettings, entryDates, listPhrases, listUnitWeights } from './db'
 import { addDays, today, weekOf } from './domain/dates'
 import { blsToProduct, type BlsFood } from './domain/bls'
+import { parseShop, type Shop } from './domain/shop'
+import { ShopContext } from './ui/shop'
 import type { Goal } from './domain/goals'
 import { DEFAULT_SETTINGS, type Drink, type DrinkSettings } from './domain/drinks'
 import { dayTotals, type LogEntry, type Meal } from './domain/log'
@@ -76,6 +78,7 @@ export function App() {
   const [favorites, setFavorites] = useState<string[]>([])
   const [goals, setGoals] = useState<Goal[]>()
   const [bls, setBls] = useState<Product[]>()
+  const [shop, setShop] = useState<Shop>()
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState<Notice>()
@@ -160,6 +163,25 @@ export function App() {
       )
       .catch(() => setError('De voedingsdatabase kon niet worden geladen. Open de app een keer met internet.'))
   }, [])
+
+  // Pas na de basis: de lijst is groot en niet nodig om te beginnen.
+  useEffect(() => {
+    if (!bls) return
+    let current = true
+    const timer = setTimeout(() => {
+      fetch('/winkel.txt')
+        .then((response) => (response.ok ? response.text() : Promise.reject(new Error('winkel'))))
+        .then((text) => {
+          if (current) setShop(parseShop(text))
+        })
+        // Zonder deze lijst werkt de rest gewoon; volgende keer opnieuw.
+        .catch(() => {})
+    }, 600)
+    return () => {
+      current = false
+      clearTimeout(timer)
+    }
+  }, [bls])
 
   /** Toevoegen gebeurt in een venster boven het dagscherm. */
   const isPopup = (s: Screen) =>
@@ -256,13 +278,22 @@ export function App() {
       await savePhoto(product.id, photo)
     })
 
-  const findProduct = (id: string) => products?.find((p) => p.id === id) ?? shared.find((p) => p.id === id) ?? bls?.find((p) => p.id === id)
+  const findProduct = (id: string) => products?.find((p) => p.id === id) ?? shared.find((p) => p.id === id) ?? bls?.find((p) => p.id === id) ?? shop?.byId(id)
+  /** Een winkelproduct dat je eet, wordt bewaard: dan blijft het vindbaar als de lijst verandert. */
+  const saveEntry = (entry: LogEntry, product: Product | undefined) =>
+    db.transaction('rw', db.entries, db.products, async () => {
+      if (product?.source === 'off' && !(await db.products.get(product.id))) await db.products.put(product)
+      await db.entries.put(entry)
+    })
   const recent = recentEntries(history)
   const previousOf = (id: string) => recent.find((e) => e.productId === id)
 
   async function toggleFavorite(id: string, favorite: boolean) {
     try {
       await (favorite ? db.favorites.put({ id }) : db.favorites.delete(id))
+      // Een winkelproduct bewaren, anders verdwijnt de favoriet als de lijst verandert.
+      const listed = favorite && !products?.some((p) => p.id === id) ? shop?.byId(id) : undefined
+      if (listed) await db.products.put(listed)
       reload()
     } catch {
       setError('Opslaan is niet gelukt. Er is niets veranderd.')
@@ -478,7 +509,7 @@ export function App() {
             product={product}
             entry={entry}
             onCancel={() => go(entry ? { name: 'day' } : { name: 'pick', target })}
-            onSave={(next) => (entry ? store(() => db.entries.put(next), { name: 'day' }) : addEntries([next], () => db.entries.put(next)))}
+            onSave={(next) => (entry ? store(() => db.entries.put(next), { name: 'day' }) : addEntries([next], () => saveEntry(next, product)))}
             onDelete={(id) => (entry ? deleteEntry(entry) : store(() => db.entries.delete(id), { name: 'day' }))}
             onCorrect={(source) => go({ name: 'productForm', product: copyOf(source), target })}
           />
@@ -571,6 +602,7 @@ export function App() {
           {error}
         </p>
       )}
+      <ShopContext value={shop}>
       <PhotosContext value={photos}>
       {/* Onder een venster is het dagscherm niet te bedienen. */}
       {/* De sleutel laat elk ander scherm zacht binnenkomen. */}
@@ -583,6 +615,7 @@ export function App() {
         </Popup>
       )}
       </PhotosContext>
+      </ShopContext>
       {notice && !popup && <Toast notice={notice} onClose={closeNotice} />}
       {tabs && (
         <Glide as="nav">

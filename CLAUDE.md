@@ -179,6 +179,11 @@ Gratis: geen betaalde diensten, geen Mac.
   bij. Producten, Vrienden en Account beginnen met een gekleurde kaart met rond
   verloop, zoals het dagscherm. In de navigatie heeft elk scherm een eigen kleur.
   Gemiddelden gaan alleen over dagen waarop iets is gelogd, nooit een lege dag als 0.
+- Versie 7.0 (akkoord op 2026-12-23): winkelproducten zoeken in een eigen lijst uit
+  Open Food Facts (public/winkel.txt, los van BLS, ODbL), met keuze per winkel.
+  De export bevat ook schattingen zonder merkteken: die gaan eruit (isEstimated in
+  scripts/winkel-convert.mjs). Onvolledige of tegenstrijdige producten staan er niet in; ouder dan 3 jaar krijgt
+  "controleer het etiket". Een winkelproduct wordt pas bewaard als je het logt.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.
@@ -227,3 +232,8 @@ Week- en maandgrafieken van voeding, export naar CSV. Back-up: zie PLAN.md.
 `public/bls.json`. De namen staan per BLS-code in `scripts/bls-namen.tsv`; het
 script stopt als een naam ontbreekt of een eenheid anders is. Pas daarna de
 versie in `scripts/bls-convert.mjs` en BLS_REFERENCE aan.
+
+## Winkelproducten bijwerken (ongeveer elke maand)
+`node scripts/winkel-download.mjs <tijdelijk.tsv>` leest de export van Open Food
+Facts (ruim 1,5 GB, wordt niet bewaard), daarna maakt
+`node scripts/winkel-import.mjs <tijdelijk.tsv>` het bestand `public/winkel.txt`.

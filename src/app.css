@@ -4407,3 +4407,56 @@ nav button.add {
   font-size: 0.95rem;
   white-space: nowrap;
 }
+
+/* ---------- versie 7.0: winkelproducten ---------- */
+.shopfilter {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.1rem -1rem 0.7rem;
+  padding: 0.1rem 1rem 0.35rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.shopfilter::-webkit-scrollbar {
+  display: none;
+}
+.shopfilter button {
+  --shop: #5b7fb5;
+  flex: none;
+  min-height: 2.2rem;
+  padding: 0.3rem 0.85rem;
+  border: 1.5px solid var(--shop);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--shop) 22%, var(--card));
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.shopfilter .a {
+  --shop: #22a7e0;
+}
+.shopfilter .j {
+  --shop: #e6b012;
+}
+.shopfilter .p {
+  --shop: #5fae3b;
+}
+.shopfilter .l {
+  --shop: #3f6fe0;
+}
+.shopfilter .m {
+  --shop: #d9474f;
+}
+.shopfilter button[aria-pressed='true'] {
+  background: var(--shop);
+  box-shadow: 0 3px 8px rgb(5 12 22 / 45%), inset 0 1px 0 rgb(255 255 255 / 25%);
+}
+.shopfilter .j[aria-pressed='true'],
+.shopfilter .a[aria-pressed='true'],
+.shopfilter .p[aria-pressed='true'] {
+  color: #14202e;
+}
+.more {
+  display: block;
+  margin: 0.5rem auto 0.9rem;
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
 import { isValidBarcode, sameBarcode } from '../domain/barcode'
 import { today } from '../domain/dates'
@@ -9,6 +9,7 @@ import { openCamera, releaseCamera } from '../lib/camera'
 import { saveScanMode, scanMode, type ScanMode } from '../lib/installed'
 import { decodePhoto } from '../lib/photo'
 import { Icon } from './Icons'
+import { ShopContext } from './shop'
 
 setupDecoder({
   overrides: { locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? wasmUrl : prefix + path) },
@@ -27,6 +28,7 @@ type State =
   | { name: 'missing' | 'error'; code: string }
 
 export default function ScanScreen({ products, onFound, onCreate, onBack }: Props) {
+  const shop = useContext(ShopContext)
   const [state, setState] = useState<State>({ name: 'scanning' })
   const [manual, setManual] = useState('')
   const [cameraError, setCameraError] = useState('')
@@ -57,6 +59,9 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
     if (result.status === 'found') return onFound(result.product)
     const saved = products.find((p) => p.source === 'off' && sameBarcode(p.barcode, code))
     if (saved) return onFound(saved)
+    // Zonder internet: de lijst op het toestel.
+    const listed = shop?.byId(`off:${code}`) ?? shop?.byId(`off:0${code}`)
+    if (listed) return onFound(listed)
     setState({ name: result.status, code })
   }
 

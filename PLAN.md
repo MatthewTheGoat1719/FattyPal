@@ -263,7 +263,7 @@ In de weekbalk staan dag en datum naast elkaar in een lager vakje.
 - 6.2: dagscherm met één groot getal en een balk in plaats van ringen, diepblauwe
   achtergrond, nieuw toevoegscherm, animaties, alleen ronde verlopen.
 
-## Versie 7: winkelproducten (VOORSTEL 2026-12-23, wacht op akkoord)
+## Versie 7: winkelproducten (akkoord op 2026-12-23; stap 1 t/m 3 gebouwd in 7.0)
 
 Doel: producten van Albert Heijn, Jumbo, Plus, Lidl, Makro en merken vinden door
 te typen, niet alleen door te scannen. BLS blijft de bron voor onbewerkt eten.
@@ -299,3 +299,7 @@ koolhydraten en eiwit ingevuld. Verdacht = kcal past niet bij die waarden.
    iedereen in de kring (bestaat al grotendeels).
 
 De lijst blijft een apart bestand onder ODbL, met bronvermelding.
+
+Gebouwd: 61.925 producten. In de export staan bij ruim 10.000 Nederlandse producten
+ook schattingen (bijvoorbeeld kaaswaarden bij kwark). Alles wat geschat is of dat kan
+zijn, is weggelaten of onbekend gemaakt; 24 producten vergeleken met de bron, alle goed.

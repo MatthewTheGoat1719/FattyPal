@@ -8,6 +8,7 @@ import { quantityText } from '../lib/quantity'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
 import { FoodName } from './FoodName'
+import { ShopResults } from './shop'
 import { FoodTile, kindStyle } from './photos'
 import { formatNumber } from '../lib/number'
 import { Glide } from './Glide'
@@ -153,12 +154,9 @@ export function AddFood(props: Props) {
             <>
               <h3>Toegevoegd door vrienden</h3>
               {list(theirs.slice(0, 5))}
-              {found.length > 0 && <h3>Overig</h3>}
             </>
           )}
-          {found.length > 0 && list(found.slice(0, 60))}
-          {found.length > 60 && <p className="muted">{found.length - 60} meer. Typ een extra woord.</p>}
-          {found.length === 0 && theirs.length === 0 && (props.bls ? <p className="muted">Niets gevonden.</p> : <Skeleton />)}
+          {props.bls ? <ShopResults query={wanted} products={props.products ?? []} used={props.used} found={found} list={list} /> : <Skeleton />}
         </>
       ) : (
         <>
