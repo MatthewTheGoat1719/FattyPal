@@ -257,3 +257,40 @@ In de weekbalk staan dag en datum naast elkaar in een lager vakje.
 - Zoeken: het product zelf eerst, enkelvoud bij meervoud, gewone namen (gouda, spaghetti).
 - Etiket: waarden niet meer weggooien als de kolomkop niet leesbaar is.
 - Stijl: minder rood, vaste hoeken, zoekbalk bij Producten bovenaan, terugknop bij doelen.
+
+## Versie 7: winkelproducten (VOORSTEL 2026-12-23, wacht op akkoord)
+
+Doel: producten van Albert Heijn, Jumbo, Plus, Lidl, Makro en merken vinden door
+te typen, niet alleen door te scannen. BLS blijft de bron voor onbewerkt eten.
+
+### Bronnen
+
+| Bron | Inhoud | Oordeel |
+|---|---|---|
+| Open Food Facts | ruim 69.000 producten in Nederland met voedingswaarden | gebruiken: gratis, open licentie (ODbL), nu al de bron bij scannen |
+| LEDA (Voedingscentrum en RIVM) | meer dan 150.000 producten, van fabrikant en winkel, dagelijks bijgewerkt | beste kwaliteit, maar alleen voor Voedingscentrum en RIVM; toegang vragen kan |
+| Websites en apps van winkels | eigen assortiment | niet doen: geen openbare toegang of toestemming |
+
+Steekproef in Open Food Facts (200 per winkel, 2026-12-23). Compleet = kcal, vet,
+koolhydraten en eiwit ingevuld. Verdacht = kcal past niet bij die waarden.
+
+| | Compleet | Verdacht | Niet bijgewerkt in 3 jaar |
+|---|---|---|---|
+| Albert Heijn | 178 | 2 | 7 |
+| Jumbo | 141 | 2 | 10 |
+| Plus | 194 | 0 | 4 |
+| Lidl (op winkel) | 171 | 2 | 60 |
+| Makro (merk aro, ook buitenlands) | 126 | 3 | 28 |
+
+### Stappen
+1. **7.0 Winkelproducten zoeken.** Een eigen Nederlandse lijst uit de export van
+   Open Food Facts, los van BLS. Alleen producten met naam, kcal, vet, koolhydraten
+   en eiwit. Werkt na de eerste keer laden ook zonder internet.
+2. **7.1 Controle.** kcal boven 900, kcal die niet past bij de waarden, suikers
+   boven koolhydraten of verzadigd boven vet: niet in de lijst. Bij elk product
+   bron en datum; ouder dan 3 jaar krijgt "controleer het etiket".
+3. **7.2 Filter op winkel en merk**, en verversen met een script (elke maand).
+4. **7.3 Ontbrekend product:** barcode en etiketfoto in één keer, daarna voor
+   iedereen in de kring (bestaat al grotendeels).
+
+De lijst blijft een apart bestand onder ODbL, met bronvermelding.

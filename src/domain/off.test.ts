@@ -37,6 +37,13 @@ describe('offToProduct', () => {
     expect(map({}).nutrients).toEqual({})
   })
 
+  it('neemt onmogelijke energie niet over (kJ in het kcal-veld)', () => {
+    const product = map({ nutriments: { 'energy-kcal_100g': 1870, fat_100g: 14 } })
+    expect(product.nutrients.energy).toBeUndefined()
+    expect(product.nutrients.fat?.amount).toBe(14)
+    expect(product.note).toContain('Energie')
+  })
+
   it('neemt "minder dan" en tegenstrijdige waarden niet over, en meldt dat', () => {
     const product = map({
       nutrition_data_per: '100g',

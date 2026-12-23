@@ -54,7 +54,11 @@ export function offToProduct(data: OffProduct, code: string, date: string): Prod
   const kj = numberOf(raw['energy-kj_100g'] ?? raw['energy_100g'])
   const energy = kcal ?? (kj === undefined ? undefined : clean(kj / 4.184))
   const energyModifier = raw[kcal === undefined ? 'energy_modifier' : 'energy-kcal_modifier']
-  if (energy !== undefined && energyModifier !== '<') nutrients.energy = { amount: energy, complete: true }
+  if (energy !== undefined && energyModifier !== '<') {
+    // Puur vet is 900 kcal per 100 g. Meer is vaak kJ in het kcal-veld: niet overnemen.
+    if (energy > 900) doubtful.push(NUTRIENTS.energy.label)
+    else nutrients.energy = { amount: energy, complete: true }
+  }
 
   for (const [key, name] of Object.entries(OFF_NAMES) as [NutrientKey, string][]) {
     // _100g is bij Open Food Facts altijd in gram (alcohol in volumeprocent).
