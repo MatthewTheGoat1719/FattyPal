@@ -4102,3 +4102,308 @@ button.primary:active {
 .energymain {
   text-align: right;
 }
+
+/* ---------- versie 6.3.1: koolhydraten, eiwit en vet duidelijker ---------- */
+.hero .trio {
+  gap: 0.5rem;
+}
+.hero .trio .macro {
+  gap: 0.3rem;
+  padding: 0.7rem 0.25rem 0.65rem;
+}
+.hero .trio .macro .name {
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.hero .trio .macro .name::before {
+  display: none;
+}
+.hero .trio .macro b {
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+.hero .trio .macro small {
+  color: #dfe6ef;
+  font-size: 0.82rem;
+}
+.macrobar {
+  width: 84%;
+  height: 0.5rem;
+  background: rgb(255 255 255 / 16%);
+}
+/* Bij maaltijden en producten staat de naam erbij, in de eigen kleur. */
+.macrodots {
+  gap: 0.6rem;
+}
+.macrodots > span::before {
+  display: none;
+}
+.macrodots > span {
+  font-weight: 600;
+}
+.macrodots em {
+  font-style: normal;
+  color: var(--carbs);
+}
+.macrodots .protein em {
+  color: var(--protein);
+}
+.macrodots .fat em {
+  color: var(--fat);
+}
+
+/* ---------- versie 6.4: kleur bij producten en knoppen ---------- */
+/* Rood = opslaan of de hoofdactie, blauw = iets erbij of aanpassen, groen = recept of akkoord. */
+:root {
+  --glow-blue: radial-gradient(circle at 30% 20%, #5b9bf0, #2f6cc4 60%, #2659a8);
+  --glow-green: radial-gradient(circle at 30% 20%, #35c98a, #14915f 60%, #0f7a4f);
+}
+button.blue,
+button.wide,
+.filebutton:not(.primaryfile) {
+  border: 0;
+  background: var(--glow-blue);
+  color: #fff;
+  font-weight: 600;
+}
+button.green {
+  border: 0;
+  background: var(--glow-green);
+  color: #fff;
+  font-weight: 600;
+}
+button.blue,
+button.green,
+button.wide,
+.filebutton:not(.primaryfile),
+.bignumber .quickadd:not(:disabled) {
+  box-shadow:
+    0 4px 10px rgb(5 12 22 / 45%),
+    inset 0 1px 0 rgb(255 255 255 / 25%);
+}
+.newbuttons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.newbuttons .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  stroke-width: 2.6;
+}
+button.danger {
+  border: 1.5px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  background: #48222e;
+  color: #ffb3b5;
+  font-weight: 600;
+}
+/* De gekozen maaltijd in zijn eigen kleur. */
+.pills.meals.glide:has(button:nth-of-type(1)[aria-pressed='true']) > .glidepill {
+  background: #f5871f;
+}
+.pills.meals.glide:has(button:nth-of-type(2)[aria-pressed='true']) > .glidepill {
+  background: #14915f;
+}
+.pills.meals.glide:has(button:nth-of-type(3)[aria-pressed='true']) > .glidepill {
+  background: #3a78e6;
+}
+.pills.meals.glide:has(button:nth-of-type(4)[aria-pressed='true']) > .glidepill {
+  background: #9657ea;
+}
+
+/* Vakje met wat voor eten het is. */
+.foodtile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.8rem;
+  background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--kind) 70%, #fff), var(--kind) 75%);
+  font-size: 1.45rem;
+  line-height: 1;
+}
+.foods button > .foodtile {
+  display: grid;
+  flex: none;
+}
+.foodtile + span {
+  flex: 1;
+  min-width: 0;
+}
+.tiletitle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.foods .macrodots {
+  gap: 0.1rem 0.5rem;
+  font-size: 0.78rem;
+}
+.foods li > button:first-child {
+  gap: 0.7rem;
+  padding-inline: 0.7rem;
+}
+.line.carbs > span:first-child,
+.line.protein > span:first-child,
+.line.fat > span:first-child {
+  color: var(--carbs);
+  font-weight: 650;
+}
+.line.protein > span:first-child {
+  color: var(--protein);
+}
+.line.fat > span:first-child {
+  color: var(--fat);
+}
+.sectionicon {
+  display: grid !important;
+  place-items: center;
+  flex: none;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--vivid) 72%, #fff), var(--vivid) 68%);
+  color: #fff;
+}
+.sectionicon .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+details.section > summary > span:nth-child(2),
+.linkcard > .sectionicon + span {
+  flex: 1;
+}
+.linkcard > .sectionicon + span {
+  display: flex;
+  flex-direction: column;
+}
+.linkcard {
+  gap: 0.75rem;
+}
+
+/* Elk scherm begint met een gekleurde kaart, net als het dagscherm. */
+.screenhead {
+  --glow: #5a3a4c;
+  padding: 1rem;
+  margin-bottom: 0.9rem;
+  background: radial-gradient(130% 110% at 0% 0%, var(--glow), transparent 72%), var(--card);
+}
+.screenhead.products {
+  --glow: #1f6650;
+}
+.screenhead.friends {
+  --glow: #563a8c;
+}
+.screenhead.account {
+  --glow: #7a3346;
+}
+.screenhead h1 {
+  margin: 0 0 0.75rem;
+}
+.screenhead > p {
+  margin: 0;
+  color: #dfe6ef;
+}
+.screenhead > :last-child {
+  margin-bottom: 0;
+}
+.screenhead .card {
+  padding: 0;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+}
+.tinted {
+  background: radial-gradient(90% 180% at 0% 50%, color-mix(in srgb, var(--vivid) 30%, transparent), transparent 75%), var(--card);
+}
+.tinted[open] {
+  background: radial-gradient(100% 12rem at 0% 0%, color-mix(in srgb, var(--vivid) 30%, transparent), transparent 75%), var(--card);
+}
+.foods li > button:first-child {
+  background: radial-gradient(70% 200% at 0% 50%, color-mix(in srgb, var(--kind, transparent) 24%, transparent), transparent 75%), var(--card);
+}
+.card,
+.foods li > button:first-child {
+  box-shadow:
+    0 6px 16px rgb(5 12 22 / 32%),
+    inset 0 1px 0 rgb(255 255 255 / 7%);
+}
+.card .card,
+.sectionbody .card {
+  box-shadow: none;
+}
+/* Kcal over iets meer naar het midden. */
+.energyrow {
+  display: grid;
+  grid-template-columns: auto 1fr;
+}
+.energymain {
+  text-align: center;
+}
+.brandbar .logo img {
+  width: 2.8rem;
+  height: 2.8rem;
+}
+
+.addfriend {
+  display: flex;
+  gap: 0.5rem;
+}
+.addfriend input {
+  flex: 1;
+  min-width: 0;
+}
+/* Navigatie: elk scherm zijn eigen kleur; het gekozen vlak glijdt en kleurt mee. */
+nav button:nth-of-type(1) {
+  --tab: #ff7a6b;
+}
+nav button:nth-of-type(2) {
+  --tab: #3ddc97;
+}
+nav button:nth-of-type(4) {
+  --tab: #bb93ff;
+}
+nav button:nth-of-type(5) {
+  --tab: #ffb14a;
+}
+nav button:not(.add) {
+  color: #d5deea;
+}
+nav button:not(.add) .icon,
+nav button[aria-current]:not(.add) {
+  color: var(--tab);
+}
+nav button[aria-current]:not(.add) {
+  color: #fff;
+}
+nav button[aria-current]:not(.add) .icon {
+  color: #fff;
+}
+nav.glide > .glidepill {
+  background: radial-gradient(circle at 35% 15%, #ff7a6b, #cf3036);
+  box-shadow: 0 4px 12px rgb(5 12 22 / 45%), inset 0 1px 0 rgb(255 255 255 / 28%);
+}
+nav.glide:has(button:nth-of-type(2)[aria-current]) > .glidepill {
+  background: radial-gradient(circle at 35% 15%, #35c98a, #10754c);
+}
+nav.glide:has(button:nth-of-type(4)[aria-current]) > .glidepill {
+  background: radial-gradient(circle at 35% 15%, #a877f3, #6a3cc0);
+}
+nav.glide:has(button:nth-of-type(5)[aria-current]) > .glidepill {
+  background: radial-gradient(circle at 35% 15%, #f59b3a, #b85c0c);
+}
+nav {
+  box-shadow: 0 8px 24px rgb(5 12 22 / 55%), inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+nav button.add {
+  box-shadow: 0 4px 14px rgb(229 56 59 / 50%), inset 0 1px 0 rgb(255 255 255 / 35%);
+}
+
+.newbuttons button {
+  padding-inline: 0.5rem;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}

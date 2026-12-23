@@ -184,7 +184,7 @@ export function AmountScreen({ target, product, entry, onSave, onDelete, onCance
       <div className="card">
         {amount === undefined && <small className="muted">Per 100 {food.basis}</small>}
         {MAIN_KEYS.map((key) => (
-          <div key={key} className={key === 'energy' ? 'line energyline' : isSub(key) ? 'line sub' : 'line'}>
+          <div key={key} className={key === 'energy' ? 'line energyline' : isSub(key) ? 'line sub' : `line ${key}`}>
             <span>{NUTRIENTS[key].label}</span>
             <span>
               {valueText(key, values[key])}

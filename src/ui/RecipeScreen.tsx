@@ -221,7 +221,7 @@ export function RecipeScreen({ used, product, products, bls, onSaveProduct, onSa
           </li>
         ))}
         <li>
-          <button type="button" className="link" onClick={() => go({ name: 'pick' })}>
+          <button type="button" className="blue" onClick={() => go({ name: 'pick' })}>
             + Ingrediënt
           </button>
         </li>

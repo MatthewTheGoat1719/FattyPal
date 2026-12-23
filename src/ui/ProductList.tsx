@@ -4,7 +4,8 @@ import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
 import { FoodName } from './FoodName'
 import { Icon } from './Icons'
-import { Thumb } from './photos'
+import { Macros } from './Macros'
+import { FoodTile, kindStyle } from './photos'
 import { formatNumber } from '../lib/number'
 
 interface Props {
@@ -35,14 +36,15 @@ export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, t
   const list = (items: Product[]) => (
     <ul className="foods">
       {items.map((p) => (
-        <li key={p.id}>
+        <li key={p.id} style={kindStyle(p)}>
           <button onClick={() => onOpen(p)}>
-            <Thumb id={p.id} fallback={p.photo} />
+            <FoodTile product={p} />
             <span>
               <FoodName name={p.name} used={used.has(p.id)} />
               <small>
                 {[p.brand, p.recipe ? 'Recept' : p.state !== 'na' && STATE_LABELS[p.state], p.sharedBy ? `van ${p.sharedBy}` : SOURCE_LABELS[p.source]].filter(Boolean).join(' · ')}
               </small>
+              <Macros values={p.nutrients} />
             </span>
             <small className="per">
               <b>
@@ -50,7 +52,8 @@ export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, t
                   ? `${p.nutrients.energy.complete ? '' : '≥ '}${formatNumber(p.nutrients.energy.amount, 0)}`
                   : '?'}
               </b>
-              kcal/100 {p.basis}
+              kcal
+              <span>100 {p.basis}</span>
             </small>
           </button>
         </li>
@@ -65,6 +68,7 @@ export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, t
           <button onClick={onBack}>‹ Terug</button>
         </header>
       )}
+      <div className="card screenhead products">
       <h1>{title}</h1>
       <div className="searchrow">
         <label>
@@ -83,10 +87,19 @@ export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, t
       </div>
       {!searching && (
         <div className="buttons newbuttons">
-          <button onClick={onAdd}>Nieuw product</button>
-          {onAddRecipe && <button onClick={onAddRecipe}>Nieuw recept</button>}
+          {onAddRecipe && (
+            <button className="green" onClick={onAddRecipe}>
+              <Icon name="plus" />
+              Nieuw recept
+            </button>
+          )}
+          <button className="blue" onClick={onAdd}>
+            <Icon name="plus" />
+            Nieuw product
+          </button>
         </div>
       )}
+      </div>
       {!query.trim() &&
         shortcuts
           .filter((group) => group.items.length > 0)

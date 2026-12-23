@@ -118,7 +118,7 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
       <header>
         <button onClick={onBack}>‹ Vrienden</button>
       </header>
-      <div className="profilehead">
+      <div className="card screenhead friends profilehead">
         <Avatar photo={card?.photo} name={username} big />
         <h1 className="friendname">{username}</h1>
         {card?.bio && <p className="muted">{card.bio}</p>}
@@ -134,11 +134,11 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
             </span>
             <span>
               <b>{week.energy === undefined ? '–' : formatAmount('energy', week.energy)}</b>
-              <small>gemiddeld per dag</small>
+              <small>gem. per gelogde dag</small>
             </span>
             <span>
               <b>{week.protein === undefined ? '–' : formatAmount('protein', week.protein)}</b>
-              <small>eiwit per dag</small>
+              <small>eiwit per gelogde dag</small>
             </span>
           </div>
         </>

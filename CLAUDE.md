@@ -169,9 +169,16 @@ Gratis: geen betaalde diensten, geen Mac.
 - Versie 6.3 (verzoek van de gebruiker op 2026-12-23): maaltijden zijn standaard
   dichtgeklapt en klappen los van elkaar open (meerdere tegelijk mag). Dicht: kcal,
   koolhydraten, eiwit en vet van de maaltijd; open: hetzelfde per product. Logo met
-  naam staat linksboven op een eigen regel (kop van het varken in een rondje), de
+  naam staat linksboven op een eigen regel (het hele varken, geen rondje), de
   reeks is een vlam met een getal. Gegeten staat links en over rechts. De maker
   heeft bovenaan een kleine knop "+ Bericht". Datum: "Woensdag 23", maand eronder.
+- Versie 6.4 (verzoek van de gebruiker op 2026-12-23): belangrijkste knoppen in
+  kleur: rood = opslaan of hoofdactie, blauw = iets erbij of aanpassen, groen =
+  recept of akkoord. Producten hebben een gekleurd vakje met een plaatje per soort
+  eten (src/domain/kind.ts), koolhydraten, eiwit en vet staan er met naam in kleur
+  bij. Producten, Vrienden en Account beginnen met een gekleurde kaart met rond
+  verloop, zoals het dagscherm. In de navigatie heeft elk scherm een eigen kleur.
+  Gemiddelden gaan alleen over dagen waarop iets is gelogd, nooit een lege dag als 0.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.

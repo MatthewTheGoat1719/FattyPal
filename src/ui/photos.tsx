@@ -1,4 +1,6 @@
-import { createContext, useContext, useState, type ChangeEvent } from 'react'
+import { createContext, useContext, useState, type ChangeEvent, type CSSProperties } from 'react'
+import { KINDS, kindOf } from '../domain/kind'
+import type { Product } from '../domain/product'
 import { CropDialog, PRODUCT_PHOTO } from './CropDialog'
 
 /** Je eigen foto's per product-id. */
@@ -10,6 +12,20 @@ export const usePhotos = () => useContext(PhotosContext)
 export function Thumb({ id, fallback, big }: { id: string; fallback?: string; big?: boolean }) {
   const photo = usePhotos().get(id) ?? fallback
   return photo ? <img className={big ? 'thumb bigthumb' : 'thumb'} src={photo} alt="" /> : null
+}
+
+/** De kleur van het soort eten, voor de rij en het vakje. */
+export const kindStyle = (product: Product) => ({ '--kind': KINDS[kindOf(product)].color }) as CSSProperties
+
+/** De foto van een product, of anders een gekleurd vakje met wat voor eten het is. */
+export function FoodTile({ product }: { product: Product }) {
+  const photo = usePhotos().get(product.id) ?? product.photo
+  if (photo) return <img className="thumb" src={photo} alt="" />
+  return (
+    <span className="foodtile" style={kindStyle(product)} aria-hidden="true">
+      {KINDS[kindOf(product)].emoji}
+    </span>
+  )
 }
 
 /** Foto kiezen of maken, bijsnijden en weghalen. */

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { SectionIcon, sectionStyle } from './Section'
 import { Skeleton } from './Skeleton'
 import { loadCards, type Card } from '../cloud/cards'
 import { supabase } from '../cloud/client'
@@ -118,7 +119,30 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
 
   return (
     <>
-      <h1>Vrienden</h1>
+      <div className="card screenhead friends">
+        <h1>Vrienden</h1>
+        {CLOUD && userId ? (
+          <form onSubmit={add}>
+            <label>
+              Vriend toevoegen
+              <span className="addfriend">
+                <input
+                  placeholder="Gebruikersnaam"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                />
+                <button type="submit" className="primary">
+                  Verstuur
+                </button>
+              </span>
+            </label>
+          </form>
+        ) : (
+          <p>Zie wat je vrienden eten en reageer op hun dag.</p>
+        )}
+      </div>
       {!CLOUD && <p className="card">Vrienden werkt zodra de accounts zijn aangezet.</p>}
       {CLOUD && !userId && <Account />}
       {CLOUD && userId && (
@@ -129,7 +153,8 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
             </p>
           )}
           {message && <p className="card">{message}</p>}
-          <button className="card linkcard" onClick={onSharing}>
+          <button className="card linkcard tinted" style={sectionStyle('friends')} onClick={onSharing}>
+            <SectionIcon name="friends" />
             <span>
               <strong>Wat ik deel</strong>
               <small>
@@ -140,21 +165,6 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
             </span>
             <span aria-hidden="true">›</span>
           </button>
-          <form className="card" onSubmit={add}>
-            <label>
-              Vriend toevoegen
-              <input
-                placeholder="Gebruikersnaam"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoCapitalize="none"
-                autoCorrect="off"
-              />
-            </label>
-            <button type="submit" className="primary">
-              Verstuur verzoek
-            </button>
-          </form>
 
           {incoming.length > 0 && (
             <>
@@ -165,7 +175,7 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
                     <Avatar photo={cards[otherId(r)]?.photo} name={other(r)} />
                     <span>{other(r)}</span>
                     <span className="buttons">
-                      <button className="primary" onClick={() => accept(r)}>
+                      <button className="green" onClick={() => accept(r)}>
                         Accepteer
                       </button>
                       <button onClick={() => remove(r)}>Weiger</button>
@@ -212,7 +222,7 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
                   <li key={username}>
                     <Avatar name={username} />
                     <span>{username}</span>
-                    <button onClick={() => void run(() => supabase().rpc('request_friend', { wanted: username }))}>
+                    <button className="blue" onClick={() => void run(() => supabase().rpc('request_friend', { wanted: username }))}>
                       Verstuur verzoek
                     </button>
                   </li>

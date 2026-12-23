@@ -14,6 +14,10 @@ describe('weekSummary', () => {
     expect(summary).toMatchObject({ start: '2026-12-07', logged: 2, energy: 400, protein: undefined })
   })
 
+  it('laat een dag met alleen iets van 0 kcal uit het gemiddelde', () => {
+    expect(weekSummary([entry('2026-12-13', energy(0)), entry('2026-12-12', energy(300))], '2026-12-13').energy).toBe(300)
+  })
+
   it('rekent een dag zonder bekende energie niet als 0', () => {
     const summary = weekSummary([entry('2026-12-13', {}), entry('2026-12-12', energy(300))], '2026-12-13')
     expect(summary).toMatchObject({ logged: 2, energy: 300 })

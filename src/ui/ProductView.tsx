@@ -3,7 +3,7 @@ import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { valueText } from '../lib/amount'
 import { Heart } from './Heart'
 import { HoldButton } from './HoldButton'
-import { PhotoField, Thumb, usePhotos } from './photos'
+import { FoodTile, PhotoField, Thumb, usePhotos } from './photos'
 
 interface Props {
   product: Product
@@ -21,7 +21,7 @@ export function ProductView({ product, onBack, onCopy, onDelete, onPhoto, favori
   const row = (key: NutrientKey) => {
     const value = product.nutrients[key]
     return (
-      <div key={key} className={isSub(key) ? 'line sub' : 'line'}>
+      <div key={key} className={isSub(key) ? 'line sub' : `line ${key}`}>
         <span>{NUTRIENTS[key].label}</span>
         <span>
           {valueText(key, value)}
@@ -37,7 +37,10 @@ export function ProductView({ product, onBack, onCopy, onDelete, onPhoto, favori
         <button onClick={onBack}>‹ Terug</button>
       </header>
       {product.sharedBy && <Thumb id={product.id} fallback={product.photo} big />}
-      <h2>{product.name}</h2>
+      <h2 className="tiletitle">
+        {!product.sharedBy && !photos.get(product.id) && <FoodTile product={product} />}
+        {product.name}
+      </h2>
       <p className="muted">
         {[
           product.brand,
@@ -61,7 +64,7 @@ export function ProductView({ product, onBack, onCopy, onDelete, onPhoto, favori
         <summary>Meer voedingsstoffen</summary>
         <div className="card">{OTHER_KEYS.map(row)}</div>
       </details>
-      <button className="primary" onClick={onCopy}>
+      <button className="wide" onClick={onCopy}>
         {product.sharedBy ? 'Kopieer naar mijn producten' : 'Maak eigen kopie om aan te passen'}
       </button>
       {!product.sharedBy && product.source !== 'bls' && (

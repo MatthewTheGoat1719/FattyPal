@@ -103,7 +103,7 @@ export function SettingsScreen({ onRestored, openBackup, signedIn }: Props) {
       )}
       {message && <p className="card">{message}</p>}
 
-      <Section title="Back-up" hint={`Laatste: ${last ?? 'nog nooit'}`} open={openBackup}>
+      <Section icon="save" title="Back-up" hint={`Laatste: ${last ?? 'nog nooit'}`} open={openBackup}>
         <p>
           {signedIn
             ? 'Je dagboek wordt bij je account bewaard. Een eigen kopie is extra zekerheid.'
@@ -133,15 +133,15 @@ export function SettingsScreen({ onRestored, openBackup, signedIn }: Props) {
         </div>
       </Section>
 
-      <Section title="FattyPal doorsturen">
+      <Section icon="send" title="FattyPal doorsturen">
         <p>
           Stuur de link naar iemand in je kring. Die opent hem in Safari en zet de app op het beginscherm. Iedereen
           heeft een eigen dagboek; jouw gegevens gaan niet mee.
         </p>
-        <button onClick={() => void shareApp()}>Deel FattyPal</button>
+        <button className="blue" onClick={() => void shareApp()}>Deel FattyPal</button>
       </Section>
 
-      <Section title="Goed om te weten">
+      <Section icon="info" title="Goed om te weten">
         <p>
           <strong>Onbekend</strong> is iets anders dan 0: bij een product staat dan "onbekend". In het dagtotaal telt zo'n
           waarde niet mee.
@@ -151,7 +151,7 @@ export function SettingsScreen({ onRestored, openBackup, signedIn }: Props) {
         </p>
       </Section>
 
-      <Section title="Bronnen">
+      <Section icon="book" title="Bronnen">
         <p>{BLS_REFERENCE}</p>
         <p>{OFF_REFERENCE}</p>
         <p>{EFSA_REFERENCE}</p>

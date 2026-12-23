@@ -12,7 +12,8 @@ export function weekSummary(entries: LogEntry[], end: string) {
     if (entry.date < start || entry.date > end) continue
     days.set(entry.date, [...(days.get(entry.date) ?? []), entry])
   }
-  const totals = [...days.values()].map(dayTotals)
+  // Alleen iets van 0 kcal gelogd (cola zero): dat is geen dag eten.
+  const totals = [...days.values()].map(dayTotals).filter((t) => t.energy.amount !== 0)
   const average = (key: 'energy' | 'protein') => {
     const known = totals.map((t) => t[key].amount).filter((a) => a !== undefined)
     return known.length ? known.reduce((sum, a) => sum + a, 0) / known.length : undefined

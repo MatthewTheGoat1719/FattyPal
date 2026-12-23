@@ -7,7 +7,7 @@ import Account from './Account'
 import { BodyCard } from './BodyCard'
 import { GoalChips } from './GoalChips'
 import { ProfileCard } from './ProfileCard'
-import { Section } from './Section'
+import { Section, SectionIcon, sectionStyle } from './Section'
 import { SettingsScreen } from './SettingsScreen'
 import { Sharing } from './Sharing'
 import { momentText } from './WeightScreen'
@@ -34,11 +34,16 @@ export function AccountScreen(props: Props) {
 
   return (
     <>
-      <h1>{session.profile?.username ?? 'Account'}</h1>
+      <div className="card screenhead account">
+        <h1>{session.profile?.username ?? 'Account'}</h1>
+        {CLOUD && session.userId && session.profile ? (
+          <ProfileCard userId={session.userId} username={session.profile.username} />
+        ) : (
+          <p>Je doelen, gewicht, inloggen en back-up.</p>
+        )}
+      </div>
 
-      {CLOUD && session.userId && session.profile && <ProfileCard userId={session.userId} username={session.profile.username} />}
-
-      <Section title="Mijn doelen" hint={goals.length ? `${goals.length} ingesteld` : 'Nog niet ingesteld'}>
+      <Section icon="goals" title="Mijn doelen" hint={goals.length ? `${goals.length} ingesteld` : 'Nog niet ingesteld'}>
         {goals.length === 0 && <p className="muted">Nog geen doelen ingesteld.</p>}
         <GoalChips goals={goals} />
         <button className="primary big" onClick={props.onGoals}>
@@ -46,7 +51,8 @@ export function AccountScreen(props: Props) {
         </button>
       </Section>
 
-      <button className="card linkcard" onClick={props.onWeight}>
+      <button className="card linkcard tinted" style={sectionStyle('weight')} onClick={props.onWeight}>
+        <SectionIcon name="weight" />
         <span>
           <strong>Gewicht</strong>
           <small>{latest ? `${formatNumber(latest.kg, 1)} kg · ${momentText(latest.at)}` : 'Nog niet ingevuld'}</small>
@@ -54,13 +60,13 @@ export function AccountScreen(props: Props) {
         <span aria-hidden="true">›</span>
       </button>
 
-      <Section title="Basisgegevens" hint="Lengte, geboortedatum, geslacht">
+      <Section icon="body" title="Basisgegevens" hint="Lengte, geboortedatum, geslacht">
         <BodyCard key={props.body.heightCm ?? 'leeg'} body={props.body} kg={latest?.kg} onSave={props.onBody} />
       </Section>
 
       {CLOUD && (
         <>
-          <Section title="Inloggen en wachtwoord" hint={props.onLink ? 'Niet gesynchroniseerd' : session.userId ? 'Ingelogd' : 'Niet ingelogd'}>
+          <Section icon="lock" title="Inloggen en wachtwoord" hint={props.onLink ? 'Niet gesynchroniseerd' : session.userId ? 'Ingelogd' : 'Niet ingelogd'}>
             <Account session={session} />
             {session.userId && (
               <p className="muted">
@@ -74,7 +80,7 @@ export function AccountScreen(props: Props) {
             )}
           </Section>
           {session.userId && (
-            <Section title="Delen met vrienden" hint="Wie ziet je dagboek en doelen" open={props.section === 'sharing'}>
+            <Section icon="friends" title="Delen met vrienden" hint="Wie ziet je dagboek en doelen" open={props.section === 'sharing'}>
               {session.outdated ? (
                 <p className="warnings">Voer eerst de nieuwste schema.sql uit in Supabase.</p>
               ) : (

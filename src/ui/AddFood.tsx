@@ -8,7 +8,7 @@ import { quantityText } from '../lib/quantity'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
 import { FoodName } from './FoodName'
-import { Thumb } from './photos'
+import { FoodTile, kindStyle } from './photos'
 import { formatNumber } from '../lib/number'
 import { Glide } from './Glide'
 import { Icon } from './Icons'
@@ -70,9 +70,9 @@ export function AddFood(props: Props) {
         const values = next ? entryNutrients(next) : p.nutrients
         const energy = values.energy
         return (
-          <li key={p.id} className={next ? 'quickrow' : undefined}>
+          <li key={p.id} className={next ? 'quickrow' : undefined} style={kindStyle(p)}>
             <button onClick={() => props.onOpen(p)}>
-              <Thumb id={p.id} fallback={p.photo} />
+              <FoodTile product={p} />
               <span>
                 <FoodName name={p.name} used={props.used.has(p.id)} />
                 <small>

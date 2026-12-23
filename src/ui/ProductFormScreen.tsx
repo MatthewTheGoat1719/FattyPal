@@ -202,7 +202,7 @@ export function ProductFormScreen({ product, barcode, onSave, onDelete, onCancel
           </button>
         </div>
       ))}
-      <button type="button" onClick={() => change({ portions: [...form.portions, { name: '', amount: '' }] })}>
+      <button type="button" className="blue" onClick={() => change({ portions: [...form.portions, { name: '', amount: '' }] })}>
         + Portie
       </button>
 
