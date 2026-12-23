@@ -553,3 +553,226 @@ revoke execute on function public.vault_touch() from public, anon, authenticated
 drop trigger if exists vault_touch on public.vault;
 create trigger vault_touch before insert or update on public.vault
   for each row execute function public.vault_touch();
+
+-- ---------- Meldingen (versie 7.1) ----------
+
+-- Een toestel dat meldingen mag ontvangen; het adres komt van Apple, Google, Mozilla of Microsoft.
+create table if not exists public.push_devices (
+  endpoint text primary key check (endpoint like 'https://%' and char_length(endpoint) <= 1000),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  p256dh text not null check (char_length(p256dh) between 80 and 100),
+  auth text not null check (char_length(auth) between 20 and 30),
+  created_at timestamptz not null default now()
+);
+create index if not exists push_devices_user on public.push_devices (user_id);
+
+-- Leeg = geen herinnering. Tijden zijn Nederlandse tijd.
+create table if not exists public.push_settings (
+  user_id uuid primary key default auth.uid() references public.profiles (id) on delete cascade,
+  breakfast time,
+  lunch time,
+  dinner time,
+  snack time,
+  friends boolean not null default false
+);
+
+-- Wat verstuurd moet worden. dedupe voorkomt twee keer dezelfde melding.
+create table if not exists public.push_queue (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  dedupe text not null,
+  title text not null,
+  body text not null,
+  post_id uuid references public.posts (id) on delete cascade,
+  send_at timestamptz not null default now(),
+  sent_at timestamptz,
+  unique (user_id, dedupe)
+);
+create index if not exists push_queue_open on public.push_queue (send_at) where sent_at is null;
+
+alter table public.push_devices enable row level security;
+alter table public.push_settings enable row level security;
+alter table public.push_queue enable row level security;
+revoke all on public.push_devices, public.push_settings, public.push_queue from anon, authenticated;
+grant select, delete on public.push_devices to authenticated;
+grant select, insert, update, delete on public.push_settings to authenticated;
+
+drop policy if exists "eigen toestellen lezen" on public.push_devices;
+create policy "eigen toestellen lezen" on public.push_devices for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "eigen toestellen wissen" on public.push_devices;
+create policy "eigen toestellen wissen" on public.push_devices for delete to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "eigen meldingen" on public.push_settings;
+create policy "eigen meldingen" on public.push_settings for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- Een functie, omdat het toestel eerst van een ander account kan zijn geweest.
+create or replace function public.push_register(endpoint text, p256dh text, auth text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := (select auth.uid());
+begin
+  if me is null then
+    raise exception 'niet ingelogd';
+  end if;
+  delete from public.push_devices d where d.endpoint = push_register.endpoint;
+  insert into public.push_devices (endpoint, user_id, p256dh, auth)
+    values (push_register.endpoint, me, push_register.p256dh, push_register.auth);
+  -- Niet meer dan 10 toestellen per persoon; de oudste vervallen.
+  delete from public.push_devices d where d.user_id = me and d.endpoint not in (
+    select k.endpoint from public.push_devices k where k.user_id = me order by k.created_at desc limit 10
+  );
+end $$;
+
+create or replace function public.push_test() returns void
+language sql security definer set search_path = '' as $$
+  insert into public.push_queue (user_id, dedupe, title, body)
+    select (select auth.uid()), 'test:' || date_trunc('minute', now()), 'FattyPal', 'Meldingen werken op dit toestel.'
+    where (select auth.uid()) is not null
+    on conflict do nothing;
+$$;
+
+-- Zet een bericht klaar, alleen voor wie dat wil.
+create or replace function public.push_friend(receiver uuid, key text, title text, body text, post uuid default null, at timestamptz default now())
+returns void language sql security definer set search_path = '' as $$
+  insert into public.push_queue (user_id, dedupe, title, body, post_id, send_at)
+    select receiver, key, title, left(body, 200), post, at
+    where exists (select 1 from public.push_settings s where s.user_id = receiver and s.friends)
+    on conflict do nothing;
+$$;
+
+create or replace function public.push_on_reaction() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  who text;
+begin
+  select username into who from public.profiles where id = new.author;
+  if new.body <> '' and (tg_op = 'INSERT' or new.body is distinct from old.body) then
+    perform public.push_friend(new.owner, 'bericht:' || new.author || ':' || new.date || ':' || md5(new.body), 'Bericht van ' || who, new.body);
+  elsif new.thumb and (tg_op = 'INSERT' or not old.thumb) then
+    perform public.push_friend(new.owner, 'duim:' || new.author || ':' || new.date, who, 'Gaf je dag een duimpje 👍');
+  end if;
+  return null;
+exception when others then
+  -- Een melding die mislukt, mag het reageren zelf niet tegenhouden.
+  return null;
+end $$;
+drop trigger if exists push_on_reaction on public.reactions;
+create trigger push_on_reaction after insert or update on public.reactions
+  for each row execute function public.push_on_reaction();
+
+create or replace function public.push_on_friendship() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  asker text := (select username from public.profiles where id = new.requester);
+  asked text := (select username from public.profiles where id = new.addressee);
+begin
+  if tg_op = 'INSERT' and new.status = 'pending' then
+    perform public.push_friend(new.addressee, 'verzoek:' || new.requester || ':' || current_date, 'Vriendschapsverzoek', asker || ' wil je vriend worden.');
+  elsif tg_op = 'UPDATE' and new.status = 'accepted' and old.status = 'pending' then
+    perform public.push_friend(new.requester, 'vriend:' || new.addressee || ':' || current_date, 'Nieuwe vriend', asked || ' heeft je verzoek geaccepteerd.');
+  end if;
+  return null;
+exception when others then
+  return null;
+end $$;
+drop trigger if exists push_on_friendship on public.friendships;
+create trigger push_on_friendship after insert or update on public.friendships
+  for each row execute function public.push_on_friendship();
+
+-- Bericht van de maker: vandaag meteen, voor een latere dag om 9 uur 's ochtends.
+create or replace function public.push_post(post uuid, receiver uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  p public.posts;
+  today date := (now() at time zone 'Europe/Amsterdam')::date;
+begin
+  select * into p from public.posts where id = post;
+  if p.id is null or p.date < today then
+    return;
+  end if;
+  perform public.push_friend(receiver, 'post:' || p.id, 'Bericht van de maker', case when p.body = '' then 'Er staat een nieuwe foto voor je klaar.' else p.body end,
+    p.id, case when p.date = today then now() else (p.date + time '09:00') at time zone 'Europe/Amsterdam' end);
+end $$;
+
+create or replace function public.push_on_post() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_table_name = 'post_recipients' then
+    perform public.push_post(new.post_id, new.user_id);
+  elsif new.for_all then
+    perform public.push_post(new.id, s.user_id) from public.push_settings s
+      where s.friends and s.user_id is distinct from (select auth.uid());
+  end if;
+  return null;
+exception when others then
+  return null;
+end $$;
+drop trigger if exists push_on_post on public.posts;
+create trigger push_on_post after insert on public.posts for each row execute function public.push_on_post();
+drop trigger if exists push_on_post on public.post_recipients;
+create trigger push_on_post after insert on public.post_recipients for each row execute function public.push_on_post();
+
+-- Alleen de server kent de geheime sleutel; hier staat een vingerafdruk waaruit die niet is af te leiden.
+create or replace function public.push_allowed(secret text) returns boolean
+language sql immutable set search_path = '' as $$
+  select coalesce(encode(sha256(convert_to(secret, 'UTF8')), 'hex') = 'ab3db8a943d1341a7eef69658ea8ef2b60e82d7d2cc29cd715e0fa38d5c1d760', false);
+$$;
+
+-- Elke minuut door de server: zet herinneringen klaar en geeft wat nu verstuurd moet worden.
+create or replace function public.push_take(secret text)
+returns table (endpoint text, p256dh text, auth text, title text, body text, tag text)
+language plpgsql security definer set search_path = '' as $$
+declare
+  clock timestamp := now() at time zone 'Europe/Amsterdam';
+begin
+  if not public.push_allowed(secret) then
+    raise exception 'geen toegang';
+  end if;
+
+  -- Alleen kijken óf er iets bij de maaltijd staat, niet wat. Later dan 10 minuten: overslaan.
+  insert into public.push_queue (user_id, dedupe, title, body)
+    select s.user_id, 'maaltijd:' || m.meal || ':' || clock::date, m.label, 'Je hebt nog niets gelogd. Tik om het in te vullen.'
+    from public.push_settings s
+    cross join lateral (values ('breakfast', 'Ontbijt', s.breakfast), ('lunch', 'Lunch', s.lunch), ('dinner', 'Diner', s.dinner), ('snack', 'Tussendoor', s.snack))
+      as m (meal, label, at)
+    where m.at is not null
+      and clock >= clock::date + m.at and clock < clock::date + m.at + interval '10 minutes'
+      and not exists (
+        select 1 from public.vault v
+        where v.user_id = s.user_id and v.kind = 'entries' and v.data ->> 'date' = clock::date::text and v.data ->> 'meal' = m.meal
+      )
+    on conflict do nothing;
+
+  delete from public.push_queue q where coalesce(q.sent_at, q.send_at) < now() - interval '3 days';
+
+  -- Cloudflare mag gratis 50 verzoeken per keer doen; de rest volgt een minuut later.
+  return query
+    with taken as (
+      update public.push_queue q set sent_at = now()
+      where q.id in (
+        select o.id from public.push_queue o where o.sent_at is null and o.send_at <= now()
+        order by o.id limit 20 for update skip locked
+      )
+      returning q.*
+    )
+    select d.endpoint, d.p256dh, d.auth, t.title, t.body, t.dedupe
+    from taken t join public.push_devices d on d.user_id = t.user_id
+    order by t.id limit 45;
+end $$;
+
+-- Toestellen waar de app is verwijderd of meldingen uit staan.
+create or replace function public.push_gone(secret text, endpoints text[]) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.push_allowed(secret) then
+    raise exception 'geen toegang';
+  end if;
+  delete from public.push_devices d where d.endpoint = any (endpoints);
+end $$;
+
+revoke execute on function public.push_register(text, text, text), public.push_test(),
+  public.push_friend(uuid, text, text, text, uuid, timestamptz), public.push_post(uuid, uuid), public.push_on_reaction(),
+  public.push_on_friendship(), public.push_on_post(), public.push_allowed(text), public.push_take(text), public.push_gone(text, text[])
+  from public, anon, authenticated;
+grant execute on function public.push_register(text, text, text), public.push_test() to authenticated;
+grant execute on function public.push_take(text), public.push_gone(text, text[]) to anon;

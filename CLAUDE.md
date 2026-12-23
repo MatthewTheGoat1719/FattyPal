@@ -184,6 +184,12 @@ Gratis: geen betaalde diensten, geen Mac.
   De export bevat ook schattingen zonder merkteken: die gaan eruit (isEstimated in
   scripts/winkel-convert.mjs). Onvolledige of tegenstrijdige producten staan er niet in; ouder dan 3 jaar krijgt
   "controleer het etiket". Een winkelproduct wordt pas bewaard als je het logt.
+- Versie 7.1 (verzoek van de gebruiker op 2026-12-23): meldingen via web push, per
+  maaltijd met eigen tijd (alleen als er nog niets is gelogd) en voor berichten van
+  vrienden en de maker. Alles staat standaard uit. Cloudflare kijkt elke minuut
+  (src/worker/push.ts); de wachtrij staat in Supabase (push_queue). De geheime sleutel
+  staat alleen bij Cloudflare als VAPID_PRIVATE_KEY, nooit in de repository; in
+  schema.sql staat de vingerafdruk (push_allowed).
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.

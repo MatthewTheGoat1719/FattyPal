@@ -7,6 +7,7 @@ import Account from './Account'
 import { BodyCard } from './BodyCard'
 import { GoalChips } from './GoalChips'
 import { ProfileCard } from './ProfileCard'
+import { PushSettings } from './PushSettings'
 import { Section, SectionIcon, sectionStyle } from './Section'
 import { SettingsScreen } from './SettingsScreen'
 import { Sharing } from './Sharing'
@@ -79,6 +80,11 @@ export function AccountScreen(props: Props) {
               </button>
             )}
           </Section>
+          {session.userId && (
+            <Section icon="bell" title="Meldingen" hint="Herinneringen en berichten">
+              <PushSettings userId={session.userId} />
+            </Section>
+          )}
           {session.userId && (
             <Section icon="friends" title="Delen met vrienden" hint="Wie ziet je dagboek en doelen" open={props.section === 'sharing'}>
               {session.outdated ? (

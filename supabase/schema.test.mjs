@@ -1,4 +1,5 @@
 // Draait het schema in een echte Postgres (PGlite), met een nagemaakt stukje Supabase.
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -18,7 +19,9 @@ const SUPABASE = `
 const id = (n) => `00000000-0000-0000-0000-00000000000${n}`
 const [ANNA, BRAM, CAS, DIRK] = [id('a'), id('b'), id('c'), id('d')]
 const db = new PGlite()
-const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8')
+const SECRET = 'geheim-voor-de-test'
+// De vingerafdruk van de echte sleutel vervangen door die van de test.
+const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8').replace(/'[0-9a-f]{64}'/, `'${createHash('sha256').update(SECRET).digest('hex')}'`)
 
 const register = (uid, username, code, email = `${username.toLowerCase()}@fattypal.mwpporkoros.workers.dev`) =>
   db.query('insert into auth.users values ($1, $2, $3)', [uid, email, { username, invite_code: code }])
@@ -447,5 +450,93 @@ describe('eigen kopie voor al je apparaten', () => {
   it('verdwijnt met het account', async () => {
     await user(HANS, 'select public.delete_account()')
     expect((await db.query('select * from public.vault')).rows).toHaveLength(0)
+  })
+})
+
+describe('meldingen', () => {
+  const [KEES, LIES, MARK] = ['1', '2', '3'].map((n) => `00000000-0000-0000-0004-00000000000${n}`)
+  const KEY = 'p'.repeat(87)
+  const register2 = (uid, endpoint) => user(uid, `select public.push_register('${endpoint}', '${KEY}', '${'a'.repeat(22)}')`)
+  const take = () => as('anon', '', `select endpoint, title, body from public.push_take('${SECRET}')`)
+  const CLOCK = "(now() at time zone 'Europe/Amsterdam')"
+
+  beforeAll(async () => {
+    await db.exec("insert into public.invites values ('meldcode-123456', 3)")
+    await register(KEES, 'kees_m', 'meldcode-123456')
+    await register(LIES, 'lies_m', 'meldcode-123456')
+    await register(MARK, 'mark_m', 'meldcode-123456')
+    await register2(KEES, 'https://web.push.apple.com/kees')
+    await register2(LIES, 'https://web.push.apple.com/lies')
+    await user(KEES, 'insert into public.push_settings (friends) values (true)')
+  })
+
+  it('geeft niets zonder de sleutel, en toont niemand de toestellen van een ander', async () => {
+    await expect(as('anon', '', "select * from public.push_take('fout')")).rejects.toThrow(/geen toegang/)
+    await expect(as('anon', '', 'select * from public.push_take(null)')).rejects.toThrow(/geen toegang/)
+    await expect(as('anon', '', "select public.push_gone('fout', array['x'])")).rejects.toThrow(/geen toegang/)
+    await expect(user(LIES, `select * from public.push_take('${SECRET}')`)).rejects.toThrow(/permission denied/)
+    await expect(user(LIES, 'select * from public.push_queue')).rejects.toThrow(/permission denied/)
+    await expect(user(LIES, `select public.push_friend('${KEES}', 'x', 'nep', 'nep')`)).rejects.toThrow(/permission denied/)
+    expect(await user(LIES, 'select endpoint from public.push_devices')).toEqual([{ endpoint: 'https://web.push.apple.com/lies' }])
+    expect(await user(LIES, 'select * from public.push_settings')).toHaveLength(0)
+    await expect(user(LIES, `insert into public.push_settings (user_id, friends) values ('${KEES}', false)`)).rejects.toThrow()
+  })
+
+  it('meldt een verzoek, een berichtje en een duimpje, elk één keer', async () => {
+    await user(LIES, "select public.request_friend('kees_m')")
+    expect(await take()).toEqual([{ endpoint: 'https://web.push.apple.com/kees', title: 'Vriendschapsverzoek', body: 'lies_m wil je vriend worden.' }])
+    // Lies heeft meldingen van vrienden niet aangezet.
+    await user(KEES, "select public.request_friend('lies_m')")
+    expect(await take()).toEqual([])
+
+    await user(KEES, `update public.profiles set share_diary = true where id = '${KEES}'`)
+    await user(LIES, `insert into public.reactions (owner, date, thumb) values ('${KEES}', '2026-12-23', true)`)
+    await user(LIES, `update public.reactions set body = 'Goed bezig!' where owner = '${KEES}'`)
+    const got = await take()
+    expect(got.map((m) => [m.title, m.body])).toEqual([['lies_m', 'Gaf je dag een duimpje 👍'], ['Bericht van lies_m', 'Goed bezig!']])
+    await user(LIES, `update public.reactions set thumb = false where owner = '${KEES}'`)
+    await user(LIES, `update public.reactions set thumb = true where owner = '${KEES}'`)
+    expect(await take()).toEqual([])
+  })
+
+  it('herinnert alleen op tijd, en alleen als er niets is gelogd', async () => {
+    const at = (uid, meal, shift) => db.exec(`insert into public.push_settings (user_id, ${meal}) values ('${uid}', (${CLOCK} + interval '${shift}')::time)
+      on conflict (user_id) do update set ${meal} = excluded.${meal}`)
+    await at(KEES, 'lunch', '0')
+    await at(KEES, 'dinner', '5 minutes')
+    await at(KEES, 'breakfast', '-11 minutes')
+    expect((await take()).map((m) => m.title)).toEqual(['Lunch'])
+    expect(await take()).toEqual([])
+
+    await user(LIES, `insert into public.vault (kind, id, data) values ('entries', 'e1', jsonb_build_object('date', ${CLOCK}::date::text, 'meal', 'lunch'))`)
+    await at(LIES, 'lunch', '0')
+    expect(await take()).toEqual([])
+    // Gewist: dan staat er weer niets.
+    await user(LIES, "update public.vault set data = null where id = 'e1'")
+    expect((await take()).map((m) => m.endpoint)).toEqual(['https://web.push.apple.com/lies'])
+  })
+
+  it('meldt een bericht van de maker aan de juiste mensen, een later bericht pas dan', async () => {
+    await db.exec(`update public.profiles set is_admin = true where id = '${MARK}'`)
+    await user(MARK, `select public.create_post(${CLOCK}::date, 'Hoi allemaal', null, null)`)
+    expect((await take()).map((m) => [m.endpoint, m.title, m.body])).toEqual([['https://web.push.apple.com/kees', 'Bericht van de maker', 'Hoi allemaal']])
+    await user(MARK, `select public.create_post(${CLOCK}::date, 'Alleen Lies', null, array['${LIES}']::uuid[])`)
+    await user(MARK, `select public.create_post(${CLOCK}::date + 2, 'Later', null, array['${KEES}']::uuid[])`)
+    expect(await take()).toEqual([])
+    expect((await db.query("select send_at > now() as later from public.push_queue where body = 'Later'")).rows).toEqual([{ later: true }])
+    await user(MARK, "delete from public.posts where body = 'Later'")
+    expect((await db.query("select * from public.push_queue where body = 'Later'")).rows).toHaveLength(0)
+    await db.exec(`update public.profiles set is_admin = false where id = '${MARK}'`)
+  })
+
+  it('geeft een toestel aan wie er het laatst inlogt, en ruimt op', async () => {
+    await register2(LIES, 'https://web.push.apple.com/kees')
+    expect(await user(KEES, 'select * from public.push_devices')).toHaveLength(0)
+    await user(LIES, 'select public.push_test()')
+    expect((await take()).map((m) => m.title)).toEqual(['FattyPal', 'FattyPal'])
+    await as('anon', '', `select public.push_gone('${SECRET}', array['https://web.push.apple.com/kees'])`)
+    expect(await user(LIES, 'select * from public.push_devices')).toHaveLength(1)
+    await user(LIES, 'select public.delete_account()')
+    expect((await db.query('select * from public.push_devices')).rows).toHaveLength(0)
   })
 })

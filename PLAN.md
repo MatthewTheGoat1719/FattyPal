@@ -303,3 +303,12 @@ De lijst blijft een apart bestand onder ODbL, met bronvermelding.
 Gebouwd: 61.925 producten. In de export staan bij ruim 10.000 Nederlandse producten
 ook schattingen (bijvoorbeeld kaaswaarden bij kwark). Alles wat geschat is of dat kan
 zijn, is weggelaten of onbekend gemaakt; 24 producten vergeleken met de bron, alle goed.
+
+## Meldingen (verzoek van de gebruiker op 2026-12-23; gebouwd in 7.1)
+
+- Web push, gratis; op de iPhone alleen vanaf het beginscherm en met een account.
+- Per maaltijd een herinnering op een eigen tijd (Nederlandse tijd), alleen als er
+  nog niets is gelogd. De server kijkt of er iets staat, niet wat.
+- Vrienden: berichtje, duimpje, verzoek, geaccepteerd; en een bericht van de maker.
+- Eenmalig nodig: schema.sql uitvoeren in Supabase en VAPID_PRIVATE_KEY als geheim
+  bij Cloudflare. Zonder die twee werkt de rest van de app gewoon.

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Skeleton } from './Skeleton'
 import { supabase } from '../cloud/client'
+import { disablePush } from '../cloud/push'
 import { authMessage, loginEmail, signupError, type Signup } from '../cloud/signup'
 import { useSession, type Session } from '../cloud/useSession'
 import { AccountChange } from './AccountChange'
@@ -64,6 +65,8 @@ export default function Account({ session }: { session?: Session }) {
 
   const logOut = () =>
     run(async () => {
+      // Dit toestel krijgt daarna geen meldingen meer van dit account.
+      await disablePush().catch(() => {})
       const { error } = await supabase().auth.signOut({ scope: 'local' })
       if (error) throw error
     })

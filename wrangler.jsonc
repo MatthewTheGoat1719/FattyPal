@@ -5,6 +5,8 @@
   // Alleen voor het lezen van etiketten; de rest zijn gewone bestanden.
   "main": "src/worker/index.ts",
   "ai": { "binding": "AI" },
+  // Meldingen: elke minuut kijken of er iets verstuurd moet worden.
+  "triggers": { "crons": ["* * * * *"] },
   "assets": {
     "directory": "./dist",
     "run_worker_first": ["/api/*"]

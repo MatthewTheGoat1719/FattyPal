@@ -9,7 +9,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // bls.json en winkel.txt horen erbij, zodat zoeken ook zonder internet werkt; het is groter dan de standaardgrens van 2 MB.
-      workbox: { globPatterns: ['**/*.{js,css,html,png,json,wasm,webmanifest,txt}'], maximumFileSizeToCacheInBytes: 12 * 1024 * 1024 },
+      workbox: { importScripts: ['push.js'], globPatterns: ['**/*.{js,css,html,png,json,wasm,webmanifest,txt}'], maximumFileSizeToCacheInBytes: 12 * 1024 * 1024 },
       manifest: {
         name: 'FattyPal',
         short_name: 'FattyPal',
