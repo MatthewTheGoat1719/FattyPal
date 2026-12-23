@@ -13,6 +13,7 @@ import { Section, SectionIcon, sectionStyle } from './Section'
 import { SettingsScreen } from './SettingsScreen'
 import { Sharing } from './Sharing'
 import { momentText } from './WeightScreen'
+import { Skeleton } from './Skeleton'
 
 interface Props {
   /** Onderdeel dat meteen open moet staan. */
@@ -40,8 +41,13 @@ export function AccountScreen(props: Props) {
       <ScreenHead tone="account" title={session.profile?.username ?? 'Account'}>
         {CLOUD && session.userId && session.profile ? (
           <ProfileCard userId={session.userId} username={session.profile.username} />
-        ) : (
+        ) : session.userId === null ? (
           <p>Je doelen, gewicht, inloggen en back-up.</p>
+        ) : (
+          <div className="card profilecard">
+            <i className="bone avatar bigavatar" />
+            <Skeleton kind="profile" net />
+          </div>
         )}
       </ScreenHead>
 

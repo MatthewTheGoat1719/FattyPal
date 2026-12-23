@@ -34,6 +34,7 @@ import { OTHER_ACCOUNT, useSync } from './cloud/useSync'
 import { forgetVault } from './cloud/vault'
 import { FriendDay } from './ui/FriendDay'
 import { RecipeScreen } from './ui/RecipeScreen'
+import { ScanWaiting } from './ui/ScanWaiting'
 import { SentenceScreen } from './ui/SentenceScreen'
 import { AccountScreen } from './ui/AccountScreen'
 import { WeightScreen } from './ui/WeightScreen'
@@ -79,7 +80,7 @@ export function App() {
   const [favorites, setFavorites] = useState<string[]>([])
   const [goals, setGoals] = useState<Goal[]>()
   const [bls, setBls] = useState<Product[]>()
-  const [shop, setShop] = useState<Shop>()
+  const [shop, setShop] = useState<Shop | null>()
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState<Notice>()
@@ -87,6 +88,8 @@ export function App() {
   /** Waar je op het dagscherm stond toen je een venster opende. */
   const scrollBefore = useRef(0)
   const previousScreen = useRef<Screen>(screen)
+  /** Het eerste scherm neemt het laadscherm naadloos over: dan niet laten invloeien. */
+  const opening = useRef(true)
   const [logged, setLogged] = useState<string[]>([])
   const [allDates, setAllDates] = useState<string[]>([])
   const [phrases, setPhrases] = useState<ReadonlyMap<string, string>>(new Map<string, string>())
@@ -176,7 +179,7 @@ export function App() {
           if (current) setShop(parseShop(text))
         })
         // Zonder deze lijst werkt de rest gewoon; volgende keer opnieuw.
-        .catch(() => {})
+        .catch(() => current && setShop(null))
     }, 600)
     return () => {
       current = false
@@ -200,6 +203,7 @@ export function App() {
 
   const go = (next: Screen) => {
     setError('')
+    if (!isPopup(next) && next.name !== 'day') opening.current = false
     if (!popup && isPopup(next)) scrollBefore.current = screen.name === 'day' ? window.scrollY : 0
     // Een venster eerst naar beneden laten schuiven, in plaats van het te laten verdwijnen.
     const box = document.querySelector<HTMLElement>('.popup')
@@ -320,6 +324,7 @@ export function App() {
           <DayScreen
             date={date}
             entries={entries}
+            starting={!products}
             logged={logged}
             streak={streak(allDates, now)}
             session={session}
@@ -470,7 +475,7 @@ export function App() {
       }
       case 'sentence': {
         const { target, text } = screen
-        if (!bls || !products) return <Skeleton rows={4} label="De voedingsdatabase wordt geladen…" />
+        if (!bls || !products) return <Skeleton kind="foods" rows={4} label="De voedingsdatabase wordt geladen…" />
         return (
           <SentenceScreen
             text={text}
@@ -556,15 +561,7 @@ export function App() {
         }
         return (
           <Suspense
-            fallback={
-              <>
-                <header>
-                  <button onClick={() => go(target ? { name: 'pick', target } : { name: 'products' })}>‹ Terug</button>
-                </header>
-                <h2>Scan de barcode</h2>
-                <div className="viewfinder" />
-              </>
-            }
+            fallback={<ScanWaiting onBack={() => go(target ? { name: 'pick', target } : { name: 'products' })} />}
           >
             <ScanScreen
               products={products ?? []}
@@ -607,7 +604,7 @@ export function App() {
       <PhotosContext value={photos}>
       {/* Onder een venster is het dagscherm niet te bedienen. */}
       {/* De sleutel laat elk ander scherm zacht binnenkomen. */}
-      <div key={popup ? 'day' : screen.name} className="screen" inert={popup}>
+      <div key={popup ? 'day' : screen.name} className={opening.current ? 'screen opening' : 'screen'} inert={popup}>
         {popup ? dayScreen() : content()}
       </div>
       {popup && (

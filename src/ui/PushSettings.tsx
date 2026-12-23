@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { DEFAULT_TIMES, disablePush, enablePush, loadPush, notYet, NO_PUSH, pushActive, pushSupported, savePush, testPush, type PushSettings as Settings } from '../cloud/push'
 import { MEALS, type Meal } from '../domain/log'
 import { installed } from '../lib/installed'
+import { Skeleton } from './Skeleton'
 
 type State = 'loading' | 'off' | 'on' | 'not-yet' | 'error'
 
@@ -63,7 +64,7 @@ export function PushSettings({ userId }: { userId: string }) {
       </p>
     )
   }
-  if (state === 'loading') return <p className="muted">Laden…</p>
+  if (state === 'loading') return <Skeleton kind="settings" rows={3} net />
   if (state === 'not-yet') return <p className="muted">Meldingen zijn nog niet aangezet door de maker van FattyPal.</p>
   if (state === 'error') return <p className="muted">Meldingen instellen kan alleen met internet.</p>
 

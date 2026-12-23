@@ -1,4 +1,5 @@
 import { useDeferredValue, useState } from 'react'
+import { Empty } from './Empty'
 import { Skeleton } from './Skeleton'
 import { dateLabel } from '../domain/dates'
 import { entryNutrients, type LogEntry, type Meal } from '../domain/log'
@@ -40,10 +41,10 @@ interface Props {
 
 const TABS = { recent: 'Recent', favorites: 'Favorieten', own: 'Eigen', friends: 'Vrienden' } as const
 const EMPTY = {
-  recent: 'Nog niets gegeten. Zoek hierboven of scan een barcode.',
-  favorites: 'Nog geen favorieten. Tik bij een product op het hartje.',
-  own: 'Nog geen eigen producten.',
-  friends: 'Nog niets van vrienden. Hun eigen producten en recepten verschijnen hier.',
+  recent: ['Nog niets gegeten', 'Zoek hierboven of scan een barcode.'],
+  favorites: ['Nog geen favorieten', 'Tik bij een product op het hartje.'],
+  own: ['Nog geen eigen producten', 'Tik op "Lees etiket" om er een te maken.'],
+  friends: ['Nog niets van vrienden', 'Hun eigen producten en recepten verschijnen hier.'],
 }
 
 /** Het venster om eten toe te voegen. */
@@ -158,7 +159,7 @@ export function AddFood(props: Props) {
               {list(theirs.slice(0, 5))}
             </>
           )}
-          {props.bls ? <ShopResults query={wanted} products={props.products ?? []} used={props.used} found={found} list={list} /> : <Skeleton />}
+          {props.bls ? <ShopResults query={wanted} products={props.products ?? []} used={props.used} found={found} list={list} /> : <Skeleton kind="foods" rows={5} label="De voedingsdatabase wordt geladen…" />}
         </>
       ) : (
         <>
@@ -169,7 +170,14 @@ export function AddFood(props: Props) {
               </button>
             ))}
           </Glide>
-          {lists[tab].length > 0 ? list(lists[tab]) : <p className="muted">{EMPTY[tab]}</p>}
+          {lists[tab].length > 0 ? (
+            list(lists[tab])
+          ) : props.bls && props.products ? (
+            <Empty title={EMPTY[tab][0]}>{EMPTY[tab][1]}</Empty>
+          ) : (
+            // Recent en favorieten zijn pas compleet als de voedingsdatabase er is.
+            <Skeleton kind="foods" rows={5} />
+          )}
         </>
       )}
 

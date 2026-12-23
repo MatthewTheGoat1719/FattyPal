@@ -3,6 +3,7 @@ import { BIO_MAX, loadCards, saveCard, type Card } from '../cloud/cards'
 import { authMessage } from '../cloud/signup'
 import { Avatar } from './Avatar'
 import { CropDialog, PROFILE_PHOTO } from './CropDialog'
+import { Skeleton } from './Skeleton'
 
 /** Je eigen foto en tekstje, zoals vrienden ze zien. */
 export function ProfileCard({ userId, username }: { userId: string; username: string }) {
@@ -52,6 +53,7 @@ export function ProfileCard({ userId, username }: { userId: string; username: st
   return (
     <div className="card profilecard">
       <Avatar photo={card?.photo} name={username} big />
+      {!card && !error && <Skeleton kind="profile" net />}
       {card && (
         <>
           <label className="filebutton">

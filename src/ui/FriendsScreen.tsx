@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { SectionIcon, sectionStyle } from './Section'
+import { Empty, Failed } from './Empty'
 import { Skeleton } from './Skeleton'
 import { loadCards, type Card } from '../cloud/cards'
 import { supabase } from '../cloud/client'
@@ -148,7 +149,7 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
       {CLOUD && !userId && <Account />}
       {CLOUD && userId && (
         <>
-          {error && (
+          {error && rows && (
             <p className="errors" role="alert">
               {error}
             </p>
@@ -188,32 +189,45 @@ export function FriendsScreen({ session, onSharing, onOpen }: Props) {
           )}
 
           <h3>Mijn vrienden</h3>
-          {!rows && !error && <Skeleton />}
-          <ul className="card people list">
-            {friends.map((r) => (
-              <li key={r.requester + r.addressee}>
-                <button className="friend" onClick={() => onOpen(otherId(r), other(r))}>
-                  <Avatar photo={cards[otherId(r)]?.photo} name={other(r)} />
-                  <span className="who">
-                    <span>{other(r)} ›</span>
-                    <small>
-                      {todays[otherId(r)]
-                        ? `vandaag ${totalText('energy', dayTotals(todays[otherId(r)]).energy)}`
-                        : cards[otherId(r)]?.bio || 'bekijk het profiel'}
-                    </small>
-                  </span>
-                </button>
-                <button onClick={() => remove(r, `${other(r)} als vriend verwijderen?`)}>Verwijder</button>
-              </li>
-            ))}
-            {rows && friends.length === 0 && <li className="muted">Nog geen vrienden.</li>}
-            {outgoing.map((r) => (
-              <li key={r.addressee}>
-                <span className="muted">{other(r)} · wacht op antwoord</span>
-                <button onClick={() => remove(r)}>Trek in</button>
-              </li>
-            ))}
-          </ul>
+          {!rows && !error && <Skeleton kind="people" rows={3} net />}
+          {!rows && error && (
+            <Failed
+              reason={error}
+              onRetry={() => {
+                setError('')
+                void load()
+              }}
+            />
+          )}
+          {rows && friends.length === 0 && (
+            <Empty title="Nog geen vrienden">Vul hierboven de gebruikersnaam van iemand in.</Empty>
+          )}
+          {friends.length + outgoing.length > 0 && (
+            <ul className="card people list">
+              {friends.map((r) => (
+                <li key={r.requester + r.addressee}>
+                  <button className="friend" onClick={() => onOpen(otherId(r), other(r))}>
+                    <Avatar photo={cards[otherId(r)]?.photo} name={other(r)} />
+                    <span className="who">
+                      <span>{other(r)} ›</span>
+                      <small>
+                        {todays[otherId(r)]
+                          ? `vandaag ${totalText('energy', dayTotals(todays[otherId(r)]).energy)}`
+                          : cards[otherId(r)]?.bio || 'bekijk het profiel'}
+                      </small>
+                    </span>
+                  </button>
+                  <button onClick={() => remove(r, `${other(r)} als vriend verwijderen?`)}>Verwijder</button>
+                </li>
+              ))}
+              {outgoing.map((r) => (
+                <li key={r.addressee}>
+                  <span className="muted">{other(r)} · wacht op antwoord</span>
+                  <button onClick={() => remove(r)}>Trek in</button>
+                </li>
+              ))}
+            </ul>
+          )}
 
           {admin && (others || othersMissing) && (
             <>

@@ -105,7 +105,7 @@ export default function Account({ session }: { session?: Session }) {
       )}
       {message && <p>{message}</p>}
 
-      {userId === undefined && <Skeleton rows={1} />}
+      {userId === undefined && <Skeleton rows={2} />}
 
       {userId && (
         <>

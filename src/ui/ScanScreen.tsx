@@ -11,6 +11,7 @@ import { decodePhoto } from '../lib/photo'
 import { Icon } from './Icons'
 import { ShopContext } from './shop'
 import { ScreenHead } from './ScreenHead'
+import { Skeleton } from './Skeleton'
 
 setupDecoder({
   overrides: { locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? wasmUrl : prefix + path) },
@@ -193,7 +194,12 @@ export default function ScanScreen({ products, onFound, onCreate, onBack }: Prop
         </button>
       )}
 
-      {state.name === 'loading' && <p>Zoeken naar {state.code}…</p>}
+      {state.name === 'loading' && (
+        <section className="lookup">
+          <p>Zoeken naar {state.code}…</p>
+          <Skeleton kind="foods" rows={1} net />
+        </section>
+      )}
       {(state.name === 'missing' || state.name === 'error') && (
         <div className="card">
           <p>

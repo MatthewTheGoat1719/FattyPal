@@ -9,6 +9,7 @@ import { formatNumber, parseNumber } from '../lib/number'
 import { ProductFormScreen } from './ProductFormScreen'
 import { HoldButton } from './HoldButton'
 import { ProductList } from './ProductList'
+import { ScanWaiting } from './ScanWaiting'
 import { ScreenHead } from './ScreenHead'
 import { PhotoField, usePhotos } from './photos'
 
@@ -73,7 +74,7 @@ export function RecipeScreen({ used, product, products, bls, onSaveProduct, onSa
   }
   if (step.name === 'scan') {
     return (
-      <Suspense fallback={<p>Camera starten…</p>}>
+      <Suspense fallback={<ScanWaiting onBack={() => go({ name: 'pick' })} />}>
         <ScanScreen
           products={products}
           onFound={(food) => (food.source === 'off' ? void keep(food) : go({ name: 'amount', food }))}

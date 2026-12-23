@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Empty, Failed } from './Empty'
 import { Skeleton } from './Skeleton'
 import { isDrink, isEntry, isGoal } from '../backup'
 import { loadCards, type Card } from '../cloud/cards'
@@ -53,6 +54,8 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
   const [date, setDate] = useState(today)
   const [data, setData] = useState<Data>()
   const [error, setError] = useState('')
+  /** Telt op bij opnieuw proberen. */
+  const [round, setRound] = useState(0)
   const [card, setCard] = useState<Card>()
   const [recent, setRecent] = useState<LogEntry[]>()
   const [details, setDetails] = useState(false)
@@ -71,7 +74,7 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
     return () => {
       current = false
     }
-  }, [id])
+  }, [id, round])
   const week = recent?.length ? weekSummary(recent, today()) : undefined
 
   useEffect(() => {
@@ -104,7 +107,7 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
     return () => {
       current = false
     }
-  }, [id, date])
+  }, [id, date, round])
 
   const move = (days: number) => setDate(addDays(date, days))
   const day = data?.date === date ? data : undefined
@@ -124,6 +127,12 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
         {card?.bio && <p className="muted">{card.bio}</p>}
       </div>
 
+      {!recent && !error && (
+        <>
+          <h3>Laatste 7 dagen</h3>
+          <Skeleton kind="stats" />
+        </>
+      )}
       {week && week.logged > 0 && (
         <>
           <h3>Laatste 7 dagen</h3>
@@ -172,13 +181,9 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
 
       <DateNav date={date} logged={(recent ?? []).map((e) => e.date)} onDate={setDate} onStep={move} />
 
-      {error && (
-        <p className="errors" role="alert">
-          {error}
-        </p>
-      )}
-      {!error && !day && <Skeleton day rows={3} />}
-      {day && !day.shares && <p className="card">{username} deelt het dagboek niet met jou.</p>}
+      {error && <Failed reason={error} onRetry={() => setRound(round + 1)} />}
+      {!error && !day && <Skeleton kind="day" rows={3} net />}
+      {day && !day.shares && <Empty title="Dit dagboek is privé">{username} deelt het dagboek niet met jou.</Empty>}
       {day?.shares && userId && <ReactTo key={`${id}-${date}`} owner={id} userId={userId} date={date} />}
       {day?.shares && (
         <div key={date} className="slide">

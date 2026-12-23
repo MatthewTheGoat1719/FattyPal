@@ -209,6 +209,12 @@ Gratis: geen betaalde diensten, geen Mac.
   met dezelfde kopkaart als het dagscherm (src/ui/ScreenHead.tsx); Producten, Vrienden
   en Account hebben ook het logo bovenaan. Nieuwe schermen dus ook met ScreenHead.
   Vloeiende hoeken (corner-shape) werken pas vanaf iOS 27.3; daarvoor gewoon rond.
+- Versie 8.1 (verzoek van de gebruiker op 2026-12-23): laadvlakken in de vorm en maat van
+  wat er komt (src/ui/Skeleton.tsx, per soort: dag, producten, vrienden, profiel...), zodat
+  niets verspringt. Het opstartscherm (src/ui/StartShell.tsx) komt bij het bouwen in
+  index.html. Na 8 seconden staat erbij dat het lang duurt. Leeg en mislukt hebben een
+  eigen blok met het varken (src/ui/Empty.tsx), bij mislukt met "Probeer opnieuw". Nieuwe
+  schermen die iets ophalen dus ook: laden, leeg en mislukt.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.

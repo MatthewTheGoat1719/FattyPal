@@ -1,11 +1,23 @@
 import react from '@vitejs/plugin-react'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { StartShell } from './src/ui/StartShell'
 
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version) },
   plugins: [
     react(),
+    {
+      // Het laadscherm staat al in de pagina zelf, zodat je bij het openen nooit naar een leeg scherm kijkt.
+      name: 'laadscherm',
+      transformIndexHtml(html) {
+        const empty = '<div id="root"></div>'
+        if (!html.includes(empty)) throw new Error('index.html: plek voor het laadscherm niet gevonden')
+        return html.replace(empty, `<div id="root">${renderToStaticMarkup(createElement(StartShell))}</div>`)
+      },
+    },
     VitePWA({
       registerType: 'autoUpdate',
       // bls.json en winkel.txt horen erbij, zodat zoeken ook zonder internet werkt; het is groter dan de standaardgrens van 2 MB.

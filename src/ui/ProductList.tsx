@@ -1,4 +1,5 @@
 import { useDeferredValue, useState } from 'react'
+import { Empty } from './Empty'
 import { Skeleton } from './Skeleton'
 import { SOURCE_LABELS, STATE_LABELS, type Product } from '../domain/product'
 import { searchProducts } from '../domain/search'
@@ -114,7 +115,8 @@ export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, t
               {list(group.items)}
             </section>
           ))}
-      {searching && (bls ? <ShopResults query={wanted} products={products ?? []} used={used} found={found} list={list} /> : <Skeleton />)}
+      {searching && (bls ? <ShopResults query={wanted} products={products ?? []} used={used} found={found} list={list} /> : <Skeleton kind="foods" rows={5} label="De voedingsdatabase wordt geladen…" />)}
+      {!searching && !products && <Skeleton kind="foods" rows={5} />}
       {!searching && found.length > 0 && (
         <>
           <h3>Mijn producten</h3>
@@ -128,7 +130,7 @@ export function ProductList({ shared = [], used, products, bls, onAdd, onOpen, t
         </>
       )}
       {!searching && products && found.length === 0 && shortcuts.every((g) => g.items.length === 0) && (
-        <p className="muted">Je eigen producten en recepten komen hier te staan.</p>
+        <Empty title="Nog niets van jezelf">Maak hierboven een product of recept. Daarna staat het hier.</Empty>
       )}
     </>
   )

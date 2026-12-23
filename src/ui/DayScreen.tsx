@@ -25,6 +25,8 @@ import { Thumb } from './photos'
 interface Props {
   date: string
   entries: LogEntry[] | undefined
+  /** De app is net geopend: er is nog niets geladen. */
+  starting: boolean
   goals: Goal[]
   session: Session
   /** Datums van deze week waarop iets is gelogd. */
@@ -116,7 +118,7 @@ export function DayScreen(props: Props) {
 
       {props.session.userId && <Reactions key={`reacties-${date}`} userId={props.session.userId} date={date} />}
 
-      {!installed() && !props.session.userId && (
+      {!installed() && props.session.userId === null && (
         <p className="note">Niet ingelogd: je dagboek staat alleen in deze browser.</p>
       )}
       {props.session.userId && !noticed && (
@@ -140,7 +142,7 @@ export function DayScreen(props: Props) {
         </div>
       )}
 
-      <Handoff loading={!entries} skeleton={<Skeleton day rows={4} />}>
+      <Handoff loading={!entries} skeleton={<Skeleton kind="day" rows={4} now={props.starting} />}>
       {totals && entries && (
         <div key={date} className={direction > 0 ? 'slide' : direction < 0 ? 'slide previous' : undefined}>
           <Overview entries={entries} totals={totals} goals={goals} />
