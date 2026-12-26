@@ -224,6 +224,11 @@ Gratis: geen betaalde diensten, geen Mac.
   berichten". Grappen gaan nooit over minder eten, vasten of goedmaken.
   Een aangetikte melding opent waar die over gaat (src/lib/tapped.ts leest het kenmerk van de
   melding): maaltijd = toevoegen, berichtje = die dag, varken = die dag van je vriend.
+- Versie 9.0.1: Safari (WebKit) geeft "Unable to open cursor" als je unieke waarden opvraagt
+  en er niets is; de app opende daardoor niet na opnieuw installeren of bij een lege week.
+  Dus nooit uniqueKeys() of distinct() van Dexie. Een opslagfout wordt twee keer vanzelf
+  opnieuw geprobeerd en toont dan de echte fout. Chromium heeft deze fout niet: test opslag
+  ook in WebKit (apt: webkit2gtk-driver, MiniBrowser onder Xvfb).
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.

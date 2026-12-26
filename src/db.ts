@@ -104,9 +104,15 @@ export async function listFavorites(): Promise<string[]> {
   return (await db.favorites.toArray()).map((f) => f.id)
 }
 
+/**
+ * Niet uniqueKeys() of distinct() van Dexie gebruiken: Safari (WebKit) geeft bij
+ * een unieke cursor zonder resultaat "Unable to open cursor" in plaats van niets.
+ */
+const unique = (keys: unknown[]) => [...new Set(keys as string[])]
+
 /** Datums in dit bereik waarop iets is gelogd. */
 export async function loggedDates(from: string, to: string): Promise<string[]> {
-  return (await db.entries.where('date').between(from, to, true, true).uniqueKeys()) as string[]
+  return unique(await db.entries.where('date').between(from, to, true, true).keys())
 }
 
 export async function listPhotos(): Promise<Map<string, string>> {
@@ -130,7 +136,7 @@ export const saveDrinkSettings = (settings: DrinkSettings) => db.settings.put({ 
 
 /** Alle datums waarop er eten in het dagboek staat. */
 export async function entryDates(): Promise<string[]> {
-  return (await db.entries.orderBy('date').uniqueKeys()) as string[]
+  return unique(await db.entries.orderBy('date').keys())
 }
 
 export const listPhrases = async () => new Map((await db.phrases.toArray()).map((p) => [p.word, p.productId]))

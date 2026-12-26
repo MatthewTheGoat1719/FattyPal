@@ -1,4 +1,5 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Failed } from './ui/Empty'
 import { Skeleton } from './ui/Skeleton'
 import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds, listDrinks, getDrinkSettings, saveDrinkSettings, entryDates, listPhrases, listUnitWeights, pigDates } from './db'
 import { addDays, today, weekOf } from './domain/dates'
@@ -86,6 +87,9 @@ export function App() {
   const [shop, setShop] = useState<Shop | null>()
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
+  /** De opslag gaf ook na opnieuw proberen een fout. */
+  const [unreadable, setUnreadable] = useState('')
+  const retries = useRef(0)
   const [notice, setNotice] = useState<Notice>()
   const closeNotice = useCallback(() => setNotice(undefined), [])
   /** Waar je op het dagscherm stond toen je een venster opende. */
@@ -133,6 +137,8 @@ export function App() {
     ])
       .then(([p, entries, before, g, latest, f, days, w, b, u, others, pictures, drinks, settings, dates, words, perUnit, pigDays]) => {
         if (!current) return
+        retries.current = 0
+        setUnreadable('')
         setProducts(p)
         setDay({ date, entries, before, drinks })
         setDrinkSettings(settings)
@@ -150,11 +156,19 @@ export function App() {
         setPhotos(pictures)
         setShared(others.sort((a, b) => a.name.localeCompare(b.name, 'nl')))
       })
-      .catch(() => setError('De opslag op dit toestel kan niet worden gelezen.'))
+      .catch((problem: Error) => {
+        if (!current) return
+        // iOS raakt de verbinding met de opslag soms kwijt; opnieuw openen helpt dan meestal.
+        if (retries.current < 2) {
+          retries.current += 1
+          db.close({ disableAutoOpen: false })
+          setTimeout(reload, 400)
+        } else setUnreadable(`${problem.name}: ${problem.message}`.split('\n')[0].slice(0, 120))
+      })
     return () => {
       current = false
     }
-  }, [date, version])
+  }, [date, version, reload])
 
   useEffect(() => {
     // De scanner alvast ophalen, dan opent hij straks zonder wachten.
@@ -650,7 +664,20 @@ export function App() {
       {/* Onder een venster is het dagscherm niet te bedienen. */}
       {/* De sleutel laat elk ander scherm zacht binnenkomen. */}
       <div key={popup ? 'day' : screen.name} className={opening.current ? 'screen opening' : 'screen'} inert={popup}>
-        {popup ? dayScreen() : content()}
+        {unreadable && screen.name === 'day' ? (
+          <Failed
+            reason={`De opslag op dit toestel kan niet worden gelezen (${unreadable}). Blijft dit zo, start dan je telefoon opnieuw op. Verwijder de app niet: wat nog niet is gesynchroniseerd, ben je dan kwijt.`}
+            onRetry={() => {
+              retries.current = 0
+              setUnreadable('')
+              reload()
+            }}
+          />
+        ) : popup ? (
+          dayScreen()
+        ) : (
+          content()
+        )}
       </div>
       {popup && (
         <Popup step={screen.name} handleOnly={screen.name === 'productForm' || screen.name === 'sentence'} onClose={() => go({ name: 'day' })}>
