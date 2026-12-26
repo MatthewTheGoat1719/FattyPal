@@ -529,6 +529,53 @@ describe('meldingen', () => {
     await db.exec(`update public.profiles set is_admin = false where id = '${MARK}'`)
   })
 
+  it('meldt een varkensdag aan vrienden, één keer, met tijd om het terug te draaien', async () => {
+    const day = (shift) => `((now() at time zone 'Europe/Amsterdam')::date - ${shift})`
+    const set = (uid, shift) => user(uid, `insert into public.pigs (date) values (${day(shift)}) on conflict (user_id, date) do update set date = excluded.date`)
+    const later = () => db.exec("update public.push_queue set send_at = now() where sent_at is null")
+    const [lies] = (await db.query('select username from public.profiles where id = $1', [LIES])).rows
+    await take()
+
+    // Teruggedraaid binnen de halve minuut: niemand merkt iets.
+    await set(LIES, 0)
+    expect(await take()).toEqual([])
+    await user(LIES, `delete from public.pigs where date = ${day(0)}`)
+    await later()
+    expect(await take()).toEqual([])
+
+    await set(LIES, 0)
+    await set(LIES, 0)
+    await later()
+    expect(await take()).toEqual([{ endpoint: 'https://web.push.apple.com/kees', title: '🐷 Varkensalarm', body: `${lies.username} is een vet varken geweest.` }])
+    // Weghalen en opnieuw zetten geeft geen tweede melding.
+    await user(LIES, `delete from public.pigs where date = ${day(0)}`)
+    await set(LIES, 0)
+    await later()
+    expect(await take()).toEqual([])
+
+    // Een oude dag (bijvoorbeeld uit een back-up) meldt niets.
+    await set(LIES, 2)
+    await later()
+    expect(await take()).toEqual([])
+    // Los uit te zetten.
+    await user(KEES, 'update public.push_settings set pigs = false')
+    await set(LIES, 1)
+    await later()
+    expect(await take()).toEqual([])
+    await user(KEES, 'update public.push_settings set pigs = true')
+  })
+
+  it('laat een varkensdag alleen aan vrienden zien, en alleen door jezelf zetten', async () => {
+    expect(await user(KEES, `select user_id from public.pigs where user_id = '${LIES}'`)).toHaveLength(3)
+    await expect(user(KEES, `insert into public.pigs (user_id, date) values ('${LIES}', '2026-01-01')`)).rejects.toThrow(/row-level security/)
+    await user(KEES, `delete from public.pigs where user_id = '${LIES}'`)
+    expect((await db.query('select * from public.pigs')).rows).toHaveLength(3)
+    await expect(as('anon', '', 'select * from public.pigs')).rejects.toThrow(/permission denied/)
+    await db.exec("update public.friendships set status = 'pending'")
+    expect(await user(KEES, 'select * from public.pigs')).toHaveLength(0)
+    await db.exec("update public.friendships set status = 'accepted'")
+  })
+
   it('geeft een toestel aan wie er het laatst inlogt, en ruimt op', async () => {
     await register2(LIES, 'https://web.push.apple.com/kees')
     expect(await user(KEES, 'select * from public.push_devices')).toHaveLength(0)

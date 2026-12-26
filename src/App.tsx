@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Skeleton } from './ui/Skeleton'
-import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds, listDrinks, getDrinkSettings, saveDrinkSettings, entryDates, listPhrases, listUnitWeights } from './db'
+import { db, latestEntries, listEntries, listFavorites, listProducts, listPhotos, savePhoto, loggedDates, saveGoals, getBody, listWeights, saveBody, usedProductIds, listDrinks, getDrinkSettings, saveDrinkSettings, entryDates, listPhrases, listUnitWeights, pigDates } from './db'
 import { addDays, today, weekOf } from './domain/dates'
 import { blsToProduct, type BlsFood } from './domain/bls'
 import { parseShop, type Shop } from './domain/shop'
@@ -24,12 +24,15 @@ import { MagneticButton } from './ui/MagneticButton'
 import { Icon, type IconName } from './ui/Icons'
 import { ProductFormScreen } from './ui/ProductFormScreen'
 import { ProductList } from './ui/ProductList'
+import { PigConfirm } from './ui/PigDay'
 import { Popup } from './ui/Popup'
 import { PushPrompt } from './ui/PushPrompt'
 import { PhotosContext } from './ui/photos'
 import { ProductView } from './ui/ProductView'
 import { FriendsScreen } from './ui/FriendsScreen'
+import { supabase } from './cloud/client'
 import { useSession } from './cloud/useSession'
+import { onTap, type TapTarget } from './lib/tapped'
 import { OTHER_ACCOUNT, useSync } from './cloud/useSync'
 import { forgetVault } from './cloud/vault'
 import { FriendDay } from './ui/FriendDay'
@@ -57,7 +60,7 @@ type Screen =
   | { name: Tab; section?: 'backup' | 'sharing' }
   | { name: 'goals' }
   | { name: 'weight' }
-  | { name: 'friend'; id: string; username: string }
+  | { name: 'friend'; id: string; username: string; date?: string }
   | { name: 'details' }
   | { name: 'productForm'; product?: Product; target?: Target; barcode?: string }
   | { name: 'scan'; target?: Target }
@@ -97,6 +100,8 @@ export function App() {
   const [used, setUsed] = useState<ReadonlySet<string>>(new Set<string>())
   const [weights, setWeights] = useState<Weight[]>([])
   const [body, setBody] = useState<Body>({})
+  const [pigs, setPigs] = useState<string[]>([])
+  const [pigAsk, setPigAsk] = useState(false)
   const reload = useCallback(() => setVersion((v) => v + 1), [])
   const session = useSession()
   const [shared, setShared] = useState<Product[]>([])
@@ -124,8 +129,9 @@ export function App() {
       entryDates(),
       listPhrases(),
       listUnitWeights(),
+      pigDates(),
     ])
-      .then(([p, entries, before, g, latest, f, days, w, b, u, others, pictures, drinks, settings, dates, words, perUnit]) => {
+      .then(([p, entries, before, g, latest, f, days, w, b, u, others, pictures, drinks, settings, dates, words, perUnit, pigDays]) => {
         if (!current) return
         setProducts(p)
         setDay({ date, entries, before, drinks })
@@ -138,6 +144,7 @@ export function App() {
         setPhrases(words)
         setUnitWeights(perUnit)
         setWeights(w)
+        setPigs(pigDays)
         setBody(b)
         setUsed(u)
         setPhotos(pictures)
@@ -264,6 +271,39 @@ export function App() {
       `${entry.name} gewist`,
     )
 
+  /** Noemt deze dag een varkensdag, of haalt dat weg. Vrienden horen het via syncAll. */
+  function setPig(on: boolean) {
+    const pigDay = { date, createdAt: new Date().toISOString() }
+    const add = () => db.pigs.put(pigDay)
+    const remove = () => db.pigs.delete(date)
+    setPigAsk(false)
+    // De schandkaart staat bovenaan.
+    if (on) window.scrollTo({ top: 0, behavior: 'smooth' })
+    return on
+      ? storeUndoable(add, remove, 'Knor! Genoteerd.')
+      : storeUndoable(remove, add, 'Het varken is weg')
+  }
+
+  /** Een aangetikte melding opent waar die over gaat. */
+  async function openTapped(target: TapTarget) {
+    // Een half ingevuld formulier niet weggooien.
+    if (['productForm', 'recipe', 'sentence'].includes(previousScreen.current.name)) return
+    setPigAsk(false)
+    if (target.to === 'friends') return go({ name: 'friends' })
+    if (target.to === 'friend') {
+      const { data } = await supabase().from('profiles').select('username').eq('id', target.id).maybeSingle()
+      return go(data ? { name: 'friend', id: target.id, username: data.username, date: target.date } : { name: 'friends' })
+    }
+    const at = target.date ?? today()
+    setPickedDate(at === today() ? null : at)
+    go(target.to === 'add' ? { name: 'pick', target: { date: at, meal: target.meal } } : { name: 'day' })
+  }
+  const tapped = useRef(openTapped)
+  useEffect(() => {
+    tapped.current = openTapped
+  })
+  useEffect(() => onTap((target) => void tapped.current(target)), [])
+
   const entries = day?.date === date ? day.entries : undefined
 
   const view = (product: Product) =>
@@ -345,6 +385,9 @@ export function App() {
               )
             }
             onDelete={(entry) => void deleteEntry(entry)}
+            pigs={pigs}
+            onPig={() => setPigAsk(true)}
+            onPigUndo={() => void setPig(false)}
             onDeleteDrink={(id) => void store(() => db.drinks.delete(id), { name: 'day' })}
             backupDue={backupDue(
               localStorage.getItem(LAST_BACKUP_KEY),
@@ -372,7 +415,9 @@ export function App() {
       case 'friend':
         return (
           <FriendDay
+            key={`${screen.id}-${screen.date}`}
             id={screen.id}
+            startDate={screen.date}
             userId={session.userId ?? undefined}
             username={screen.username}
             shared={shared}
@@ -614,7 +659,10 @@ export function App() {
       )}
       </PhotosContext>
       </ShopContext>
-      {session.userId && <PushPrompt key={session.userId} userId={session.userId} quiet={popup || screen.name !== 'day'} />}
+      {session.userId && <PushPrompt key={session.userId} userId={session.userId} quiet={popup || pigAsk || screen.name !== 'day'} />}
+      {pigAsk && !popup && screen.name === 'day' && (
+        <PigConfirm username={session.userId ? session.profile?.username : undefined} onYes={() => void setPig(true)} onClose={() => setPigAsk(false)} />
+      )}
       {notice && !popup && <Toast notice={notice} onClose={closeNotice} />}
       {tabs && (
         <Glide as="nav">

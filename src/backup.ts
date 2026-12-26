@@ -1,4 +1,4 @@
-import { db, type DayNote, type Photo } from './db'
+import { db, type DayNote, type Photo, type PigDay } from './db'
 import { isPhoto } from './cloud/cards'
 import { isCaffeine, isVolume, type Drink, type DrinkSettings } from './domain/drinks'
 import { isHeightValue, isWeightValue, type Body, type Weight } from './domain/body'
@@ -30,6 +30,8 @@ export interface Backup {
   /** Ontbreken in back-ups van vóór versie 3.9. */
   phrases?: { word: string; productId: string }[]
   weightsPerUnit?: { id: string; grams: number }[]
+  /** Ontbreekt in back-ups van vóór versie 9.0. */
+  pigs?: PigDay[]
 }
 
 export async function createBackup(now = new Date()): Promise<Backup> {
@@ -49,6 +51,7 @@ export async function createBackup(now = new Date()): Promise<Backup> {
     settings: await db.settings.toArray(),
     phrases: await db.phrases.toArray(),
     weightsPerUnit: await db.weightsPerUnit.toArray(),
+    pigs: await db.pigs.toArray(),
   }))
 }
 
@@ -68,11 +71,12 @@ const isPortions: Check = (v) => Array.isArray(v) && v.every((p) => matches(p, {
 const isBasis: Check = (v) => v === 'g' || v === 'ml'
 
 const food = { name: isText, brand: isText, source: oneOf(SOURCE_LABELS), basis: isBasis, portions: isPortions }
+const isDate: Check = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
 const entryShape = {
   ...food,
   id: isText,
   productId: isText,
-  date: (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v),
+  date: isDate,
   meal: oneOf(MEALS),
   quantity: isAmount,
   unit: isText,
@@ -154,6 +158,9 @@ export function parseBackup(text: string): Backup {
   ) {
     throw new Error('Dit back-upbestand is beschadigd. Er is niets veranderd.')
   }
+  if (data.pigs !== undefined && !valid(data.pigs, { date: isDate, createdAt: isText })) {
+    throw new Error('Dit back-upbestand is beschadigd. Er is niets veranderd.')
+  }
   return data as unknown as Backup
 }
 
@@ -173,6 +180,7 @@ export async function restoreBackup(backup: Backup): Promise<void> {
     await db.settings.bulkAdd(backup.settings ?? [])
     await db.phrases.bulkAdd(backup.phrases ?? [])
     await db.weightsPerUnit.bulkAdd(backup.weightsPerUnit ?? [])
+    await db.pigs.bulkAdd(backup.pigs ?? [])
   })
 }
 

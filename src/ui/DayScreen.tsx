@@ -4,6 +4,7 @@ import { Skeleton } from './Skeleton'
 import { addDays, today } from '../domain/dates'
 import type { Drink, DrinkSettings } from '../domain/drinks'
 import type { Goal } from '../domain/goals'
+import { canPig } from '../domain/pig'
 import { dayTotals, entryNutrients, MEALS, type LogEntry, type Meal } from '../domain/log'
 import { valueText } from '../lib/amount'
 import { quantityText } from '../lib/quantity'
@@ -19,6 +20,7 @@ import { Logo } from './Logo'
 import { Macros } from './Macros'
 import { MealCard } from './MealCard'
 import { Overview } from './Overview'
+import { PigCard, Snout } from './PigDay'
 import { Reactions } from './Reactions'
 import { Thumb } from './photos'
 
@@ -48,6 +50,10 @@ interface Props {
   drinkSettings: DrinkSettings
   onDrink: (drink: Drink) => void
   onDeleteDrink: (id: string) => void
+  /** Dagen waarop je een vet varken was. */
+  pigs: string[]
+  onPig: () => void
+  onPigUndo: () => void
 }
 
 /** Lege maaltijden na elkaar delen één kaart; de volgorde blijft. */
@@ -70,6 +76,7 @@ export function DayScreen(props: Props) {
   const [slide, setSlide] = useState({ to: date, direction: 0 })
   const direction = slide.to === date ? slide.direction : 0
   const totals = entries && dayTotals(entries)
+  const pig = props.pigs.includes(date)
   const [noticed, setNoticed] = useState(() => localStorage.getItem(SYNC_NOTICE_KEY) === '1')
 
   const show = (next: string) => {
@@ -92,7 +99,7 @@ export function DayScreen(props: Props) {
   )
 
   return (
-    <Swipe className="day" onStep={move}>
+    <Swipe className={pig ? 'day pigday' : 'day'} onStep={move}>
       <DailyPost
         key={`bericht-${date}`}
         date={date}
@@ -112,6 +119,7 @@ export function DayScreen(props: Props) {
       <DateNav
         date={date}
         logged={props.logged}
+        pigs={props.pigs}
         onDate={show}
         onStep={move}
       />
@@ -145,11 +153,18 @@ export function DayScreen(props: Props) {
       <Handoff loading={!entries} skeleton={<Skeleton kind="day" rows={4} now={props.starting} />}>
       {totals && entries && (
         <div key={date} className={direction > 0 ? 'slide' : direction < 0 ? 'slide previous' : undefined}>
-          <Overview entries={entries} totals={totals} goals={goals} />
+          {pig && <PigCard date={date} onUndo={props.onPigUndo} />}
+          <Overview entries={entries} totals={totals} goals={goals} pig={pig} />
           <button className="card allnutrients" onClick={props.onDetails}>
             Alle voedingsstoffen
             <span aria-hidden="true">›</span>
           </button>
+          {!pig && canPig(date, today()) && (
+            <button className="pigbutton" onClick={props.onPig}>
+              <Snout />
+              Ik ben een dik varken geweest
+            </button>
+          )}
 
           {mealGroups(entries).map((group) => {
             const meal = group[0]

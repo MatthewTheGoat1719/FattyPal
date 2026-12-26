@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Empty, Failed } from './Empty'
 import { Skeleton } from './Skeleton'
 import { isDrink, isEntry, isGoal } from '../backup'
@@ -23,6 +23,7 @@ import { Icon } from './Icons'
 import { Macros } from './Macros'
 import { MealCard } from './MealCard'
 import { Overview } from './Overview'
+import { PigCard } from './PigDay'
 import { Swipe } from './Swipe'
 import { TakeOver } from './TakeOver'
 import { Thumb } from './photos'
@@ -34,6 +35,7 @@ interface Data {
   entries: LogEntry[]
   goals: Goal[]
   drinks: Drink[]
+  pigs: string[]
 }
 
 interface Props {
@@ -41,6 +43,8 @@ interface Props {
   /** Je eigen account, om te kunnen reageren. */
   userId: string | undefined
   username: string
+  /** Dag om mee te openen, bijvoorbeeld na een melding. */
+  startDate?: string
   /** Gedeelde producten en recepten van iedereen; hier gefilterd op deze vriend. */
   shared: Product[]
   onProduct: (product: Product) => void
@@ -50,8 +54,8 @@ interface Props {
 }
 
 /** Het profiel van een vriend: alleen kijken. */
-export function FriendDay({ id, userId, username, shared, onProduct, onBack, onTake }: Props) {
-  const [date, setDate] = useState(today)
+export function FriendDay({ id, userId, username, startDate, shared, onProduct, onBack, onTake }: Props) {
+  const [date, setDate] = useState(startDate ?? today)
   const [data, setData] = useState<Data>()
   const [error, setError] = useState('')
   /** Telt op bij opnieuw proberen. */
@@ -86,7 +90,8 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
       supabase().from('entries').select('data').eq('user_id', id).eq('date', date),
       supabase().from('shared_goals').select('data').eq('user_id', id).maybeSingle(),
       supabase().from('drinks').select('data').eq('user_id', id).eq('date', date),
-    ]).then(([access, goalAccess, entries, goals, drinks]) => {
+      supabase().from('pigs').select('date').eq('user_id', id),
+    ]).then(([access, goalAccess, entries, goals, drinks, pigs]) => {
       if (!current) return
       const failed = access.error ?? goalAccess.error ?? entries.error ?? goals.error
       if (failed) return setError(authMessage(failed.message))
@@ -102,6 +107,7 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
         goals: Array.isArray(goals.data?.data) ? (goals.data.data as Goal[]).filter(isGoal) : [],
         // Een fout hier (tabel nog niet aangemaakt) houdt de rest niet tegen.
         drinks: (drinks.data ?? []).map((row) => row.data as Drink).filter(isDrink),
+        pigs: (pigs.data ?? []).map((row) => String(row.date)),
       })
     })
     return () => {
@@ -109,15 +115,26 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
     }
   }, [id, date, round])
 
+  // Na een melding meteen bij die dag, niet bovenaan het profiel. Pas als alles erboven er staat.
+  const dayTop = useRef<HTMLDivElement>(null)
+  const jumped = useRef(!startDate)
+  const complete = Boolean(data && recent)
+  useEffect(() => {
+    if (!complete || jumped.current) return
+    jumped.current = true
+    dayTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [complete])
+
   const move = (days: number) => setDate(addDays(date, days))
   const day = data?.date === date ? data : undefined
+  const pig = data?.pigs.includes(date) ?? false
 
   if (details && day) {
     return <DetailsScreen date={date} entries={day.entries} goals={day.goals} onBack={() => setDetails(false)} />
   }
 
   return (
-    <Swipe className="day" onStep={move}>
+    <Swipe className={pig ? 'day pigday' : 'day'} onStep={move}>
       <header>
         <button onClick={onBack}>‹ Vrienden</button>
       </header>
@@ -179,15 +196,17 @@ export function FriendDay({ id, userId, username, shared, onProduct, onBack, onT
         </details>
       )}
 
-      <DateNav date={date} logged={(recent ?? []).map((e) => e.date)} onDate={setDate} onStep={move} />
+      <div ref={dayTop} className="daytop" />
+      <DateNav date={date} logged={(recent ?? []).map((e) => e.date)} pigs={data?.pigs ?? []} onDate={setDate} onStep={move} />
 
       {error && <Failed reason={error} onRetry={() => setRound(round + 1)} />}
       {!error && !day && <Skeleton kind="day" rows={3} net />}
+      {day && pig && <PigCard date={date} name={username} />}
       {day && !day.shares && <Empty title="Dit dagboek is privé">{username} deelt het dagboek niet met jou.</Empty>}
       {day?.shares && userId && <ReactTo key={`${id}-${date}`} owner={id} userId={userId} date={date} />}
       {day?.shares && (
         <div key={date} className="slide">
-          <Overview entries={day.entries} totals={dayTotals(day.entries)} goals={day.goals} />
+          <Overview entries={day.entries} totals={dayTotals(day.entries)} goals={day.goals} pig={pig} />
           <button className="card allnutrients" onClick={() => setDetails(true)}>
             Alle voedingsstoffen
             <span aria-hidden="true">›</span>

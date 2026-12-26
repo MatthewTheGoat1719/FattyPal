@@ -119,6 +119,15 @@ export function PushSettings({ userId }: { userId: string }) {
         <input type="checkbox" checked={settings.friends} onChange={(e) => change({ ...settings, friends: e.target.checked })} />
       </label>
       <p className="muted">Bij een berichtje, duimpje of vriendschapsverzoek, en bij een bericht van de maker.</p>
+      {settings.friends && (
+        <>
+          <label className="row switch">
+            <span>Varkensalarm</span>
+            <input type="checkbox" checked={settings.pigs !== false} onChange={(e) => change({ ...settings, pigs: e.target.checked })} />
+          </label>
+          <p className="muted">Als een vriend een vet varken is geweest.</p>
+        </>
+      )}
       <div className="buttons">
         <button
           type="button"

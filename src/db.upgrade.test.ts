@@ -17,6 +17,7 @@ const RELEASED: Record<number, Record<string, string>> = {
   8: { drinks: 'id, date', settings: 'key' },
   9: { phrases: 'word', weightsPerUnit: 'id' },
   10: { syncState: 'key' },
+  11: { pigs: 'date' },
 }
 
 const keyOf = (schema: string) => schema.split(',')[0]
@@ -34,6 +35,19 @@ describe('bijwerken van de app', () => {
     const db = new FattyPalDb()
     await db.open()
     for (const { name, row } of filled) expect(await db.table(name).toArray()).toEqual([row])
+    db.close()
+  })
+
+  it('haalt na een nieuwe tabel alles nog eens op, zodat er niets wordt gemist', async () => {
+    await Dexie.delete('fattypal')
+    const old = new Dexie('fattypal')
+    for (let v = 1; v <= 10; v++) old.version(v).stores(RELEASED[v])
+    await old.open()
+    await old.table('syncState').add({ key: 'vault', owner: 'ik', cursor: '2026-12-26T10:00:00.000Z', base: { 'entries/x': 'a' } })
+    old.close()
+
+    const db = new FattyPalDb()
+    expect(await db.syncState.get('vault')).toEqual({ key: 'vault', owner: 'ik', cursor: new Date(0).toISOString(), base: { 'entries/x': 'a' } })
     db.close()
   })
 

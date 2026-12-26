@@ -7,12 +7,14 @@ interface Props {
   date: string
   /** Datums waarop iets is gelogd. */
   logged: string[]
+  /** Datums met een varken erop. */
+  pigs: string[]
   onDate: (date: string) => void
   onStep: (days: number) => void
 }
 
 /** Datum met pijlen en de week eronder; hetzelfde voor jou en voor vrienden. */
-export function DateNav({ date, logged, onDate, onStep }: Props) {
+export function DateNav({ date, logged, pigs, onDate, onStep }: Props) {
   const title = dateTitle(date)
   return (
     <>
@@ -32,9 +34,9 @@ export function DateNav({ date, logged, onDate, onStep }: Props) {
         {weekOf(date).map((day) => (
           <button
             key={day}
-            aria-label={dateLabel(day)}
+            aria-label={pigs.includes(day) ? `${dateLabel(day)}, varkensdag` : dateLabel(day)}
             aria-current={day === date ? 'date' : undefined}
-            className={[day === today() && 'now', logged.includes(day) && 'logged'].filter(Boolean).join(' ')}
+            className={[day === today() && 'now', logged.includes(day) && 'logged', pigs.includes(day) && 'pig'].filter(Boolean).join(' ')}
             onClick={() => onDate(day)}
           >
             <span>{weekday.format(new Date(`${day}T12:00:00`))}</span>

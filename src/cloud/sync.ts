@@ -5,9 +5,9 @@ import { supabase } from './client'
 import { isPhoto } from './cards'
 import { planSync, withPhoto, type Uploaded } from './plan'
 
-type Table = 'entries' | 'foods' | 'drinks'
+type Table = 'entries' | 'foods' | 'drinks' | 'pigs'
 
-const PREFIX = { entries: 'online', foods: 'foods', drinks: 'drinks' } as const
+const PREFIX = { entries: 'online', foods: 'foods', drinks: 'drinks', pigs: 'pigs' } as const
 const key = (table: Table, userId: string) => `fattypal-${PREFIX[table]}-${userId}`
 
 /** De tabel bestaat pas na het opnieuw uitvoeren van schema.sql. */
@@ -43,6 +43,9 @@ export function syncAll(sharing: Sharing): Promise<boolean> {
       await upload('entries', userId, await db.entries.toArray(), (e) => ({ user_id: userId, id: e.id, date: e.date, data: e }))
       await upload('drinks', userId, await db.drinks.toArray(), (d) => ({ user_id: userId, id: d.id, date: d.date, data: d })).catch(unlessMissing)
     }
+    // Staat los van het dagboek delen: wie op de knop drukt, vertelt het aan al zijn vrienden.
+    const pigs = (await db.pigs.toArray()).map((p) => ({ id: p.date }))
+    await upload('pigs', userId, pigs, (p) => ({ user_id: userId, date: p.id })).catch(unlessMissing)
     if (sharing.goals) {
       const { error } = await supabase().from('shared_goals').upsert({ user_id: userId, data: await db.goals.toArray() })
       if (error) throw error
@@ -72,9 +75,10 @@ async function upload<T extends { id: string }>(table: Table, userId: string, it
     save()
   }
   const owner = table === 'foods' ? 'owner' : 'user_id'
+  const id = table === 'pigs' ? 'date' : 'id'
   for (let i = 0; i < remove.length; i += 100) {
     const part = remove.slice(i, i + 100)
-    const { error } = await supabase().from(table).delete().eq(owner, userId).in('id', part)
+    const { error } = await supabase().from(table).delete().eq(owner, userId).in(id, part)
     if (error) throw error
     for (const id of part) delete uploaded[id]
     save()

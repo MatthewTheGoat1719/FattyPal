@@ -17,6 +17,11 @@ export interface Photo {
   data: string
 }
 
+export interface PigDay {
+  date: string
+  createdAt: string
+}
+
 export interface SyncState {
   key: 'vault'
   owner: string
@@ -41,6 +46,8 @@ export class FattyPalDb extends Dexie {
   phrases!: Table<{ word: string; productId: string }, string>
   /** Gewicht van één stuk of portie, per product. */
   weightsPerUnit!: Table<{ id: string; grams: number }, string>
+  /** Dagen waarop je jezelf een vet varken noemde. */
+  pigs!: Table<PigDay, string>
   /** Wat als laatste gelijk was met de server; staat bewust bij de gegevens zelf. */
   syncState!: Table<SyncState, string>
 
@@ -57,6 +64,10 @@ export class FattyPalDb extends Dexie {
     this.version(8).stores({ drinks: 'id, date', settings: 'key' })
     this.version(9).stores({ phrases: 'word', weightsPerUnit: 'id' })
     this.version(10).stores({ syncState: 'key' })
+    // Een toestel met een oudere versie sloeg deze tabel bij het ophalen over: alles nog eens nalopen.
+    this.version(11)
+      .stores({ pigs: 'date' })
+      .upgrade((tx) => tx.table('syncState').where('key').equals('vault').modify({ cursor: new Date(0).toISOString() }))
   }
 }
 
@@ -125,6 +136,8 @@ export async function entryDates(): Promise<string[]> {
 export const listPhrases = async () => new Map((await db.phrases.toArray()).map((p) => [p.word, p.productId]))
 
 export const listUnitWeights = async () => new Map((await db.weightsPerUnit.toArray()).map((w) => [w.id, w.grams]))
+
+export const pigDates = async () => (await db.pigs.toArray()).map((p) => p.date)
 
 export const listWeights = () => db.weights.orderBy('at').toArray()
 

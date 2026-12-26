@@ -14,12 +14,31 @@ self.addEventListener('push', (event) => {
     }),
   )
 })
+
+/** Klaarleggen welke melding is aangetikt; de app haalt dit op (src/lib/tapped.ts). */
+async function remember(tag) {
+  try {
+    const cache = await caches.open('fattypal-melding')
+    await cache.put('/melding', new Response(JSON.stringify({ tag, at: Date.now() })))
+  } catch {
+    // Dan opent de app gewoon op het dagscherm.
+  }
+}
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+    (async () => {
+      await remember(event.notification.tag)
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       const open = windows.find((w) => 'focus' in w)
-      return open ? open.focus() : self.clients.openWindow('/')
-    }),
+      if (!open) return self.clients.openWindow('/')
+      try {
+        await open.focus()
+        open.postMessage('melding')
+      } catch {
+        await self.clients.openWindow('/')
+      }
+    })(),
   )
 })

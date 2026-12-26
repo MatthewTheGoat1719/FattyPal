@@ -215,6 +215,15 @@ Gratis: geen betaalde diensten, geen Mac.
   index.html. Na 8 seconden staat erbij dat het lang duurt. Leeg en mislukt hebben een
   eigen blok met het varken (src/ui/Empty.tsx), bij mislukt met "Probeer opnieuw". Nieuwe
   schermen die iets ophalen dus ook: laden, leeg en mislukt.
+- Versie 9.0 (verzoek van de gebruiker op 2026-12-26): knop "Ik ben een dik varken geweest"
+  op het dagscherm (vandaag en gisteren). Die dag krijgt een eigen, modderbruine opmaak met
+  schandkaart (src/ui/PigDay.tsx), voor jezelf en bij vrienden, en alle vrienden krijgen een
+  melding: één keer per dag, na een halve minuut, zodat terugdraaien nog kan. Tabel pigs:
+  alleen jezelf uitroepen, nooit een ander; alle vrienden zien het, ook zonder "dagboek
+  delen" (de app zegt dat vooraf). Meldingsschakelaar "Varkensalarm" onder "Vrienden en
+  berichten". Grappen gaan nooit over minder eten, vasten of goedmaken.
+  Een aangetikte melding opent waar die over gaat (src/lib/tapped.ts leest het kenmerk van de
+  melding): maaltijd = toevoegen, berichtje = die dag, varken = die dag van je vriend.
 
 ## Kernfuncties (versie 1)
 1. Eten loggen per maaltijd (ontbijt, lunch, diner, tussendoor) in gram of ml.

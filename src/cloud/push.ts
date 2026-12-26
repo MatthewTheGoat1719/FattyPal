@@ -2,7 +2,8 @@ import type { Meal } from '../domain/log'
 import { supabase } from './client'
 import { VAPID_PUBLIC_KEY } from './config'
 
-export type PushSettings = Record<Meal, string | null> & { friends: boolean }
+/** pigs hoort bij friends en staat standaard aan; ontbreekt zolang schema.sql van 9.0 niet is uitgevoerd. */
+export type PushSettings = Record<Meal, string | null> & { friends: boolean; pigs?: boolean }
 export const NO_PUSH: PushSettings = { breakfast: null, lunch: null, dinner: null, snack: null, friends: false }
 /** Voorstel als je een herinnering aanzet. */
 export const DEFAULT_TIMES: Record<Meal, string> = { breakfast: '09:00', lunch: '13:00', dinner: '19:00', snack: '16:00' }
@@ -58,12 +59,12 @@ export async function disablePush(): Promise<void> {
 }
 
 export async function loadPush(userId: string): Promise<PushSettings> {
-  const { data, error } = await supabase().from('push_settings').select('breakfast, lunch, dinner, snack, friends').eq('user_id', userId).maybeSingle()
+  const { data, error } = await supabase().from('push_settings').select('*').eq('user_id', userId).maybeSingle()
   if (error) throw error
   if (!data) return NO_PUSH
   // Postgres geeft 13:00:00, een tijdveld wil 13:00.
   const time = (value: string | null) => value?.slice(0, 5) ?? null
-  return { breakfast: time(data.breakfast), lunch: time(data.lunch), dinner: time(data.dinner), snack: time(data.snack), friends: data.friends }
+  return { breakfast: time(data.breakfast), lunch: time(data.lunch), dinner: time(data.dinner), snack: time(data.snack), friends: data.friends, pigs: data.pigs }
 }
 
 export async function savePush(userId: string, settings: PushSettings): Promise<void> {

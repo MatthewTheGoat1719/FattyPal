@@ -11,6 +11,8 @@ interface Props {
   entries: LogEntry[]
   totals: Record<NutrientKey, Total>
   goals: Goal[]
+  /** Varkensdag: dan is er niet gegeten maar opgevreten. */
+  pig?: boolean
 }
 
 /** Alleen de hoofdwaarden; wat eronder valt staat bij "Alle voedingsstoffen". */
@@ -21,14 +23,15 @@ const MACROS = [
 ] as const
 
 /** Eén groot getal met een balk: in één keer te lezen. */
-function Energy({ total, goal, open, onToggle }: { total: Total; goal?: Goal; open: boolean; onToggle: () => void }) {
+function Energy({ total, goal, pig, open, onToggle }: { total: Total; goal?: Goal; pig?: boolean; open: boolean; onToggle: () => void }) {
+  const verb = pig ? 'opgevreten' : 'gegeten'
   const eaten = total.amount ?? 0
   const number = (n: number) => formatNumber(n, 0)
   if (!goal) {
     return (
       <button className="energycard" aria-expanded={open} onClick={onToggle}>
         <span className="energymain">
-          <strong>{number(eaten)}</strong> kcal gegeten
+          <strong>{number(eaten)}</strong> kcal {verb}
         </span>
       </button>
     )
@@ -40,7 +43,7 @@ function Energy({ total, goal, open, onToggle }: { total: Total; goal?: Goal; op
     <button className={over ? 'energycard over' : 'energycard'} aria-expanded={open} onClick={onToggle}>
       <span className="energyrow">
         <span className="energyeaten">
-          <b>{number(eaten)}</b> gegeten
+          <b>{number(eaten)}</b> {verb}
         </span>
         <span className="energymain">
           <strong>{number(Math.abs(left))}</strong> kcal {left >= 0 ? 'over' : over ? 'te veel' : 'boven doel'}
@@ -83,7 +86,7 @@ function Macro(props: {
   )
 }
 
-export function Overview({ entries, totals, goals }: Props) {
+export function Overview({ entries, totals, goals, pig }: Props) {
   const [open, setOpen] = useState<NutrientKey>()
   const toggle = (key: NutrientKey) => setOpen(open === key ? undefined : key)
   const goalFor = (key: NutrientKey) => goals.find((g) => g.key === key)
@@ -91,7 +94,7 @@ export function Overview({ entries, totals, goals }: Props) {
   return (
     <>
       <div className="card hero">
-        <Energy total={totals.energy} goal={goalFor('energy')} open={open === 'energy'} onToggle={() => toggle('energy')} />
+        <Energy total={totals.energy} goal={goalFor('energy')} pig={pig} open={open === 'energy'} onToggle={() => toggle('energy')} />
         {open === 'energy' && <Breakdown nutrient="energy" entries={entries} />}
         <div className="trio">
           {MACROS.map(([key, label]) => (

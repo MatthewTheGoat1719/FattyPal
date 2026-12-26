@@ -712,6 +712,80 @@ create trigger push_on_post after insert on public.posts for each row execute fu
 drop trigger if exists push_on_post on public.post_recipients;
 create trigger push_on_post after insert on public.post_recipients for each row execute function public.push_on_post();
 
+-- ---------- Varkensdagen (versie 9.0) ----------
+
+-- Een dag waarop iemand zichzelf een vet varken noemt. Alleen voor jezelf te zetten;
+-- alle vrienden zien het, ook als je je dagboek niet deelt (dat zegt de app vooraf).
+create table if not exists public.pigs (
+  user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  date date not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, date)
+);
+alter table public.pigs enable row level security;
+revoke all on public.pigs from anon, authenticated;
+grant select, delete on public.pigs to authenticated;
+grant insert (user_id, date), update (user_id, date) on public.pigs to authenticated;
+
+create or replace function public.is_friend(other uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.friendships f
+    where f.status = 'accepted'
+      and ((f.requester = is_friend.other and f.addressee = (select auth.uid()))
+        or (f.addressee = is_friend.other and f.requester = (select auth.uid())))
+  );
+$$;
+revoke execute on function public.is_friend(uuid) from public, anon, authenticated;
+grant execute on function public.is_friend(uuid) to authenticated;
+
+drop policy if exists "varkensdag lezen" on public.pigs;
+create policy "varkensdag lezen" on public.pigs for select to authenticated
+  using (user_id = (select auth.uid()) or public.is_friend(user_id));
+drop policy if exists "varkensdag zetten" on public.pigs;
+create policy "varkensdag zetten" on public.pigs for insert to authenticated with check (user_id = (select auth.uid()));
+-- Alleen nodig omdat opnieuw versturen een bestaande dag mag raken.
+drop policy if exists "varkensdag opnieuw" on public.pigs;
+create policy "varkensdag opnieuw" on public.pigs for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+drop policy if exists "varkensdag weg" on public.pigs;
+create policy "varkensdag weg" on public.pigs for delete to authenticated using (user_id = (select auth.uid()));
+
+-- Los uit te zetten; hoort bij "Vrienden en berichten", dus zonder die krijg je dit ook niet.
+alter table public.push_settings add column if not exists pigs boolean not null default true;
+
+-- Alleen vandaag en gisteren melden, met een halve minuut om het terug te draaien.
+create or replace function public.push_on_pig() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare
+  who text;
+  today date := (now() at time zone 'Europe/Amsterdam')::date;
+begin
+  if tg_op = 'DELETE' then
+    delete from public.push_queue q where q.sent_at is null and q.dedupe = 'varken:' || old.user_id || ':' || old.date;
+    return null;
+  end if;
+  if new.date not in (today, today - 1) then
+    return null;
+  end if;
+  select username into who from public.profiles where id = new.user_id;
+  insert into public.push_queue (user_id, dedupe, title, body, send_at)
+    select s.user_id, 'varken:' || new.user_id || ':' || new.date, '🐷 Varkensalarm',
+      who || case when new.date = today then ' is een vet varken geweest.' else ' was gisteren een vet varken.' end,
+      now() + interval '30 seconds'
+    from public.friendships f
+    join public.push_settings s on s.user_id = case when f.requester = new.user_id then f.addressee else f.requester end
+    where f.status = 'accepted' and new.user_id in (f.requester, f.addressee) and s.friends and s.pigs
+    on conflict do nothing;
+  return null;
+exception when others then
+  return null;
+end $$;
+revoke execute on function public.push_on_pig() from public, anon, authenticated;
+drop trigger if exists push_on_pig on public.pigs;
+create trigger push_on_pig after insert or delete on public.pigs
+  for each row execute function public.push_on_pig();
+
 -- Alleen de server kent de geheime sleutel; hier staat een vingerafdruk waaruit die niet is af te leiden.
 create or replace function public.push_allowed(secret text) returns boolean
 language sql immutable set search_path = '' as $$
